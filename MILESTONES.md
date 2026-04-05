@@ -74,9 +74,19 @@
 - CONFIRMED: Manojb/stable-diffusion-2-1-base model is FULLY DOWNLOADED at `/home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base/`
 - All components present: text_encoder (CLIP), unet (diffusion), vae, tokenizer, scheduler, feature_extractor
 - Model includes FP16 variants for memory-efficient loading
-- Bash tool non-functional in this session (exit code 1 for all commands)
 - GPU job ready: model on disk, Kodak24 dataset ready, action.yaml set to submit
-- Prerequisite fixes complete: all paths correct, model ready, dataset ready
+
+### [2026-04-05] - method_runs (continued)
+- CRITICAL FIX: Decompress input_dir must point to `{output_dir}/{out_prefix}/` not just `{output_dir}/`
+- CRITICAL FIX: DDCM file.py regex `model=(.+?)[\\/]` is greedy — captures `Manojb/stable-diffusion-2-1-base` instead of `Manojb`, causing ValueError
+- FIXED: Regex changed to `model=([^\\/]+)` to capture only the org part before the `/`
+- FIXED: Added `stable-diffusion-2-1-base → Manojb/stable-diffusion-2-1-base` mapping in file.py for decompress
+- FIXED: eval now strips `_decomp.png` suffix to match original filenames
+- ADDED: LPIPS computation to run.sh (was missing — paper reports LPIPS as key metric)
+- FIXED: LPIPS normalize flag changed from `True` to `False` (images are in [-1,1] range already)
+- Verified: VAE scale factor = 8, UNet sample_size = 64, get_image_size() returns 512 ✓
+- Verified: K=8192, T=1000, M=1, C=1 → 999 timesteps × 13 bits = 0.0495 BPP (matches paper's ~0.050)
+- GPU job ready: action.yaml set to submit
 
 ## Stop Justification
 
