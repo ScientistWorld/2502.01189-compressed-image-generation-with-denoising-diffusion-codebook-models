@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry 7: Using pre-built local SIF as base image (Bootstrap: localimage). No Docker pull needed - avoids scratch quota and registry issues."
+notes: "Retry 8: nvcr.io/nvidia/cuda:12.1.0-base-ubuntu22.04 (~300MB). Cache cleared. Smallest CUDA image - should avoid quota issues."
