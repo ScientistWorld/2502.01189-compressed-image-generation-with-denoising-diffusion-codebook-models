@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry 8: nvcr.io/nvidia/cuda:12.1.0-base-ubuntu22.04 (~300MB). Cache cleared. Smallest CUDA image - should avoid quota issues."
+notes: "Retry 9: Using pre-built container.sif (1.5GB) with Bootstrap: localimage. No OCI registry pull needed."
