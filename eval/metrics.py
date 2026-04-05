@@ -107,8 +107,8 @@ def compute_lpips_batch(orig_images: torch.Tensor, rec_images: torch.Tensor,
 
     # LPIPS expects images in [-1, 1] range, already correct
     with torch.no_grad():
-        # LPIPS expects range [-1, 1]
-        dist = net(orig_images, rec_images, normalize=True)
+        # Images are in [-1, 1] range already, so normalize=False
+        dist = net(orig_images, rec_images, normalize=False)
     return float(dist.mean().item())
 
 

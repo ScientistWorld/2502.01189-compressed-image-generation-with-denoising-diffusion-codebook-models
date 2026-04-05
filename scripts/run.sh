@@ -65,8 +65,10 @@ python3 /home/user/method/ddcm-repo/latent_compression.py compress \
     2>&1
 
 echo "=== Step 3: Decompress ==="
+# Compress outputs go into {output_dir}/{out_prefix}/ subdirectory
+# where out_prefix = T=1000_in999-0_K=8192_M=1_C=1_model=stable-diffusion-2-1-base
 python3 /home/user/method/ddcm-repo/latent_compression.py decompress \
-    --input_dir "/home/user/data/compressed/kodak24_K8192_T1000" \
+    --input_dir "/home/user/data/compressed/kodak24_K8192_T1000/T=1000_in999-0_K=8192_M=1_C=1_model=stable-diffusion-2-1-base" \
     --output_dir "/home/user/data/compressed/kodak24_K8192_T1000" \
     --float16 \
     --gpu 0 \
@@ -76,28 +78,37 @@ echo "=== Step 4: Evaluate ==="
 python3 << 'PYEOF'
 import sys
 sys.path.insert(0, '/home/user')
-from eval.metrics import load_images_from_dir, compute_psnr_batch, compute_fid_patches, write_scores_json
+from eval.metrics import load_images_from_dir, compute_psnr_batch, compute_fid_patches, compute_lpips_batch, write_scores_json
 import torch, os, json, glob
 import numpy as np
 
 orig_dir = '/home/user/data/shared/datasets/kodak24'
-decomp_dir = '/home/user/data/compressed/kodak24_K8192_T1000'
-output_dir = decomp_dir
+# Decompressed images go to: {output_dir}/{out_prefix}/
+# where out_prefix = T=1000_in999-0_K=8192_M=1_C=1_model=stable-diffusion-2-1-base
+decomp_dir = '/home/user/data/compressed/kodak24_K8192_T1000/T=1000_in999-0_K=8192_M=1_C=1_model=stable-diffusion-2-1-base'
+output_dir = '/home/user/data/compressed/kodak24_K8192_T1000'
 
 orig_data = load_images_from_dir(orig_dir)
 decomp_data = load_images_from_dir(decomp_dir)
 
 orig_dict = {os.path.basename(p): t for p, t in orig_data}
-decomp_dict = {os.path.basename(p): t for p, t in decomp_data}
+# Decompressed images have _decomp.png suffix; strip it to match originals
+decomp_dict = {}
+for p, t in decomp_data:
+    name = os.path.basename(p)
+    if name.endswith('_decomp.png'):
+        name = name[:-10] + '.png'  # replace _decomp.png with .png
+    decomp_dict[name] = t
 
 matched = sorted(set(orig_dict.keys()) & set(decomp_dict.keys()))
-print(f'Matched {len(matched)} images')
+print(f'Matched {len(matched)} images: {matched}')
 
 orig_batch = torch.stack([orig_dict[k] for k in matched])
 decomp_batch = torch.stack([decomp_dict[k] for k in matched])
 
 psnr = compute_psnr_batch(orig_batch, decomp_batch)
 fid = compute_fid_patches(orig_batch, decomp_batch, 64)
+lpips_val = compute_lpips_batch(orig_batch, decomp_batch)
 
 # Compute actual BPP from bitstream files
 bin_files = glob.glob(os.path.join(output_dir, '**', '*_noise_indices.bin'), recursive=True)
@@ -116,6 +127,7 @@ else:
 
 print(f'PSNR: {psnr:.3f} dB')
 print(f'FID (64x64 patches): {fid:.3f}')
+print(f'LPIPS: {lpips_val:.4f}')
 
 scores = {
     'experiments': {
@@ -125,6 +137,7 @@ scores = {
                     'type': 'proposed',
                     'psnr': round(float(psnr), 3),
                     'fid': round(float(fid), 3),
+                    'lpips': round(float(lpips_val), 4),
                     'bpp': round(float(bpp), 6),
                     'num_images': len(matched)
                 }
@@ -163,7 +176,7 @@ avg_bpp = np.mean(bpps)
 print(f'Avg JPEG BPP: {avg_bpp:.4f}')
 
 # Load and evaluate JPEG baseline
-from eval.metrics import load_images_from_dir, compute_psnr_batch, compute_fid_patches
+from eval.metrics import load_images_from_dir, compute_psnr_batch, compute_fid_patches, compute_lpips_batch
 import torch
 jpeg_orig = load_images_from_dir(data_dir)
 jpeg_decomp = load_images_from_dir(out_dir)
@@ -174,7 +187,8 @@ orig_batch = torch.stack([orig_d[k] for k in matched])
 decomp_batch = torch.stack([decomp_d[k] for k in matched])
 jpeg_psnr = compute_psnr_batch(orig_batch, decomp_batch)
 jpeg_fid = compute_fid_patches(orig_batch, decomp_batch, 64)
-print(f'JPEG Baseline - PSNR: {jpeg_psnr:.3f}, FID: {jpeg_fid:.3f}, BPP: {avg_bpp:.4f}')
+jpeg_lpips = compute_lpips_batch(orig_batch, decomp_batch)
+print(f'JPEG Baseline - PSNR: {jpeg_psnr:.3f}, FID: {jpeg_fid:.3f}, LPIPS: {jpeg_lpips:.4f}, BPP: {avg_bpp:.4f}')
 
 # Append JPEG baseline to existing scores.json
 scores_path = 'scoring/scores.json'
@@ -191,6 +205,7 @@ existing_scores['experiments']['kodak24_compression']['results']['jpeg_baseline'
     'type': 'baseline',
     'psnr': round(float(jpeg_psnr), 3),
     'fid': round(float(jpeg_fid), 3),
+    'lpips': round(float(jpeg_lpips), 4),
     'bpp': round(float(avg_bpp), 6),
     'num_images': len(matched)
 }
