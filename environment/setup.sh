@@ -2,8 +2,10 @@
 # Install Python packages into the container overlay.
 set -e
 
-# PyTorch + CUDA already pre-installed in nvcr.io/nvidia/pytorch image
-# Only install remaining dependencies
+# Install PyTorch with CUDA 12.1 support (pre-compiled wheels, no compilation)
+python3 -m pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cu121
+
+# Core ML dependencies
 python3 -m pip install --no-cache-dir diffusers transformers accelerate
 python3 -m pip install --no-cache-dir opencv-python timm scipy==1.14.1
 python3 -m pip install --no-cache-dir matplotlib tqdm numpy Pillow pyyaml huggingface_hub torchmetrics lpips

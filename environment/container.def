@@ -1,13 +1,9 @@
 Bootstrap: docker
-From: nvcr.io/nvidia/pytorch:24.01-py3
+From: nvcr.io/nvidia/cuda:12.1.0-base-ubuntu22.04
 
 %post
-    # Redirect Apptainer cache to GPFS (scratch has tiny 64MB FUSE mount)
-    export SINGULARITY_CACHEDIR=/home/user/.apptainer_cache
-    export APPTAINER_CACHEDIR=/home/user/.apptainer_cache
-    mkdir -p /home/user/.apptainer_cache
-
     apt-get update && apt-get install -y --no-install-recommends \
+        python3 python3-pip python3-dev \
         libomp-dev libgl1-mesa-glx libglib2.0-0 \
         tmux nano vim-tiny less curl wget git && \
     ln -sf /usr/bin/vim.tiny /usr/bin/vim && \
@@ -21,5 +17,3 @@ From: nvcr.io/nvidia/pytorch:24.01-py3
     export PYTHONUNBUFFERED=1
     export HF_HOME=/home/user/data/shared/hf_cache
     export CUDA_VISIBLE_DEVICES_OVERRIDE=
-    export SINGULARITY_CACHEDIR=/home/user/.apptainer_cache
-    export APPTAINER_CACHEDIR=/home/user/.apptainer_cache

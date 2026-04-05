@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry 6: Redirect Apptainer cache to GPFS via APPTAINER_CACHEDIR env var. Scratch is tiny 64MB FUSE, can't store PyTorch image."
+notes: "Retry 7: Using nvcr.io/nvidia/cuda:12.1.0-base-ubuntu22.04 (minimal CUDA base, ~1GB). Overlay for pip is on GPFS, not scratch."
