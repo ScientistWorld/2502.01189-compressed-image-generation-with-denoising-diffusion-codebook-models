@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry: previous build timed out at 1hr. setup.sh stripped to pip-only. Overlay caching should speed rebuild."
+notes: "Retry 2: switched to python3 -m pip, split installs into batches, base image should be cached."
