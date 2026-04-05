@@ -2,7 +2,8 @@
 # Install Python packages into the container overlay.
 set -e
 
-# Install PyTorch with CUDA 12.1 support (pre-compiled wheels, no compilation needed)
+# Install PyTorch with CUDA support from PyTorch index
+# (CUDA drivers are provided by the host compute node, not the container image)
 python3 -m pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cu121
 
 # Core ML dependencies (install in smaller batches)

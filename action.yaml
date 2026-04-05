@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry 3: switched base image to nvcr.io/nvidia/cuda to avoid Docker Hub rate limit."
+notes: "Retry 4: disk quota exceeded with CUDA image (~4GB). Switched to ubuntu:22.04 base (~80MB). CUDA runtime installed via pip."
