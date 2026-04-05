@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry 7: Using nvcr.io/nvidia/cuda:12.1.0-base-ubuntu22.04 (minimal CUDA base, ~1GB). Overlay for pip is on GPFS, not scratch."
+notes: "DDCM on Kodak24: K=8192, T=1000. Retry 7: CUDA base image (~1GB) should fit in GPFS quota. Setup installs torch+deps via pip."
