@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry 4: disk quota exceeded with CUDA image (~4GB). Switched to ubuntu:22.04 base (~80MB). CUDA runtime installed via pip."
+notes: "Retry 5: switched to nvcr.io/nvidia/pytorch:24.01-py3 (PyTorch pre-installed, minimal pip needed). Avoids Docker Hub rate limit + CUDA disk quota issues."
