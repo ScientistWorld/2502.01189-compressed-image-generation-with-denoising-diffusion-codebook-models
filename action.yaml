@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry 10: localimage with absolute GPFS path. Build: CUDA base image with pip overlay."
+notes: "Retry 12: Bootstrap: debootstrap (no Docker/nvcr.io registry needed). Downloads from Ubuntu CDN directly."
