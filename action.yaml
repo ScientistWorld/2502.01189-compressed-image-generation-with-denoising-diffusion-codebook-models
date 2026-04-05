@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "DDCM compression on Kodak24: K=8192, T=1000, M=1, C=1. Uses Manojb/stable-diffusion-2-1-base (public). All paths fixed to /home/user/data/shared/. Kodak24 at /home/user/data/shared/datasets/kodak24. Model fallback to Manojb if stabilityai fails."
+notes: "DDCM on Kodak24: K=8192, T=1000, M=1, C=1 → ~0.05 BPP. Manojb SD 2.1 base cached. Decompress input_dir fixed to subdirectory. file.py regex fixed for Manojb model. LPIPS computed. JPEG baseline included."
