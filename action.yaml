@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry 2: switched to python3 -m pip, split installs into batches, base image should be cached."
+notes: "Retry 3: switched base image to nvcr.io/nvidia/cuda to avoid Docker Hub rate limit."
