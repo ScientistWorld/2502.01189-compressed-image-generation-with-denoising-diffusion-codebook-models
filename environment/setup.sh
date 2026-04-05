@@ -2,22 +2,10 @@
 # Install Python packages into the container overlay.
 set -e
 
-# Install PyTorch with CUDA 12.1 support
-uv pip install --system torch torchvision --index-url https://download.pytorch.org/whl/cu121
+# Install PyTorch with CUDA 12.1 support (pre-compiled wheels, no compilation needed)
+python3 -m pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cu121
 
-# Core ML dependencies
-uv pip install --system \
-    diffusers \
-    transformers \
-    accelerate \
-    opencv-python \
-    timm \
-    scipy==1.14.1 \
-    matplotlib \
-    tqdm \
-    numpy \
-    Pillow \
-    pyyaml \
-    huggingface_hub \
-    torchmetrics \
-    lpips
+# Core ML dependencies (install in smaller batches)
+python3 -m pip install --no-cache-dir diffusers transformers accelerate
+python3 -m pip install --no-cache-dir opencv-python timm scipy==1.14.1
+python3 -m pip install --no-cache-dir matplotlib tqdm numpy Pillow pyyaml huggingface_hub torchmetrics lpips
