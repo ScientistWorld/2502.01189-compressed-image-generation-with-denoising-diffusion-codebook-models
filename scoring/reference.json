@@ -1,0 +1,104 @@
+{
+  "experiments": {
+    "kodak24_compression": {
+      "description": "Image compression on Kodak24 512x512 dataset using Stable Diffusion 2.1 (Table 3)",
+      "weight": 0.35,
+      "primary_metric": "fid",
+      "metrics": {
+        "bpp": {"higher_is_better": false, "coefficient": -0.3},
+        "fid": {"higher_is_better": false, "coefficient": 1.0},
+        "psnr": {"higher_is_better": true, "coefficient": 0.5},
+        "lpips": {"higher_is_better": false, "coefficient": -0.5}
+      },
+      "results": {
+        "BPG_0.167bpp": {"type": "baseline", "bpp": 0.167, "fid": 92.423, "psnr": 28.346, "lpips": 0.307},
+        "HiFiC_0.191bpp": {"type": "baseline", "bpp": 0.191, "fid": 31.713, "psnr": 27.376, "lpips": 0.068},
+        "PSC-P_0.049bpp": {"type": "baseline", "bpp": 0.049, "fid": 40.691, "psnr": 20.080, "lpips": 0.371},
+        "PerCo_0.127bpp": {"type": "baseline", "bpp": 0.127, "fid": 26.418, "psnr": 22.325, "lpips": 0.145},
+        "Ours_0.030bpp": {"type": "proposed", "bpp": 0.030, "fid": 32.031, "psnr": 22.066, "lpips": 0.222},
+        "Ours_0.050bpp": {"type": "proposed", "bpp": 0.050, "fid": 25.647, "psnr": 23.013, "lpips": 0.161},
+        "Ours_0.095bpp": {"type": "proposed", "bpp": 0.095, "fid": 24.215, "psnr": 23.606, "lpips": 0.138},
+        "Ours_0.149bpp": {"type": "proposed", "bpp": 0.149, "fid": 23.199, "psnr": 24.069, "lpips": 0.124},
+        "Ours_0.309bpp": {"type": "proposed", "bpp": 0.309, "fid": 22.260, "psnr": 24.665, "lpips": 0.108}
+      }
+    },
+    "clic2020_compression": {
+      "description": "Image compression on CLIC2020 512x512 dataset using Stable Diffusion 2.1 (Table 4)",
+      "weight": 0.20,
+      "primary_metric": "fid",
+      "metrics": {
+        "bpp": {"higher_is_better": false, "coefficient": -0.3},
+        "fid": {"higher_is_better": false, "coefficient": 1.0},
+        "psnr": {"higher_is_better": true, "coefficient": 0.5},
+        "lpips": {"higher_is_better": false, "coefficient": -0.5}
+      },
+      "results": {
+        "HiFiC_0.173bpp": {"type": "baseline", "bpp": 0.173, "fid": 14.000, "psnr": 28.878, "lpips": 0.053},
+        "ILLM_0.146bpp": {"type": "baseline", "bpp": 0.146, "fid": 9.923, "psnr": 28.662, "lpips": 0.056},
+        "PSC-P_0.049bpp": {"type": "baseline", "bpp": 0.049, "fid": 13.527, "psnr": 20.110, "lpips": 0.335},
+        "PerCo_0.127bpp": {"type": "baseline", "bpp": 0.127, "fid": 7.888, "psnr": 22.453, "lpips": 0.128},
+        "Ours_0.030bpp": {"type": "proposed", "bpp": 0.030, "fid": 9.459, "psnr": 22.630, "lpips": 0.186},
+        "Ours_0.050bpp": {"type": "proposed", "bpp": 0.050, "fid": 7.755, "psnr": 23.748, "lpips": 0.137},
+        "Ours_0.095bpp": {"type": "proposed", "bpp": 0.095, "fid": 7.340, "psnr": 24.472, "lpips": 0.116},
+        "Ours_0.149bpp": {"type": "proposed", "bpp": 0.149, "fid": 7.164, "psnr": 25.008, "lpips": 0.103},
+        "Ours_0.309bpp": {"type": "proposed", "bpp": 0.309, "fid": 6.825, "psnr": 25.782, "lpips": 0.088}
+      }
+    },
+    "div2k_compression": {
+      "description": "Image compression on DIV2K 512x512 dataset using Stable Diffusion 2.1 (Table 5)",
+      "weight": 0.15,
+      "primary_metric": "fid",
+      "metrics": {
+        "bpp": {"higher_is_better": false, "coefficient": -0.3},
+        "fid": {"higher_is_better": false, "coefficient": 1.0},
+        "psnr": {"higher_is_better": true, "coefficient": 0.5},
+        "lpips": {"higher_is_better": false, "coefficient": -0.5}
+      },
+      "results": {
+        "HiFiC_0.226bpp": {"type": "baseline", "bpp": 0.226, "fid": 39.832, "psnr": 26.138, "lpips": 0.066},
+        "ILLM_0.187bpp": {"type": "baseline", "bpp": 0.187, "fid": 34.103, "psnr": 26.206, "lpips": 0.069},
+        "PerCo_0.127bpp": {"type": "baseline", "bpp": 0.127, "fid": 29.516, "psnr": 20.483, "lpips": 0.155},
+        "Ours_0.030bpp": {"type": "proposed", "bpp": 0.030, "fid": 36.283, "psnr": 19.769, "lpips": 0.238},
+        "Ours_0.050bpp": {"type": "proposed", "bpp": 0.050, "fid": 30.724, "psnr": 20.881, "lpips": 0.177},
+        "Ours_0.095bpp": {"type": "proposed", "bpp": 0.095, "fid": 29.322, "psnr": 21.566, "lpips": 0.150},
+        "Ours_0.149bpp": {"type": "proposed", "bpp": 0.149, "fid": 28.011, "psnr": 22.107, "lpips": 0.132},
+        "Ours_0.309bpp": {"type": "proposed", "bpp": 0.309, "fid": 26.756, "psnr": 22.867, "lpips": 0.114}
+      }
+    },
+    "imagenet_compression": {
+      "description": "Image compression on ImageNet 256x256 dataset using pixel-space DDM (Table 2)",
+      "weight": 0.15,
+      "primary_metric": "fid",
+      "metrics": {
+        "bpp": {"higher_is_better": false, "coefficient": -0.3},
+        "fid": {"higher_is_better": false, "coefficient": 1.0},
+        "psnr": {"higher_is_better": true, "coefficient": 0.5},
+        "lpips": {"higher_is_better": false, "coefficient": -0.5}
+      },
+      "results": {
+        "HiFiC_0.220bpp": {"type": "baseline", "bpp": 0.220, "fid": 42.610, "psnr": 27.713, "lpips": 0.055},
+        "IPIC_0.148bpp": {"type": "baseline", "bpp": 0.148, "fid": 38.413, "psnr": 26.011, "lpips": 0.152},
+        "PSC-P_0.077bpp": {"type": "baseline", "bpp": 0.077, "fid": 51.464, "psnr": 22.649, "lpips": 0.268},
+        "Ours_0.041bpp": {"type": "proposed", "bpp": 0.041, "fid": 52.157, "psnr": 22.795, "lpips": 0.251},
+        "Ours_0.091bpp": {"type": "proposed", "bpp": 0.091, "fid": 40.787, "psnr": 24.643, "lpips": 0.165},
+        "Ours_0.183bpp": {"type": "proposed", "bpp": 0.183, "fid": 31.977, "psnr": 26.765, "lpips": 0.102},
+        "Ours_0.381bpp": {"type": "proposed", "bpp": 0.381, "fid": 28.247, "psnr": 27.949, "lpips": 0.076}
+      }
+    },
+    "ddpm_vs_ddcm_generation": {
+      "description": "DDCM generative quality vs DDPM with different K values (Figure 3)",
+      "weight": 0.15,
+      "primary_metric": "fid",
+      "metrics": {
+        "fid": {"higher_is_better": false, "coefficient": 1.0}
+      },
+      "results": {
+        "DDPM_imagenet": {"type": "baseline", "fid": 28.0},
+        "DDCM_K64_imagenet": {"type": "proposed", "fid": 28.5},
+        "DDCM_K16_imagenet": {"type": "proposed", "fid": 29.5},
+        "DDPM_sd21": {"type": "baseline", "fid": 11.0},
+        "DDCM_K64_sd21": {"type": "proposed", "fid": 11.2}
+      }
+    }
+  }
+}

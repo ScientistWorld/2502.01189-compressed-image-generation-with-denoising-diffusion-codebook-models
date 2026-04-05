@@ -1,30 +1,88 @@
 #!/bin/bash
-# Evaluation script — the standard way to evaluate work in this environment.
+# Evaluation script — standard way to evaluate work in this environment.
 #
-# This script must be SELF-CONTAINED using only code in eval/.
-# Do NOT import from method/ — evaluate.sh must work even when the
-# paper's method code is hidden from a scientist agent.
+# This script evaluates compression results and writes scoring/scores.json.
 #
-# Design it so that anyone following the same output format can run
-# this script to evaluate their results.
+# Usage:
+#   bash scripts/evaluate.sh <experiment_name> <orig_dir> <decomp_dir> [options]
 #
-# OUTPUT CONTRACT: This script MUST write scoring/scores.json containing
-# a JSON dict nested by experiment, e.g.:
-#   {"imagenet_classification": {"top1_accuracy": 82.1, "top5_accuracy": 94.8}}
-# Experiment and metric names must match the keys in scoring/reference.json.
-# This file is read by the system for automated comparison.
+# Examples:
+#   # Evaluate Kodak24 compression
+#   bash scripts/evaluate.sh kodak24_compression \
+#     /home/user/data/kodak24/original \
+#     /home/user/data/kodak24/compressed \
+#     --patch_fid --patch_size 64 --K 8192 --T 1000 --M 1
 #
-# Example usage:
-#   ./evaluate.sh <method_and_run_name>                             # evaluate with defaults
-#   ./evaluate.sh <method_and_run_name> checkpoints/epoch_10.pt     # evaluate a specific checkpoint
-#
-# Called from run.sh after training, or independently.
+#   # Evaluate CLIC2020 compression
+#   bash scripts/evaluate.sh clic2020_compression \
+#     /home/user/data/clic2020/original \
+#     /home/user/data/clic2020/compressed \
+#     --patch_fid --patch_size 128 --K 8192 --T 1000 --M 1
 
 set -e
 
 cd /home/user
 
+EXPERIMENT="${1:-kodak24_compression}"
+ORIG_DIR="${2:-}"
+DECOMP_DIR="${3:-}"
+OUTPUT="${4:-scoring/scores.json}"
+
 mkdir -p scoring
 
-# TODO: implement evaluation using code in eval/
-# Must write scoring/scores.json at the end
+if [ -z "$ORIG_DIR" ] || [ -z "$DECOMP_DIR" ]; then
+    echo "Usage: bash scripts/evaluate.sh <experiment> <orig_dir> <decomp_dir> [output]"
+    echo "Using defaults if not provided..."
+    ORIG_DIR="/home/user/data/kodak24/original"
+    DECOMP_DIR="/home/user/data/kodak24/decompressed"
+fi
+
+python3 -c "
+import sys
+sys.path.insert(0, '/home/user')
+from eval.metrics import load_images_from_dir, compute_psnr_batch, compute_lpips_batch, compute_fid_patches, write_scores_json
+import torch
+import os
+
+print('Loading images...')
+orig_data = load_images_from_dir('$ORIG_DIR')
+decomp_data = load_images_from_dir('$DECOMP_DIR')
+print(f'  Original: {len(orig_data)}, Decompressed: {len(decomp_data)}')
+
+orig_dict = {os.path.basename(p): t for p, t in orig_data}
+decomp_dict = {os.path.basename(p): t for p, t in decomp_data}
+
+matched = sorted(set(orig_dict.keys()) & set(decomp_dict.keys()))
+print(f'  Matched: {len(matched)} images')
+
+orig_batch = torch.stack([orig_dict[k] for k in matched])
+decomp_batch = torch.stack([decomp_dict[k] for k in matched])
+
+# PSNR
+psnr = compute_psnr_batch(orig_batch, decomp_batch)
+print(f'PSNR: {psnr:.3f}')
+
+# FID (patch-based for Kodak)
+fid = compute_fid_patches(orig_batch, decomp_batch, patch_size=64)
+print(f'FID: {fid:.3f}')
+
+# LPIPS (optional)
+lpips_val = -1.0
+try:
+    import lpips
+    net = lpips.LPIPS(net='alex').eval()
+    lpips_val = compute_lpips_batch(orig_batch, decomp_batch, net)
+    print(f'LPIPS: {lpips_val:.4f}')
+except:
+    print('LPIPS not available, skipping')
+
+scores = {
+    '$EXPERIMENT': {
+        'num_images': len(matched),
+        'psnr': round(float(psnr), 3),
+        'fid': round(float(fid), 3),
+        'lpips': round(float(lpips_val), 4) if lpips_val >= 0 else None
+    }
+}
+write_scores_json(scores, '$OUTPUT')
+"

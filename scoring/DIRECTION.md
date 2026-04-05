@@ -1,94 +1,43 @@
 # Research Direction
 
-<!-- Do not edit this unless you decide to stop -->
-
-<!--
-Define the research direction a scientist must follow when trying to
-improve on the paper's results. This is NOT about resource constraints
-(model size, dataset — those go in CONSTRAINTS.md). This is about
-the methodological scope: what research question is being pursued,
-and what approaches are in-bounds vs out-of-bounds.
-
-WHY THIS MATTERS: Without direction constraints, a scientist evaluate on this
-can trivially "beat" a paper by switching paradigms entirely. As a general
-example: if a paper proposes a novel Mamba variant and benchmarks it
-against prior Mamba models, switching to a Transformer would likely
-beat the numbers — but that tells us nothing about Mamba research.
-The scientist must work within the paper's problem space so that
-improvement demonstrates genuine insight in that area.
-
-THE RIGHT LEVEL OF SPECIFICITY: The direction should be scoped to the
-paper's actual contribution — not so broad that anything goes, but not
-so narrow that it dictates the exact technique. Think of it as: the
-scientist must work on the SAME PROBLEM and improve the SAME KIND OF
-THING the paper contributed, but they have full freedom in HOW they
-improve it.
-
-In the same example: 
-Too broad:  "Must use SSMs" — lets the scientist work on any SSM
-            problem, ignoring what this paper actually contributed.
-Too narrow: "Must use selective scan with input-dependent A matrices"
-            — dictates the technique, leaving no room for creativity.
-Right:      "Must improve input-dependent state dynamics for SSM
-            language modeling" — scoped to the contribution, open on
-            how to achieve it.
-
-WHAT TO WRITE:
-1. Research Problem — what question the paper addresses (one paragraph)
-2. Core Contribution — what specific thing the paper introduced or
-   improved (this is the area the scientist must work within)
-3. Approach Scope — what approach family and what aspects the scientist
-   can modify
-4. Out of Bounds — paradigm switches and scope violations
-
-Be specific to this paper. Explain the reasoning so the scientist
-understands the intent, not just the rule.
-
-Example for a paper proposing a new Mamba variant for language modeling:
-
 ## Research Problem
-This paper improves state-space models (SSMs) for language modeling.
-The core question is whether input-dependent state dynamics can close
-the quality gap between SSMs and Transformers on language tasks. ...
+
+This paper addresses the problem of **compressed image generation** — producing high-quality image samples from diffusion models jointly with their compressed bitstream representations. The core question is whether the continuous Gaussian noise space in DDPMs is redundant, and whether restricting sampling to a discrete codebook can enable efficient compression without sacrificing perceptual quality.
 
 ## Core Contribution
-The paper's novelty is a selective scan mechanism that adapts the
-state transition matrices to the input, replacing the fixed dynamics
-of prior SSMs (S4, H3). The scientist must work on improving this
-kind of contribution: how the SSM processes sequences with
-input-dependent dynamics. ...
+
+The paper's novelty is **Denoising Diffusion Codebook Models (DDCM)** — replacing continuous Gaussian noise sampling with **discrete codebook selection** at each reverse diffusion step. This makes every generated image simultaneously a compressed representation (the sequence of codebook indices). The scientist should focus on improving this discrete sampling / compression framework.
+
+Specifically, the contribution areas are:
+1. **Index selection strategies**: How to choose the optimal codebook entry at each step (currently: inner product with residual)
+2. **Codebook construction**: How the Gaussian vectors are organized (currently: random iid samples)
+3. **Bitrate control**: How to achieve higher bitrates efficiently (currently: matching pursuit refinement)
+4. **Entropy coding**: Whether the indices can be compressed further using entropy coding
+5. **Generalization**: How the approach applies to different downstream tasks (restoration, editing, synthesis)
 
 ## Approach Scope
-The scientist should focus on the scan / state-dynamics component
-of the SSM. They may:
-- Redesign the selection mechanism (different parameterization,
-  gating, conditioning)
-- Change the state representation (different dimensions, structure,
-  initialization)
-- Modify how input signals interact with the state (mixing,
-  normalization, discretization)
-- Alter the training procedure for the SSM components (loss,
-  scheduling, curriculum)
- - ...
 
-The scientist may also make architectural changes around the core
-SSM block (normalization, skip connections, mixing layers) as long
-as the SSM with input-dependent dynamics remains the central
-sequence-processing component. ...
+The scientist should focus on improving the **index selection algorithm** or **bitstream encoding** within the DDCM framework. Acceptable approaches include:
+
+- **Improved noise selection**: Different loss functions for choosing the best codebook entry (e.g., perceptual loss guidance, diffusion-based guidance)
+- **Better bitstream encoding**: Entropy coding of indices, arithmetic coding, context modeling
+- **Adaptive codebook usage**: Different K values for different timesteps
+- **Matching pursuit improvements**: Better coefficient quantization, different atom construction
+- **Multi-scale codebooks**: Hierarchical or adaptive codebook structures
+- **Post-processing**: Refinement of the decompressed output without changing the base DDM
 
 ## Out of Bounds
-- Replacing the SSM backbone with a Transformer or attention-based
-  architecture. The paper's thesis is that SSMs can be competitive
-  — switching to attention sidesteps that thesis entirely.
-- Hybrid architectures that are majority-attention (e.g., Transformer
-  with one SSM layer). A small attention component used as a tool
-  within an SSM-first design is acceptable if justified.
-- Ensemble methods that combine an SSM with a separate Transformer.
-  The goal is a single-model SSM contribution.
-- Working on a different SSM problem (e.g., improving SSM efficiency
-  or hardware utilization) rather than the quality of input-dependent
-  dynamics. Stay on the paper's research question.
- - ...
 
-Delete this comment block and fill in your actual direction below.
--->
+- **Replacing the DDM**: Using a different generative model (GAN, VAE, autoregressive model) as the base — the paper's thesis is specifically about DDMs
+- **Fine-tuning the DDM**: Training or fine-tuning the diffusion model weights — the contribution is modifying sampling, not training
+- **Training new models**: Training any neural network component from scratch — the method uses pretrained models without modification
+- **Changing the evaluation**: Using different datasets, metrics, or evaluation protocols than the paper's standard benchmarks
+
+## Mathematical Framework
+
+The scientist should work within the mathematical framework of DDCM:
+- The generative process: x_{i-1} = μ_i(x_i) + σ_i C_i(k_i) where C_i is the codebook and k_i is the selected index
+- The compression objective: maximizing inner product <C_i(k), x_0 - x̂_0|i> for best match
+- The rate-perception-distortion tradeoff: understanding how BPP, FID, and PSNR interact
+
+The scientist should NOT introduce fundamentally different mathematical frameworks (e.g., switching to score-based models with different SDEs, or completely different compression paradigms).

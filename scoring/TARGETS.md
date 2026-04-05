@@ -1,50 +1,33 @@
 # Evaluation Targets
 
-<!-- Do not edit this unless you decide to stop -->
+This document describes what a scientist could optimize and how to measure it for DDCM compressed image generation.
 
-<!--
-Describe what a scientist could optimize and how to measure it.
+## Primary: perceptual_quality
+**Achieve high perceptual quality at low bitrates on standard compression benchmarks.**
+- **Metric**: FID (Fréchet Inception Distance) — lower is better
+- **Evaluation**: Compute FID between decompressed images and original images on Kodak24/DIV2K/CLIC2020
+- **Note**: Lower FID = better perceptual quality matching the original image distribution
 
-If a paper claims "we get X without sacrificing Y." Your targets must
-capture BOTH sides. Without constraint targets, a scientist can trivially
-"improve" by breaking the property the paper was designed to satisfy.
+## Primary: compression_efficiency
+**Achieve low bits-per-pixel (BPP) while maintaining quality.**
+- **Metric**: BPP — lower is better (for a given quality level)
+- **Evaluation**: BPP = total_bits / (H × W), computed from bitstream size or from K,T parameters
+- **Note**: BPP should be computed from the actual compressed bitstream file, or theoretically as (T-1) × log₂(K) / (H × W) for M=1
 
-Three kinds of targets:
+## Constraint: distortion_control
+**Maintain reasonable distortion levels (PSNR/LPIPS) at target bitrates.**
+- **Metric**: PSNR — higher is better; LPIPS — lower is better
+- **Evaluation**: Compute PSNR and LPIPS between original and decompressed images
+- **Note**: Very low PSNR or very high LPIPS indicates unacceptable distortion
 
-  PRIMARY    — the main thing the paper optimizes (accuracy, PSNR, etc.)
-  CONSTRAINT — what the paper must maintain (security, fairness, param count,
-               baseline comparison). Constraint metrics guard against cheating:
-               a scientist who ignores the constraint should score WORSE.
-  ABLATION   — what breaks when the key idea is removed (wrong-key test,
-               no-module test). Proves the method actually does something. 
-               This can be ignored if truly not important.
+## Ablation: codebook_size_impact
+**Smaller codebooks should still produce reasonable quality (proving redundancy of continuous space).**
+- **Metric**: FID at different K values (K=64, K=256, K=1024, K=4096, K=8192)
+- **Evaluation**: Run compression at each K value and measure FID
+- **Note**: DDCM with K=64 should be competitive with DDPM (K=∞), demonstrating the method works
 
-For each target, write:
-- What the experiment tests (one sentence)
-- The primary metric and direction (higher/lower is better)
-- How to run evaluation
-
-Every target here MUST appear in both reference.json and scores.json.
-Do not list targets you cannot measure — phantom targets are worse than
-missing targets.
-
-Example for a steganography paper:
-
-## Primary: reconstruction_quality
-Cover and hidden scene PSNR on Blender Synthetic.
-- **Metric**: psnr (higher is better)
-
-## Constraint: key_security
-Wrong-key rendering must produce incoherent output.
-- **Metric**: wrong_key_psnr (lower is better — high means security is broken)
-
-## Ablation: vs_standalone_baseline
-Cover quality should match standalone model (no hidden scene embedded).
-- **Metric**: psnr_gap (lower is better — large gap means hiding costs quality)
-
-Delete this comment block and fill in your actual targets below.
--->
-
-<!-- This is high-level. IT IS ABOUT CONCEPT, NOT NUMBERS. DO NOT INCLUDE ANY ACTUAL VALUES FROM THE PAPER OR YOUR EXPERIMENTS HERE. -->
-
-<!-- This should EXACTLY corresponds to the structure in your scores.json. -->
+## Secondary: reconstruction_exactness
+**Compressed bitstream should allow exact reconstruction of the generated image.**
+- **Metric**: BPP vs FID curve — lower BPP at a given FID is better
+- **Evaluation**: Plot rate-distortion and rate-perception curves
+- **Note**: This is about demonstrating the tradeoff between bitrate and quality
