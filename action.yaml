@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry 9: Using pre-built container.sif (1.5GB) with Bootstrap: localimage. No OCI registry pull needed."
+notes: "Retry 10: localimage with absolute GPFS path. Build: CUDA base image with pip overlay."
