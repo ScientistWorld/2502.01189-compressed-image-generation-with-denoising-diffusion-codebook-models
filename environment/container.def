@@ -1,5 +1,5 @@
 Bootstrap: localimage
-From: /home/user/environment/container.sif
+From: /home/user/scratch/AgentWorkspaces/workspaces/2502.01189/environment/container.sif
 
 %post
     mkdir -p /home/user/data /home/user/data/shared /home/user/data/shared/hf_cache /home/user/data/shared/datasets
