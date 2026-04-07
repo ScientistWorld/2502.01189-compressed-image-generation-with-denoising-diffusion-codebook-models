@@ -1,4 +1,4 @@
-Bootstrap: docker
+Bootstrap: library
 From: ubuntu:22.04
 
 %post
@@ -10,7 +10,6 @@ From: ubuntu:22.04
         curl wget git && \
     rm -rf /var/lib/apt/lists/*
 
-    # Create python3.12 symlink as default python3
     ln -sf /usr/bin/python3.12 /usr/bin/python3
 
     mkdir -p /home/user/data /home/user/data/shared /home/user/data/shared/hf_cache /home/user/data/shared/datasets
