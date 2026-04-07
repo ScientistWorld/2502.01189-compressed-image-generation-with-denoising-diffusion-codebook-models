@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry: nvidia/cuda:12.1.0-base-ubuntu22.04 (~90MB, not 1.4GB runtime). Should fit overlay quota. pip installs torch+deps (~2GB) on top."
+notes: "nvidia/cuda:12.1.0-base-ubuntu22.04 (~90MB). Base SIF should fit 1GB overlay. pip overlay (~2GB torch+deps) may fail — if so, need to install packages inside container at runtime via --writable overlay or mount pip cache from GPFS."
