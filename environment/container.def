@@ -2,6 +2,13 @@ Bootstrap: localimage
 From: /home/user/environment/container.sif
 
 %post
+    # Install pip and wheel
+    curl -sS https://bootstrap.pypa.io/get-pip.py | python3 || true
+
+    # Install PyTorch from locally cached wheel (no internet needed)
+    python3 -m pip install --no-cache-dir /home/user/data/shared/pip_cache/torch-2.5.1+cu121-cp312-cp312-linux_x86_64.whl || true
+    python3 -m pip install --no-cache-dir /home/user/data/shared/pip_cache/torchvision-0.20.1+cu121-cp312-cp312-linux_x86_64.whl || true
+
     mkdir -p /home/user/data /home/user/data/shared /home/user/data/shared/hf_cache /home/user/data/shared/datasets
     chmod 755 /home/user
 
