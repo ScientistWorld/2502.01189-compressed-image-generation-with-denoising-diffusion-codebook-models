@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Try library:// (Singularity Container Library) instead of Docker Hub. Different registry endpoint should not share Docker Hub rate limit."
+notes: "Try ubuntu:20.04 as alternative Docker Hub image. pip in setup.sh. Rely on --nv for CUDA."
