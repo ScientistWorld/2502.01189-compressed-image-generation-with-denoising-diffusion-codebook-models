@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "localimage bootstrap with relative path ./environment/container.sif. SIF exists at repo root. Avoids Docker Hub entirely."
+notes: "Retry docker:nvidia/cuda:12.1.0-base-ubuntu22.04 (~90MB base). Uses Python 3.10 from Ubuntu. All pip in setup.sh. Rely on --nv for CUDA runtime."
