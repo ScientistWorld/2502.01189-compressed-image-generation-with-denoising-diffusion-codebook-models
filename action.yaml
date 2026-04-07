@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry docker:nvidia/cuda:12.1.0-base-ubuntu22.04 (~90MB base). Uses Python 3.10 from Ubuntu. All pip in setup.sh. Rely on --nv for CUDA runtime."
+notes: "Switched to ubuntu:22.04 to test if nvidia/cuda registry is the problem. CUDA drivers bound at runtime via --nv. Python 3.12 from deadsnakes PPA."
