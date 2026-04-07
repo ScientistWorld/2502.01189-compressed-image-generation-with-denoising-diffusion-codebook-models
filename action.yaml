@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry due to transient Docker Hub 'malformed response' error. Same config: ubuntu:22.04 + deadsnakes Py3.12 base, pip in setup.sh."
+notes: "Try library:// (Singularity Container Library) instead of Docker Hub. Different registry endpoint should not share Docker Hub rate limit."
