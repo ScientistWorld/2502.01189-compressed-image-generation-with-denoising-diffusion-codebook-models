@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Base image + torch wheel approach. Current container.sif is old runtime image. Submitting job — will check if base image build worked or if torch needs runtime install."
+notes: "localimage bootstrap from existing SIF (no Docker Hub). pip install in %post from cached wheels. setup.sh handles remaining packages. DDCM full pipeline: compress -> decompress -> eval on Kodak24."
