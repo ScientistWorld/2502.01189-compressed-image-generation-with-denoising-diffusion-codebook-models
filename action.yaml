@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Retry 12: Bootstrap: debootstrap (no Docker/nvcr.io registry needed). Downloads from Ubuntu CDN directly."
+notes: "Retry: Docker Hub nvidia/cuda:12.1.0-runtime. Rate limit may have reset. GPU budget: 80h."
