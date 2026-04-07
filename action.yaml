@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Switched to ubuntu:22.04 base (no CUDA in base, ~80MB). Add deadsnakes PPA for Python 3.12. All pip in setup.sh. Rely on --nv for host CUDA drivers. Avoids Docker Hub rate limits and overlay quota issues."
+notes: "Retry due to transient Docker Hub 'malformed response' error. Same config: ubuntu:22.04 + deadsnakes Py3.12 base, pip in setup.sh."
