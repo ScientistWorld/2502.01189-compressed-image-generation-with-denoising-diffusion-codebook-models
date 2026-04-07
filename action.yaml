@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "localimage bootstrap from existing SIF (no Docker Hub). pip install in %post from cached wheels. setup.sh handles remaining packages. DDCM full pipeline: compress -> decompress -> eval on Kodak24."
+notes: "Switched to ubuntu:22.04 base (no CUDA in base, ~80MB). Add deadsnakes PPA for Python 3.12. All pip in setup.sh. Rely on --nv for host CUDA drivers. Avoids Docker Hub rate limits and overlay quota issues."
