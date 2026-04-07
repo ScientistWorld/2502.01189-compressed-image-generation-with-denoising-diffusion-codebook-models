@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Try ubuntu:20.04 as alternative Docker Hub image. pip in setup.sh. Rely on --nv for CUDA."
+notes: "localimage bootstrap with relative path ./environment/container.sif. SIF exists at repo root. Avoids Docker Hub entirely."

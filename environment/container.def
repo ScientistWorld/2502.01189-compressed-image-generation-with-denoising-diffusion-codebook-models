@@ -1,17 +1,7 @@
-Bootstrap: docker
-From: ubuntu:20.04
+Bootstrap: localimage
+From: ./environment/container.sif
 
 %post
-    apt-get update && apt-get install -y --no-install-recommends \
-        software-properties-common && \
-    add-apt-repository -y ppa:deadsnakes/ppa && \
-    apt-get update && apt-get install -y --no-install-recommends \
-        python3.12 python3.12-dev python3.12-venv python3.12-distutils \
-        curl wget git && \
-    rm -rf /var/lib/apt/lists/*
-
-    ln -sf /usr/bin/python3.12 /usr/bin/python3
-
     mkdir -p /home/user/data /home/user/data/shared /home/user/data/shared/hf_cache /home/user/data/shared/datasets
     chmod 755 /home/user
 
