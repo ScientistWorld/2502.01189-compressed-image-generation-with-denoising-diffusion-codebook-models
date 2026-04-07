@@ -1,13 +1,17 @@
-Bootstrap: localimage
-From: /home/user/environment/container.sif
+Bootstrap: docker
+From: ubuntu:22.04
 
 %post
-    # Install pip and wheel
-    curl -sS https://bootstrap.pypa.io/get-pip.py | python3 || true
+    apt-get update && apt-get install -y --no-install-recommends \
+        software-properties-common && \
+    add-apt-repository -y ppa:deadsnakes/ppa && \
+    apt-get update && apt-get install -y --no-install-recommends \
+        python3.12 python3.12-dev python3.12-venv python3.12-distutils \
+        curl wget git && \
+    rm -rf /var/lib/apt/lists/*
 
-    # Install PyTorch from locally cached wheel (no internet needed)
-    python3 -m pip install --no-cache-dir /home/user/data/shared/pip_cache/torch-2.5.1+cu121-cp312-cp312-linux_x86_64.whl || true
-    python3 -m pip install --no-cache-dir /home/user/data/shared/pip_cache/torchvision-0.20.1+cu121-cp312-cp312-linux_x86_64.whl || true
+    # Create python3.12 symlink as default python3
+    ln -sf /usr/bin/python3.12 /usr/bin/python3
 
     mkdir -p /home/user/data /home/user/data/shared /home/user/data/shared/hf_cache /home/user/data/shared/datasets
     chmod 755 /home/user
