@@ -1,5 +1,7 @@
-Bootstrap: docker
-From: nvcr.io/nvidia/cuda:12.1.0-cudnn8-devel-ubuntu22.04
+Bootstrap: debootstrap
+MirrorURL: http://archive.ubuntu.com/ubuntu
+Suite: jammy
+Components: main restricted universe multiverse
 
 %post
     apt-get update && apt-get install -y --no-install-recommends python3 python3-pip python3-dev
