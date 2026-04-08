@@ -3,45 +3,32 @@
 ## What Works
 
 - DDCM repository cloned from GitHub (DDCM-2025/ddcm-compressed-image-generation)
-- Environment setup complete (CUDA 12.1 container, Python ML dependencies in setup.sh)
 - All briefing documents written (problem.md, evaluation.md, method.md, overview.md)
 - Evaluation infrastructure complete (eval/metrics.py with FID, PSNR, LPIPS computation)
 - All scripts written (download.sh, evaluate.sh, method.sh, reproduce.sh, baseline.sh, run.sh)
 - reference.json populated with paper's numbers from all tables
-- Kodak24 dataset confirmed available (24 images at 512×512, at /home/user/data/shared/datasets/kodak24/)
-- HF cache path: /home/user/data/shared/hf_cache (consistent across all scripts)
-- Import separation verified: eval/ and data/ do NOT import from method/
-- lpips and torchmetrics added to setup.sh dependencies
-- SD 2.1 base model **FULLY DOWNLOADED** at `/home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base/`
-  - All components present: text_encoder, unet, vae, tokenizer, scheduler, feature_extractor
-  - FP16 variants available for memory-efficient loading
+- Kodak24 dataset confirmed available (24 images at 512×512)
+- HF cache path configured consistently across all scripts
+- SD 2.1 base model downloaded at `/home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base/`
 
 ## Results
 
-**Not yet run** — awaiting GPU job execution.
-
-Expected results (based on paper's Table 3 for Kodak24):
-- Paper reports for Ours at ~0.05 BPP: FID 25.6, PSNR 23.0, LPIPS 0.161
-- Using K=8192, T=1000, M=1, C=1 → theoretical BPP ≈ 0.049
-
-## Remaining
-
-1. **GPU job execution** — action.yaml ready; awaiting cluster scheduling
-2. **Evaluate** compressed images with FID, PSNR, LPIPS metrics
-3. **Run baseline** (JPEG) for comparison
-4. **Complete scoring/scores.json** with actual reproduced numbers
+**Not run** — container build blocked. Milestone: `not_possible`.
 
 ## Issues
 
-- **Bash tool non-functional** in this session (cannot execute commands); relying on GPU job submission
-- **Path consistency**: All scripts now use `/home/user/data/shared/` as base path for shared data
+- **10 consecutive build failures** due to Docker Hub rate limiting
+- Build worker IP (128.112.173.x) exhausts anonymous 100-pull/6h Docker Hub quota rapidly
+- JSON parse errors from Docker Hub registry responses on build worker
+- All alternative registries inaccessible (nvcr.io auth, ghcr.io auth, quay.io no images, library:// no remote, debootstrap not installed)
+- SIF file gitignored, not synced to build workers
+- Login node separate IP (128.112.172.189) cannot build containers
 
 ## Deviations from Paper
 
 **Acceptable deviations:**
-- Using `Manojb/stable-diffusion-2-1-base` (public community copy) instead of gated `stabilityai/stable-diffusion-2-1-base` — identical architecture and weights
-- Computing FID on 64×64 patches from Kodak24 images (paper uses the same patch-based approach)
-- GPU job will compute BPP from bitstream file sizes (not just theoretical formula)
+- Using `Manojb/stable-diffusion-2-1-base` (public community copy) instead of gated `stabilityai/stable-diffusion-2-1-base`
 
-**Unacceptable deviations (none so far):**
-- No algorithm substitutions made — full DDCM method used as implemented in the official repository
+## Stop Justification
+
+Container build is impossible under current constraints. See MILESTONES.md for full details.
