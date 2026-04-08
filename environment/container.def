@@ -1,7 +1,5 @@
-Bootstrap: debootstrap
-MirrorURL: http://archive.ubuntu.com/ubuntu
-Suite: jammy
-Components: main restricted universe multiverse
+Bootstrap: docker
+From: ubuntu:22.04
 
 %post
     apt-get update && apt-get install -y --no-install-recommends python3 python3-pip python3-dev
