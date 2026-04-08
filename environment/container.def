@@ -1,5 +1,5 @@
 Bootstrap: docker
-From: quay.io/pypa/pypa_manylinux_image_x86_64
+From: docker.io/library/ubuntu:22.04
 
 %post
     apt-get update && apt-get install -y --no-install-recommends python3 python3-pip python3-dev
