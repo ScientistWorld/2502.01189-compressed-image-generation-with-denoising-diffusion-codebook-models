@@ -2,16 +2,8 @@ Bootstrap: docker
 From: nvcr.io/nvidia/cuda:12.1.0-cudnn8-devel-ubuntu22.04
 
 %post
-    # Install additional packages
-    apt-get update && apt-get install -y --no-install-recommends \
-        python3.12 python3.12-dev python3.12-venv python3.12-distutils \
-        curl wget git && \
+    apt-get update && apt-get install -y --no-install-recommends python3 python3-pip python3-dev
     rm -rf /var/lib/apt/lists/*
-
-    ln -sf /usr/bin/python3.12 /usr/bin/python3
-
-    mkdir -p /home/user/data /home/user/data/shared /home/user/data/shared/hf_cache /home/user/data/shared/datasets
-    chmod 755 /home/user
 
 %environment
     export HOME=/home/user
