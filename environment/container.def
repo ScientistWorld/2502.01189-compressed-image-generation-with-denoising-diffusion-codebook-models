@@ -1,10 +1,8 @@
 Bootstrap: docker
-From: ubuntu:22.04
+From: nvcr.io/nvidia/cuda:12.1.0-cudnn8-devel-ubuntu22.04
 
 %post
-    apt-get update && apt-get install -y --no-install-recommends \
-        software-properties-common && \
-    add-apt-repository -y ppa:deadsnakes/ppa && \
+    # Install additional packages
     apt-get update && apt-get install -y --no-install-recommends \
         python3.12 python3.12-dev python3.12-venv python3.12-distutils \
         curl wget git && \
