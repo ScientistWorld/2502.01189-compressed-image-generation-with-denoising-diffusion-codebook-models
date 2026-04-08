@@ -1,9 +1,9 @@
 Bootstrap: docker
-From: alpine:3.19
+From: ghcr.io/pytorch/pytorch:2.5.1-cuda12.1-cudnn8-runtime
 
 %post
-    apk add --no-cache python3 py3-pip py3-dev
-    rm -rf /var/cache/apk/*
+    apt-get update && apt-get install -y --no-install-recommends python3 python3-pip python3-dev
+    rm -rf /var/lib/apt/lists/*
 
 %environment
     export HOME=/home/user
