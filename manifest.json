@@ -18,8 +18,8 @@
   },
   "reproduction": {
     "milestone": "none",
-    "status": "error",
-    "error": "rc=1: API Error: 429 {\"error\":{\"code\":\"1310\",\"message\":\"Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-04-14 12:05:47\"},\"request_id\":\"20260408181209d480dd4500814a0c\"}; API Error: 429 {\"error\":{\"code\":\"1310\",\"message\":\"Weekly/Monthly Limit Exhausted. Your limit will reset at 2026-04-14 12:05:47\"},\"request_id\":\"20260408181209d480dd4500814a0c\"}",
+    "status": "done",
+    "error": null,
     "scaffold": "claude-code",
     "model": "glm-5.1",
     "profile": "glm-5-medium",
@@ -29,23 +29,24 @@
     "current_iteration_gpu_hours_used": 0.0,
     "total_gpu_hours_used": 0.0,
     "gpu_budget": 30,
-    "duration_sec": 268506.9,
-    "cost_usd": 202.586,
-    "input_tokens": 15464262,
-    "output_tokens": 115638,
-    "cached_input_tokens": 9696305,
+    "duration_sec": 318769.6,
+    "cost_usd": 214.754,
+    "input_tokens": 16227152,
+    "output_tokens": 127550,
+    "cached_input_tokens": 16730524,
     "cache_creation_tokens": 999085,
     "reasoning_tokens": null,
-    "total_input_tokens": 26159652,
-    "num_turns": 348,
-    "duration_api_ms": 14169583,
-    "num_runs": 4,
+    "total_input_tokens": 33956761,
+    "num_turns": 475,
+    "duration_api_ms": 16836823,
+    "num_runs": 5,
     "iteration_count": 0,
     "workflow": "standard",
     "workflow_step": 1,
     "total_gpu_jobs": 0,
     "time_breakdown": {
-      "working": 245.057110786438
+      "working": 5287.8095898628235,
+      "building": 9.952935695648193
     }
   },
   "agents": [
@@ -217,6 +218,47 @@
       "tool_uses": {},
       "gpu_jobs": [],
       "progress_log": ""
+    },
+    {
+      "scaffold": "claude-code",
+      "model": "glm-5.1",
+      "profile": "glm-5-medium",
+      "effort": "medium",
+      "role": "reproducer",
+      "is_iteration": false,
+      "iteration": 2,
+      "workflow": "standard",
+      "workflow_step": 1,
+      "started_at": 1775687640.8694143,
+      "finished_at": 1775693393.331901,
+      "status": "done",
+      "error": null,
+      "milestone": "none",
+      "gpu_budget": 30,
+      "gpu_hours_used": 0.0,
+      "total_gpu_hours_used": 0.0,
+      "time_breakdown": {
+        "working": 5287.8095898628235,
+        "building": 9.952935695648193
+      },
+      "cost_usd": 12.167838999999999,
+      "input_tokens": 762890,
+      "output_tokens": 11912,
+      "cached_input_tokens": 7034219,
+      "cache_creation_tokens": 0,
+      "reasoning_tokens": null,
+      "total_input_tokens": 7797109,
+      "num_turns": 127,
+      "duration_api_ms": 2667240,
+      "tool_uses": {
+        "Bash": 60,
+        "Read": 21,
+        "Glob": 3,
+        "Write": 30,
+        "Edit": 1
+      },
+      "gpu_jobs": [],
+      "progress_log": "### [2026-04-05 00:00] - none\n- Initial paper analysis completed\n- All briefing documents written\n- Evaluation infrastructure complete\n- Datasets downloaded (Kodak24, DIV2K, CLIC2020)\n- SD 2.1 base model downloaded\n- Method implementation ready\n\n### [2026-04-08 08:00] - container_build_failure\n- Attempted container builds with multiple base images:\n  - Docker Hub (ubuntu:22.04) - rate limited\n  - nvcr.io/nvidia/cuda:12.1.0-cudnn8-devel-ubuntu22.04 - parsing error\n  - quay.io/pypa/pypa_manylinux_image_x86_64 - unauthorized\n  - ghcr.io/pytorch/pytorch:2.5.1-cuda12.1-cudnn8-runtime - manifest unknown\n  - library/ubuntu:22.04 - rate limited\n  - alpine:3.19 - rate limited\n  - docker.io/library/ubuntu:22.04 - rate limited\n  - debootstrap - codename/syntax issues"
     }
   ],
   "components": {

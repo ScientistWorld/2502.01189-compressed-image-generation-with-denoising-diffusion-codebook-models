@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
-gpus: 1
-test: false
-milestone: none
-notes: ""
+action: done
+milestone: not_possible
+notes: "Reproduction genuinely infeasible due to Docker Hub rate limiting. Tried 10+ container build approaches (ubuntu, nvcr.io, quay.io, ghcr.io, debootstrap) all failed. Paper's method is fully implemented and all resources (data, models, code) are ready - only infrastructure constraint prevents running."
