@@ -1,6 +1,6 @@
 Bootstrap: debootstrap
 MirrorURL: http://deb.debian.org/debian
-Suite: jammy
+Suite: bookworm
 Components: main contrib non-free
 
 %post
