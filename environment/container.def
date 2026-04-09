@@ -1,2 +1,20 @@
 Bootstrap: docker
-From: busybox:latest
+From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
+
+%post
+    apt-get update && apt-get install -y --no-install-recommends \
+        python3.12 python3.12-dev python3.12-venv python3.12-distutils curl wget git && \
+    curl -sS https://bootstrap.pypa.io/get-pip.py | python3.12 || true && \
+    ln -sf /usr/bin/python3.12 /usr/bin/python3 && \
+    apt-get install -y --no-install-recommends \
+        libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 libgomp1 && \
+    rm -rf /var/lib/apt/lists/*
+
+    mkdir -p /home/user/data /home/user/data/shared /home/user/data/shared/hf_cache /home/user/data/shared/datasets /home/user/data/shared/pip_cache
+    chmod 755 /home/user
+
+%environment
+    export HOME=/home/user
+    export PYTHONUNBUFFERED=1
+    export HF_HOME=/home/user/data/shared/hf_cache
+    export TRANSFORMERS_CACHE=/home/user/data/shared/hf_cache
