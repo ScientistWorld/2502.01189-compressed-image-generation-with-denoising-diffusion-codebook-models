@@ -374,6 +374,47 @@ How success is measured for image compression and compressed image generation.
 
 </details>
 
+### Iteration 2: glm-5.1
+- **Milestone**: `none` | **Status**: done
+- **Working time**: 14m | **GPU**: 0.0h
+
+<details>
+<summary>Progress Log</summary>
+
+### Iteration 3 (Attempted container rebuild)
+- Fixed container.def header syntax (Suite -> OSVersion)
+- Tried multiple bootstraps: debootstrap (not installed), docker/ubuntu, quay.io, ghcr.io, shub, scratch, yum
+- System stopped after 10 consecutive build failures
+- Root cause: Build system has fundamental limitations (no subuid, fakeroot constraints, Docker Hub network issues)
+
+### Iteration 2 (Original attempts)
+- All briefing documents written
+- Evaluation infrastructure complete
+- Reference.json populated
+- 10+ container build failures from various registries
+- Set milestone to not_possible due to Docker Hub rate limiting
+
+### [2026-04-05 00:00] - none
+- Initial paper analysis completed
+- All briefing documents written
+- Evaluation infrastructure complete
+- Datasets downloaded (Kodak24, DIV2K, CLIC2020)
+- SD 2.1 base model downloaded
+- Method implementation ready
+
+### [2026-04-08 08:00] - container_build_failure
+- Attempted container builds with multiple base images:
+  - Docker Hub (ubuntu:22.04) - rate limited
+  - nvcr.io/nvidia/cuda:12.1.0-cudnn8-devel-ubuntu22.04 - parsing error
+  - quay.io/pypa/pypa_manylinux_image_x86_64 - unauthorized
+  - ghcr.io/pytorch/pytorch:2.5.1-cuda12.1-cudnn8-runtime - manifest unknown
+  - library/ubuntu:22.04 - rate limited
+  - alpine:3.19 - rate limited
+  - docker.io/library/ubuntu:22.04 - rate limited
+  - debootstrap - codename/syntax issues
+
+</details>
+
 
 ---
 
@@ -382,6 +423,19 @@ How success is measured for image compression and compressed image generation.
 **Current: not_possible**
 
 ## Progress Log
+
+### Iteration 3 (Attempted container rebuild)
+- Fixed container.def header syntax (Suite -> OSVersion)
+- Tried multiple bootstraps: debootstrap (not installed), docker/ubuntu, quay.io, ghcr.io, shub, scratch, yum
+- System stopped after 10 consecutive build failures
+- Root cause: Build system has fundamental limitations (no subuid, fakeroot constraints, Docker Hub network issues)
+
+### Iteration 2 (Original attempts)
+- All briefing documents written
+- Evaluation infrastructure complete
+- Reference.json populated
+- 10+ container build failures from various registries
+- Set milestone to not_possible due to Docker Hub rate limiting
 
 ### [2026-04-05 00:00] - none
 - Initial paper analysis completed

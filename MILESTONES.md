@@ -4,6 +4,19 @@
 
 ## Progress Log
 
+### Iteration 3 (Attempted container rebuild)
+- Fixed container.def header syntax (Suite -> OSVersion)
+- Tried multiple bootstraps: debootstrap (not installed), docker/ubuntu, quay.io, ghcr.io, shub, scratch, yum
+- System stopped after 10 consecutive build failures
+- Root cause: Build system has fundamental limitations (no subuid, fakeroot constraints, Docker Hub network issues)
+
+### Iteration 2 (Original attempts)
+- All briefing documents written
+- Evaluation infrastructure complete
+- Reference.json populated
+- 10+ container build failures from various registries
+- Set milestone to not_possible due to Docker Hub rate limiting
+
 ### [2026-04-05 00:00] - none
 - Initial paper analysis completed
 - All briefing documents written

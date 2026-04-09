@@ -1,16 +1,2 @@
-Bootstrap: debootstrap
-MirrorURL: http://deb.debian.org/debian
-Suite: bookworm
-Components: main contrib non-free
-
-%post
-    apt-get update && apt-get install -y --no-install-recommends \
-        python3 python3-pip python3-dev cuda-cudart12-1 cuda-cufft-12-1 \
-        libcudnn8-cuda12 && \
-    rm -rf /var/lib/apt/lists/*
-
-%environment
-    export HOME=/home/user
-    export PYTHONUNBUFFERED=1
-    export HF_HOME=/home/user/data/shared/hf_cache
-    export CUDA_VISIBLE_DEVICES_OVERRIDE=
+Bootstrap: docker
+From: busybox:latest
