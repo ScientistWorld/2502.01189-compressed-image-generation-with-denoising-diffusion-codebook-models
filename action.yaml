@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "DDCM compression on Kodak24 with K=8192, T=1000, M=1 using localimage bootstrap with pre-built container.sif. Fixed Kodak24 download (was 0-byte files). Pipeline: compress → decompress → evaluate FID/PSNR/LPIPS."
+notes: "Fixed container.def: use absolute /home/user/environment/container.sif path. DDCM compression on Kodak24 with K=8192, T=1000, M=1."
