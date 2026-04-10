@@ -32,6 +32,12 @@
 - K=256 → BPP ~0.030 (lowest BPP from paper's Kodak24 Table 3)
 - Expected: FID~32, PSNR~22, LPIPS~0.22 (paper values)
 
+### [2026-04-10 19:15] - method_runs (resubmitting after fix)
+- Job failed: `--K 256 --T 1000 --M 1 --C 1` not recognized
+- Root cause: argparse uses `-K` not `--K` for latent_compression.py
+- Fixed: changed `--K` → `-K`, `--T` → `-T`, `--M` → `-M`, `--C` → `-C`
+- Resubmitting with fix
+
 ## Stop Justification
 
 (Not applicable - reproduction in progress)
