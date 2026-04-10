@@ -1,5 +1,23 @@
-Bootstrap: localimage
-From: /home/user/environment/container.sif
+Bootstrap: docker
+From: python:3.12-slim-bookworm
+
+%files
+    /home/user/data/shared/pip_cache /home/user/data/shared/pip_cache
+
+%post
+    apt-get update -qq
+    apt-get install -y -qq --no-install-recommends \
+        libgl1-mesa-gl \
+        libglib2.0-0 \
+        libsm6 \
+        libxext6 \
+        libxrender1 \
+    > /dev/null 2>&1 || true
+    apt-get clean
+    rm -rf /var/lib/apt/lists/*
+
+    mkdir -p /home/user/data /home/user/data/shared /home/user/data/shared/hf_cache /home/user/data/shared/datasets
+    chmod 755 /home/user
 
 %environment
     export HOME=/home/user
