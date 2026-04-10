@@ -1,5 +1,5 @@
 Bootstrap: localimage
-From: ./environment/container.sif
+From: /home/user/scratch/AgentWorkspaces/workspaces/2502.01189/environment/container.sif
 
 %post
     # Install Python 3.12 (needed for cached PyTorch wheel which is built for cp312)
