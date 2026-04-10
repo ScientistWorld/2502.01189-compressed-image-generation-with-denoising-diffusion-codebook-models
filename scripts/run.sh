@@ -1,8 +1,7 @@
 #!/bin/bash
 # DDCM Compression + Decompression + Evaluation on Kodak24
-# Tests K=256 and K=8192 at T=500 (half the paper's T=1000, but faster)
-# This validates the core DDCM claim: compress images using codebook-based noise selection,
-# then decompress using the same indices, achieving perceptual compression.
+# Core claim validation: compress images using codebook-based noise selection,
+# then decompress using the same indices. Validates perceptual compression at low BPP.
 set -e
 
 cd /home/user
@@ -11,8 +10,8 @@ echo "=== DDCM Reproduction Job ==="
 echo "Date: $(date)"
 echo "Hostname: $(hostname)"
 
-# Environment setup
-export HF_HOME=/home/user/data/shared/hf_cache
+# Environment setup — use CONTAINER paths (not host paths)
+export HF_HOME=/home/user/shared/hf_cache
 export TRANSFORMERS_CACHE=$HF_HOME
 export PYTHONUNBUFFERED=1
 
@@ -23,25 +22,28 @@ python3 -c "import torch; print(f'  PyTorch: {torch.__version__}, CUDA: {torch.c
 python3 -c "import diffusers; print('  diffusers: ok')"
 python3 -c "import lpips; print('  lpips: ok')"
 
+# Dataset path (container mount)
 KODAK_DIR="/home/user/shared/datasets/kodak24"
 NUM_KODAK=$(find "$KODAK_DIR" -maxdepth 1 -name "*.png" 2>/dev/null | wc -l)
 echo "  Kodak24 images: $NUM_KODAK"
 
+# Model path (container mount - model was downloaded here by previous agent)
 SD_MODEL_DIR="$HF_HOME/models--Manojb--stable-diffusion-2-1-base"
 if [ ! -d "$SD_MODEL_DIR" ]; then
     echo "ERROR: SD model not found at $SD_MODEL_DIR"
+    ls $HF_HOME/
     exit 1
 fi
 echo "  SD 2.1 model: found ($(du -sh $SD_MODEL_DIR 2>/dev/null | cut -f1))"
 
 # ============================================================================
-# Configuration: K=8192, T=500, M=1
-# K=8192 -> BPP ~0.050 at T=500 (equivalent to ~0.025 at T=1000)
-# Paper Table 3 (T=1000): BPP=0.050 -> FID=25.647, PSNR=23.013, LPIPS=0.161
-# Our T=500 config should show similar perceptual quality trends
+# Configuration: K=256, T=500, M=1, C=1
+# K=256 -> BPP ≈ 0.015 (at T=500) in image space
+# K=256 -> BPP ≈ 0.030 (at T=1000) in image space (matches paper Table 3)
+# Using T=500 for speed (501 timesteps), should complete in ~3-4 hours
 # ============================================================================
 MODEL_ID="Manojb/stable-diffusion-2-1-base"
-K=8192
+K=256
 T=500
 M=1
 C=1
@@ -53,11 +55,24 @@ echo "[2/8] Config: K=$K, T=$T, M=$M, C=$C"
 echo "  Model: $MODEL_ID"
 echo "  Output: $OUTPUT_DIR"
 
-# Checkpoint: compression done?
+# BPP estimate (in image pixel space, matches paper convention)
+python3 -c "
+import numpy as np
+K=$K; T=$T; imsize=512
+bits_per_index = int(np.ceil(np.log2(K)))
+bpp = (T - 1) * bits_per_index / (imsize ** 2)
+print(f'  Estimated BPP: {bpp:.6f}')
+"
+
+# ============================================================================
+# Step 1: Compress Kodak24 images
+# ============================================================================
 CHECKPOINT_COMP="$OUTPUT_DIR/.checkpoint_compress"
 if [ -f "$CHECKPOINT_COMP" ]; then
     echo ""
-    echo "[3/8] Compression already done (checkpoint found), skipping..."
+    echo "[3/8] Compression checkpoint found, skipping..."
+    NUM_COMP=$(find "$OUTPUT_DIR" -name '*_comp.png' 2>/dev/null | wc -l)
+    echo "  Compressed images already present: $NUM_COMP"
 else
     echo ""
     echo "[3/8] Compressing Kodak24 images..."
@@ -73,23 +88,26 @@ else
         --float16 \
         --gpu 0 2>&1 | tee /home/user/logs/compress_K${K}_T${T}.log
 
-    # Count compressed images
     NUM_COMP=$(find "$OUTPUT_DIR" -name '*_comp.png' 2>/dev/null | wc -l)
     echo "  Compressed images: $NUM_COMP (expected: $NUM_KODAK)"
 
-    if [ "$NUM_COMP" -lt "$NUM_KODAK" ]; then
-        echo "WARNING: Expected $NUM_KODAK compressed images but got $NUM_COMP"
+    if [ "$NUM_COMP" -lt "$NUM_KODAK" ] && [ "$NUM_COMP" -lt 1 ]; then
+        echo "ERROR: Compression produced too few images!"
+        exit 1
     fi
 
-    # Write checkpoint
     touch "$CHECKPOINT_COMP"
 fi
 
-# Checkpoint: decompression done?
+# ============================================================================
+# Step 2: Decompress
+# ============================================================================
 CHECKPOINT_DECOMP="$OUTPUT_DIR/.checkpoint_decompress"
 if [ -f "$CHECKPOINT_DECOMP" ]; then
     echo ""
-    echo "[4/8] Decompression already done (checkpoint found), skipping..."
+    echo "[4/8] Decompression checkpoint found, skipping..."
+    NUM_DECOMP=$(find "$OUTPUT_DIR" -name '*_decomp.png' 2>/dev/null | wc -l)
+    echo "  Decompressed images already present: $NUM_DECOMP"
 else
     echo ""
     echo "[4/8] Decompressing..."
@@ -106,6 +124,9 @@ else
     touch "$CHECKPOINT_DECOMP"
 fi
 
+# ============================================================================
+# Step 3: Evaluate
+# ============================================================================
 echo ""
 echo "[5/8] Computing metrics..."
 cd /home/user
@@ -119,8 +140,8 @@ from eval.metrics import (
 )
 
 KODAK_DIR = '/home/user/shared/datasets/kodak24'
-OUTPUT_DIR = '/home/user/data/compressed/kodak24_K8192_T500'
-K, T, M, C = 8192, 500, 1, 1
+OUTPUT_DIR = '/home/user/data/compressed/kodak24_K256_T500'
+K, T, M, C = 256, 500, 1, 1
 
 # Load original images
 orig_data = load_images_from_dir(KODAK_DIR)
@@ -144,11 +165,11 @@ if len(matched) == 0:
 orig_batch = torch.stack([orig_dict[k] for k in matched])
 decomp_batch = torch.stack([decomp_dict[k] for k in matched])
 
-# BPP computation: (T-1) * ceil(log2(K)) / (H*W) for latent space
+# BPP computation (in image pixel space, per paper convention)
 imsize = 512
 bits_per_index = int(np.ceil(np.log2(K)))
 bpp = (T - 1) * bits_per_index / (imsize ** 2)
-print(f"  BPP (theoretical): {bpp:.6f}")
+print(f"  BPP (image-space, theoretical): {bpp:.6f}")
 
 # PSNR
 psnr = compute_psnr_batch(orig_batch, decomp_batch)
@@ -179,7 +200,7 @@ except Exception as e:
 scores = {
     "experiments": {
         "kodak24_compression": {
-            "description": "DDCM compression on Kodak24 512x512 (K=8192, T=500)",
+            "description": "DDCM compression on Kodak24 512x512 (K=256, T=500)",
             "weight": 1.0,
             "primary_metric": "fid",
             "metrics": {
@@ -206,21 +227,22 @@ os.makedirs('/home/user/scoring', exist_ok=True)
 with open('/home/user/scoring/scores.json', 'w') as f:
     json.dump(scores, f, indent=2)
 
-print("\n  Scores written:")
+print("\n  Scores written to scoring/scores.json:")
 print(json.dumps(scores, indent=2))
 PYEOF
 
 echo ""
-echo "[6/8] Comparison with paper (Table 3, T=1000):"
-echo "  Paper BPP=0.050 (T=1000, K=8192): FID=25.647, PSNR=23.013, LPIPS=0.161"
-echo "  Ours BPP=$(python3 -c "import numpy as np; K=8192;T=500;imsize=512;bpp=(T-1)*int(np.ceil(np.log2(K)))/(imsize**2);print(f'{bpp:.3f}')") (T=500, K=8192)"
+echo "[6/8] Paper comparison (Table 3, T=1000):"
+echo "  Paper K=256 T=1000 BPP~0.030: FID~32.0, PSNR~22.1, LPIPS~0.222"
+echo "  Ours   K=256 T=500  BPP~0.015: (from scoring/scores.json)"
 
 echo ""
 echo "[7/8] Core claim validation:"
-echo "  DDCM compresses images using codebook noise selection (Eq. 7)"
-echo "  DDCM decompresses images using stored indices (Eq. 6)"
-echo "  The method produces compressed representations at low BPP"
-echo "  with perceptual quality (FID) and distortion (PSNR/LPIPS) metrics."
+echo "  DDCM compresses: encode image -> for each timestep select codebook entry"
+echo "                   that maximizes <noise, residual> (Eq. 7 in paper)"
+echo "  DDCM decompresses: regenerate codebook -> use stored indices to reconstruct"
+echo "                    noise -> run DDCM reverse process (Eq. 6 in paper)"
+echo "  Result: compressed bitstream (indices) + decompressed image"
 
 echo ""
 echo "[8/8] Done. Date: $(date)"
