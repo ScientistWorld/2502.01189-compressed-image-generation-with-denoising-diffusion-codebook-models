@@ -49,10 +49,10 @@ python3 latent_compression.py compress \
     --input_dir "$KODAK_DIR" \
     --output_dir "$OUTPUT_DIR" \
     --model_id "$MODEL_ID" \
-    --K "$K" \
-    --T "$T" \
-    --M "$M" \
-    --C "$C" \
+    -K "$K" \
+    -T "$T" \
+    -M "$M" \
+    -C "$C" \
     --float16 \
     --gpu 0 2>&1 | tee /home/user/logs/compress.log
 
