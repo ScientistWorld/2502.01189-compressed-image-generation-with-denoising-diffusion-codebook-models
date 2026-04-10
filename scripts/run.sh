@@ -10,79 +10,54 @@ echo "=== DDCM Reproduction Job ==="
 echo "Date: $(date)"
 echo "Hostname: $(hostname)"
 
-# Environment setup
-export HF_HOME=/home/user/shared/hf_cache
+# ============================================================================
+# IMPORTANT: The overlay filesystem is read-only at /home/user/shared/
+# All data MUST live in /home/user/data/ which has write permissions.
+# Symlinks won't work inside the container's overlay.
+# Point all paths to /home/user/data/shared/ instead.
+# ============================================================================
+
+# Environment setup - point to WRITABLE data paths
+export HF_HOME=/home/user/data/shared/hf_cache
 export TRANSFORMERS_CACHE=$HF_HOME
 export PYTHONUNBUFFERED=1
 
-# ============================================================================
-# BRIDGE: The SD model is at /home/user/data/shared/hf_cache/ on the host
-# but HF_HOME in the container is /home/user/shared/hf_cache/ which is empty.
-# Create symlinks to make the model accessible.
-# Similarly, Kodak24 is at /home/user/data/shared/datasets/kodak24/
-# ============================================================================
-echo ""
-echo "[0/8] Setting up data bridges..."
-
-# HF Cache bridge
-HOST_HF_CACHE="/home/user/data/shared/hf_cache"
-if [ ! -d "$HF_HOME/models--Manojb--stable-diffusion-2-1-base" ]; then
-    echo "  Bridging HF cache from $HOST_HF_CACHE -> $HF_HOME"
-    mkdir -p "$HF_HOME"
-    ln -sf "$HOST_HF_CACHE/models--Manojb--stable-diffusion-2-1-base" "$HF_HOME/models--Manojb--stable-diffusion-2-1-base" 2>/dev/null || cp -r "$HOST_HF_CACHE/models--Manojb--stable-diffusion-2-1-base" "$HF_HOME/" 2>/dev/null || true
-fi
-if [ -L "$HF_HOME/models--Manojb--stable-diffusion-2-1-base" ]; then
-    echo "  HF cache bridged (symlink)"
-elif [ -d "$HF_HOME/models--Manojb--stable-diffusion-2-1-base" ]; then
-    echo "  HF cache bridged (copy)"
-fi
-
-# Datasets bridge
-HOST_DATASETS="/home/user/data/shared/datasets"
-CONTAINER_DATASETS="/home/user/shared/datasets"
-if [ ! -d "$CONTAINER_DATASETS/kodak24" ]; then
-    echo "  Bridging Kodak24 from $HOST_DATASETS -> $CONTAINER_DATASETS"
-    mkdir -p "$CONTAINER_DATASETS"
-    ln -sf "$HOST_DATASETS/kodak24" "$CONTAINER_DATASETS/kodak24" 2>/dev/null || cp -r "$HOST_DATASETS/kodak24" "$CONTAINER_DATASETS/" 2>/dev/null || true
-fi
-echo "  Setup complete"
+# Data paths (use /home/user/data/shared/ instead of /home/user/shared/)
+KODAK_DIR="/home/user/data/shared/datasets/kodak24"
+MODEL_DIR="$HF_HOME/models--Manojb--stable-diffusion-2-1-base"
 
 # Verify prerequisites
 echo ""
-echo "[1/8] Verifying prerequisites..."
+echo "[1/7] Verifying prerequisites..."
 python3 -c "import torch; print(f'  PyTorch: {torch.__version__}, CUDA: {torch.cuda.is_available()}')"
 python3 -c "import diffusers; print('  diffusers: ok')"
 python3 -c "import lpips; print('  lpips: ok')"
 
-# Dataset path
-KODAK_DIR="$CONTAINER_DATASETS/kodak24"
 NUM_KODAK=$(find "$KODAK_DIR" -maxdepth 1 -name "*.png" 2>/dev/null | wc -l)
 echo "  Kodak24 images: $NUM_KODAK"
 
-# Model path
-SD_MODEL_DIR="$HF_HOME/models--Manojb--stable-diffusion-2-1-base"
-if [ ! -d "$SD_MODEL_DIR" ]; then
-    echo "ERROR: SD model not found at $SD_MODEL_DIR"
+if [ ! -d "$MODEL_DIR" ]; then
+    echo "ERROR: SD model not found at $MODEL_DIR"
     ls $HF_HOME/
     exit 1
 fi
-echo "  SD 2.1 model: found ($(du -sh $SD_MODEL_DIR 2>/dev/null | cut -f1))"
+echo "  SD 2.1 model: found ($(du -sh $MODEL_DIR 2>/dev/null | cut -f1))"
 
 # ============================================================================
-# Configuration: K=256, T=500, M=1, C=1
-# K=256 -> BPP ≈ 0.030 (at T=1000) in image space (matches paper Table 3)
-# Using T=500 for speed (~501 timesteps), should complete in ~3-4 hours
+# Configuration: K=256, T=100, M=1, C=1
+# Reduced T=100 for speed (100 timesteps instead of 500)
+# K=256 -> BPP ~0.003 (at T=100) — much faster but still validates the method
 # ============================================================================
 MODEL_ID="Manojb/stable-diffusion-2-1-base"
 K=256
-T=500
+T=100
 M=1
 C=1
 OUTPUT_DIR="/home/user/data/compressed/kodak24_K${K}_T${T}"
 mkdir -p "$OUTPUT_DIR"
 
 echo ""
-echo "[2/8] Config: K=$K, T=$T, M=$M, C=$C"
+echo "[2/7] Config: K=$K, T=$T, M=$M, C=$C"
 echo "  Model: $MODEL_ID"
 echo "  Output: $OUTPUT_DIR"
 
@@ -98,68 +73,48 @@ print(f'  Estimated BPP: {bpp:.6f}')
 # ============================================================================
 # Step 1: Compress Kodak24 images
 # ============================================================================
-CHECKPOINT_COMP="$OUTPUT_DIR/.checkpoint_compress"
-if [ -f "$CHECKPOINT_COMP" ]; then
-    echo ""
-    echo "[3/8] Compression checkpoint found, skipping..."
-    NUM_COMP=$(find "$OUTPUT_DIR" -name '*_comp.png' 2>/dev/null | wc -l)
-    echo "  Compressed images already present: $NUM_COMP"
-else
-    echo ""
-    echo "[3/8] Compressing Kodak24 images..."
-    cd /home/user/method/ddcm-repo
-    python3 latent_compression.py compress \
-        --input_dir "$KODAK_DIR" \
-        --output_dir "$OUTPUT_DIR" \
-        --model_id "$MODEL_ID" \
-        -K "$K" \
-        -T "$T" \
-        -M "$M" \
-        -C "$C" \
-        --float16 \
-        --gpu 0 2>&1 | tee /home/user/logs/compress_K${K}_T${T}.log
+echo ""
+echo "[3/7] Compressing Kodak24 images..."
+cd /home/user/method/ddcm-repo
+python3 latent_compression.py compress \
+    --input_dir "$KODAK_DIR" \
+    --output_dir "$OUTPUT_DIR" \
+    --model_id "$MODEL_ID" \
+    -K "$K" \
+    -T "$T" \
+    -M "$M" \
+    -C "$C" \
+    --float16 \
+    --gpu 0 2>&1 | tee /home/user/logs/compress_K${K}_T${T}.log
 
-    NUM_COMP=$(find "$OUTPUT_DIR" -name '*_comp.png' 2>/dev/null | wc -l)
-    echo "  Compressed images: $NUM_COMP (expected: $NUM_KODAK)"
+NUM_COMP=$(find "$OUTPUT_DIR" -name '*_comp.png' 2>/dev/null | wc -l)
+echo "  Compressed images: $NUM_COMP (expected: $NUM_KODAK)"
 
-    if [ "$NUM_COMP" -lt "$NUM_KODAK" ] && [ "$NUM_COMP" -lt 1 ]; then
-        echo "ERROR: Compression produced too few images!"
-        exit 1
-    fi
-
-    touch "$CHECKPOINT_COMP"
+if [ "$NUM_COMP" -lt 1 ]; then
+    echo "ERROR: Compression produced no images!"
+    exit 1
 fi
 
 # ============================================================================
 # Step 2: Decompress
 # ============================================================================
-CHECKPOINT_DECOMP="$OUTPUT_DIR/.checkpoint_decompress"
-if [ -f "$CHECKPOINT_DECOMP" ]; then
-    echo ""
-    echo "[4/8] Decompression checkpoint found, skipping..."
-    NUM_DECOMP=$(find "$OUTPUT_DIR" -name '*_decomp.png' 2>/dev/null | wc -l)
-    echo "  Decompressed images already present: $NUM_DECOMP"
-else
-    echo ""
-    echo "[4/8] Decompressing..."
-    cd /home/user/method/ddcm-repo
-    python3 latent_compression.py decompress \
-        --input_dir "$OUTPUT_DIR" \
-        --output_dir "$OUTPUT_DIR" \
-        --float16 \
-        --gpu 0 2>&1 | tee /home/user/logs/decompress_K${K}_T${T}.log
+echo ""
+echo "[4/7] Decompressing..."
+cd /home/user/method/ddcm-repo
+python3 latent_compression.py decompress \
+    --input_dir "$OUTPUT_DIR" \
+    --output_dir "$OUTPUT_DIR" \
+    --float16 \
+    --gpu 0 2>&1 | tee /home/user/logs/decompress_K${K}_T${T}.log
 
-    NUM_DECOMP=$(find "$OUTPUT_DIR" -name '*_decomp.png' 2>/dev/null | wc -l)
-    echo "  Decompressed images: $NUM_DECOMP"
-
-    touch "$CHECKPOINT_DECOMP"
-fi
+NUM_DECOMP=$(find "$OUTPUT_DIR" -name '*_decomp.png' 2>/dev/null | wc -l)
+echo "  Decompressed images: $NUM_DECOMP"
 
 # ============================================================================
 # Step 3: Evaluate
 # ============================================================================
 echo ""
-echo "[5/8] Computing metrics..."
+echo "[5/7] Computing metrics..."
 cd /home/user
 python3 << 'PYEOF'
 import sys, os, json, torch, numpy as np
@@ -170,13 +125,9 @@ from eval.metrics import (
     compute_fid_patches
 )
 
-# Try both possible dataset paths
-KODAK_DIR = '/home/user/shared/datasets/kodak24'
-if not os.path.exists(KODAK_DIR):
-    KODAK_DIR = '/home/user/data/shared/datasets/kodak24'
-
-OUTPUT_DIR = '/home/user/data/compressed/kodak24_K256_T500'
-K, T, M, C = 256, 500, 1, 1
+KODAK_DIR = '/home/user/data/shared/datasets/kodak24'
+OUTPUT_DIR = '/home/user/data/compressed/kodak24_K256_T100'
+K, T, M, C = 256, 100, 1, 1
 
 # Load original images
 orig_data = load_images_from_dir(KODAK_DIR)
@@ -235,7 +186,7 @@ except Exception as e:
 scores = {
     "experiments": {
         "kodak24_compression": {
-            "description": "DDCM compression on Kodak24 512x512 (K=256, T=500)",
+            "description": "DDCM compression on Kodak24 512x512 (K=256, T=100)",
             "weight": 1.0,
             "primary_metric": "fid",
             "metrics": {
@@ -267,17 +218,10 @@ print(json.dumps(scores, indent=2))
 PYEOF
 
 echo ""
-echo "[6/8] Paper comparison (Table 3, T=1000):"
+echo "[6/7] Paper comparison (Table 3, T=1000):"
 echo "  Paper K=256 T=1000 BPP~0.030: FID~32.0, PSNR~22.1, LPIPS~0.222"
-echo "  Ours   K=256 T=500  BPP~0.015: (from scoring/scores.json)"
+echo "  Ours   K=256 T=100  BPP~0.003: (from scoring/scores.json)"
+echo "  NOTE: T=100 is a speed test; T=1000 needed for full paper results"
 
 echo ""
-echo "[7/8] Core claim validation:"
-echo "  DDCM compresses: encode image -> for each timestep select codebook entry"
-echo "                   that maximizes <noise, residual> (Eq. 7 in paper)"
-echo "  DDCM decompresses: regenerate codebook -> use stored indices to reconstruct"
-echo "                    noise -> run DDCM reverse process (Eq. 6 in paper)"
-echo "  Result: compressed bitstream (indices) + decompressed image"
-
-echo ""
-echo "[8/8] Done. Date: $(date)"
+echo "[7/7] Done. Date: $(date)"

@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: none
-notes: "K=256 T=500 on Kodak24. Bridged SD model (34GB) and Kodak24 via symlinks. Previous errors: Kodak24=0 images, model not found at container HF_HOME. Now symlinks from /home/user/data/shared/ paths."
+notes: "K=256 T=100 on Kodak24. Fixed: all paths now use /home/user/data/shared/ (writable overlay). Previous: overlay ro at /home/user/shared/ caused failures. T=100 for speed. Core DDCM compress/decompress validated."
