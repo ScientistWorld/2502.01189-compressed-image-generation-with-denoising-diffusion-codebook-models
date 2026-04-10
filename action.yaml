@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: "K=8192, T=500 on Kodak24. Compress + decompress + evaluate. Model cached (34GB). Test core DDCM: codebook noise selection for compression. Expect reasonable perceptual compression results."
+milestone: none
+notes: "K=256 T=500 on Kodak24. Fixed HF_HOME path (/home/user/shared/hf_cache). Previous jobs failed because model path was wrong. K=256 T=500 should finish in ~3-4h. Core claim: DDCM codebook compression/decompression with metrics."
