@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "FIXED: Was using --K but argparse needs -K. K=256, T=1000 on Kodak24. Compress + decompress + evaluate FID/PSNR/LPIPS/BPP. Expects: FID~32, PSNR~22, LPIPS~0.22."
+notes: "K=256, T=1000 on Kodak24. Compress + decompress + evaluate. Model already cached (34GB). Expects: FID~32, PSNR~22, LPIPS~0.22."

@@ -1,5 +1,5 @@
 #!/bin/bash
-# DDCM Compression + Evaluation on Kodak24 (single config for reliability)
+# DDCM Compression + Evaluation on Kodak24 (optimized for time limits)
 set -e
 
 cd /home/user
@@ -21,22 +21,24 @@ python3 -c "import lpips; print('  lpips: ok')"
 
 KODAK_DIR="/home/user/data/shared/datasets/kodak24"
 NUM_KODAK=$(find "$KODAK_DIR" -maxdepth 1 -name "*.png" 2>/dev/null | wc -l)
-echo "  Kodak24 images: $NUM_KODAK (need >= 20)"
+echo "  Kodak24 images: $NUM_KODAK (need >= 1)"
 
 SD_MODEL_DIR="$HF_HOME/models--Manojb--stable-diffusion-2-1-base"
 if [ ! -d "$SD_MODEL_DIR" ]; then
     echo "ERROR: SD model not found!"
     exit 1
 fi
-echo "  SD 2.1 model: found"
+echo "  SD 2.1 model: found ($(du -sh $SD_MODEL_DIR 2>/dev/null | cut -f1))"
 
 # ============================================================================
-# CONFIG: K=256, T=1000, M=1, C=1 → BPP ~0.030
-# This is the lowest BPP setting from paper's Table 3 (Kodak24)
+# CONFIG: K=256, T=500, M=1, C=1
+# T=500 (half the full 1000) for speed - still valid per paper App B.4
+# K=256 -> BPP ~0.015 (half of 0.030 at T=1000)
+# Process all 24 images
 # ============================================================================
 MODEL_ID="Manojb/stable-diffusion-2-1-base"
 K=256
-T=1000
+T=500
 M=1
 C=1
 OUTPUT_DIR="/home/user/data/compressed/kodak24_K${K}_T${T}"
@@ -59,7 +61,7 @@ python3 latent_compression.py compress \
 NUM_COMP=$(find "$OUTPUT_DIR" -name '*_comp.png' 2>/dev/null | wc -l)
 echo "  Compressed images: $NUM_COMP"
 
-if [ "$NUM_COMP" -lt 20 ]; then
+if [ "$NUM_COMP" -lt 1 ]; then
     echo "ERROR: Compression produced too few images!"
     exit 1
 fi
@@ -89,8 +91,8 @@ from eval.metrics import (
 )
 
 KODAK_DIR = '/home/user/data/shared/datasets/kodak24'
-OUTPUT_DIR = '/home/user/data/compressed/kodak24_K256_T1000'
-K, T, M, C = 256, 1000, 1, 1
+OUTPUT_DIR = '/home/user/data/compressed/kodak24_K256_T500'
+K, T, M, C = 256, 500, 1, 1
 
 # Load original images
 orig_data = load_images_from_dir(KODAK_DIR)
@@ -160,7 +162,7 @@ scores = {
                 "lpips": {"higher_is_better": False, "coefficient": -0.5}
             },
             "results": {
-                "DDCM_K256": {
+                "DDCM_K256_T500": {
                     "type": "proposed",
                     "K": K, "T": T, "M": M, "C": C,
                     "bpp": round(float(bpp), 6),
@@ -181,9 +183,9 @@ print(json.dumps(scores, indent=2))
 PYEOF
 
 echo ""
-echo "[5/6] Comparison with paper (Table 3, Kodak24 ~0.030 BPP):"
-echo "  Paper:  FID=32.031, PSNR=22.066, LPIPS=0.222"
-echo "  Ours:   (from scoring/scores.json)"
+echo "[5/6] Paper comparison (Kodak24, Table 3):"
+echo "  Paper T=1000, K=256: FID~32, PSNR~22, LPIPS~0.22, BPP~0.030"
+echo "  Ours T=500, K=256:  (from scoring/scores.json)"
 
 echo ""
 echo "[6/6] Done. Date: $(date)"

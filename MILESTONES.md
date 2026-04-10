@@ -38,6 +38,12 @@
 - Fixed: changed `--K` → `-K`, `--T` → `-T`, `--M` → `-M`, `--C` → `-C`
 - Resubmitting with fix
 
+### [2026-04-10 20:10] - method_runs (resubmitting after node death)
+- Job failed (rc=-9): "Worker node died while job was running"
+- Model download started but node died before completion
+- Switching to: T=500 (half speed), model is now cached (34GB)
+- Resubmitting non-test GPU job
+
 ## Stop Justification
 
 (Not applicable - reproduction in progress)
