@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Single-config job: K=256, T=1000 on Kodak24. Compress + decompress + evaluate FID/PSNR/LPIPS/BPP. Previous job timed out (1h). This is the lowest BPP from paper Table 3. Expects: FID~32, PSNR~22, LPIPS~0.22."
+notes: "FIXED: Was using --K but argparse needs -K. K=256, T=1000 on Kodak24. Compress + decompress + evaluate FID/PSNR/LPIPS/BPP. Expects: FID~32, PSNR~22, LPIPS~0.22."
