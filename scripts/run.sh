@@ -10,10 +10,42 @@ echo "=== DDCM Reproduction Job ==="
 echo "Date: $(date)"
 echo "Hostname: $(hostname)"
 
-# Environment setup — use CONTAINER paths (not host paths)
+# Environment setup
 export HF_HOME=/home/user/shared/hf_cache
 export TRANSFORMERS_CACHE=$HF_HOME
 export PYTHONUNBUFFERED=1
+
+# ============================================================================
+# BRIDGE: The SD model is at /home/user/data/shared/hf_cache/ on the host
+# but HF_HOME in the container is /home/user/shared/hf_cache/ which is empty.
+# Create symlinks to make the model accessible.
+# Similarly, Kodak24 is at /home/user/data/shared/datasets/kodak24/
+# ============================================================================
+echo ""
+echo "[0/8] Setting up data bridges..."
+
+# HF Cache bridge
+HOST_HF_CACHE="/home/user/data/shared/hf_cache"
+if [ ! -d "$HF_HOME/models--Manojb--stable-diffusion-2-1-base" ]; then
+    echo "  Bridging HF cache from $HOST_HF_CACHE -> $HF_HOME"
+    mkdir -p "$HF_HOME"
+    ln -sf "$HOST_HF_CACHE/models--Manojb--stable-diffusion-2-1-base" "$HF_HOME/models--Manojb--stable-diffusion-2-1-base" 2>/dev/null || cp -r "$HOST_HF_CACHE/models--Manojb--stable-diffusion-2-1-base" "$HF_HOME/" 2>/dev/null || true
+fi
+if [ -L "$HF_HOME/models--Manojb--stable-diffusion-2-1-base" ]; then
+    echo "  HF cache bridged (symlink)"
+elif [ -d "$HF_HOME/models--Manojb--stable-diffusion-2-1-base" ]; then
+    echo "  HF cache bridged (copy)"
+fi
+
+# Datasets bridge
+HOST_DATASETS="/home/user/data/shared/datasets"
+CONTAINER_DATASETS="/home/user/shared/datasets"
+if [ ! -d "$CONTAINER_DATASETS/kodak24" ]; then
+    echo "  Bridging Kodak24 from $HOST_DATASETS -> $CONTAINER_DATASETS"
+    mkdir -p "$CONTAINER_DATASETS"
+    ln -sf "$HOST_DATASETS/kodak24" "$CONTAINER_DATASETS/kodak24" 2>/dev/null || cp -r "$HOST_DATASETS/kodak24" "$CONTAINER_DATASETS/" 2>/dev/null || true
+fi
+echo "  Setup complete"
 
 # Verify prerequisites
 echo ""
@@ -22,12 +54,12 @@ python3 -c "import torch; print(f'  PyTorch: {torch.__version__}, CUDA: {torch.c
 python3 -c "import diffusers; print('  diffusers: ok')"
 python3 -c "import lpips; print('  lpips: ok')"
 
-# Dataset path (container mount)
-KODAK_DIR="/home/user/shared/datasets/kodak24"
+# Dataset path
+KODAK_DIR="$CONTAINER_DATASETS/kodak24"
 NUM_KODAK=$(find "$KODAK_DIR" -maxdepth 1 -name "*.png" 2>/dev/null | wc -l)
 echo "  Kodak24 images: $NUM_KODAK"
 
-# Model path (container mount - model was downloaded here by previous agent)
+# Model path
 SD_MODEL_DIR="$HF_HOME/models--Manojb--stable-diffusion-2-1-base"
 if [ ! -d "$SD_MODEL_DIR" ]; then
     echo "ERROR: SD model not found at $SD_MODEL_DIR"
@@ -38,9 +70,8 @@ echo "  SD 2.1 model: found ($(du -sh $SD_MODEL_DIR 2>/dev/null | cut -f1))"
 
 # ============================================================================
 # Configuration: K=256, T=500, M=1, C=1
-# K=256 -> BPP ≈ 0.015 (at T=500) in image space
 # K=256 -> BPP ≈ 0.030 (at T=1000) in image space (matches paper Table 3)
-# Using T=500 for speed (501 timesteps), should complete in ~3-4 hours
+# Using T=500 for speed (~501 timesteps), should complete in ~3-4 hours
 # ============================================================================
 MODEL_ID="Manojb/stable-diffusion-2-1-base"
 K=256
@@ -55,7 +86,7 @@ echo "[2/8] Config: K=$K, T=$T, M=$M, C=$C"
 echo "  Model: $MODEL_ID"
 echo "  Output: $OUTPUT_DIR"
 
-# BPP estimate (in image pixel space, matches paper convention)
+# BPP estimate
 python3 -c "
 import numpy as np
 K=$K; T=$T; imsize=512
@@ -139,7 +170,11 @@ from eval.metrics import (
     compute_fid_patches
 )
 
+# Try both possible dataset paths
 KODAK_DIR = '/home/user/shared/datasets/kodak24'
+if not os.path.exists(KODAK_DIR):
+    KODAK_DIR = '/home/user/data/shared/datasets/kodak24'
+
 OUTPUT_DIR = '/home/user/data/compressed/kodak24_K256_T500'
 K, T, M, C = 256, 500, 1, 1
 
