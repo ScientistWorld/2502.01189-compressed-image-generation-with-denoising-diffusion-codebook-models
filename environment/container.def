@@ -1,10 +1,7 @@
-Bootstrap: tar
-From: ./data/rootfs.tar
+Bootstrap: localimage
+From: ./environment/container.sif
 
 %post
-    # Set up Python 3.10 as default
-    ln -sf /usr/bin/python3.10 /usr/bin/python3
-
     mkdir -p /home/user/data /home/user/data/shared /home/user/data/shared/hf_cache /home/user/data/shared/datasets /home/user/data/shared/pip_cache
     chmod 755 /home/user
 

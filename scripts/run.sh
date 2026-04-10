@@ -1,11 +1,16 @@
 #!/bin/bash
-# Quick container test job - verify the container has all needed dependencies
+# DDCM compression/reproduction job
 set -e
 
 cd /home/user
 
 echo "=== Container Test ==="
 echo "Date: $(date)"
+
+# Set up environment
+export HF_HOME=/home/user/data/shared/hf_cache
+export TRANSFORMERS_CACHE=/home/user/data/shared/hf_cache
+export PYTHONUNBUFFERED=1
 
 # Test 1: Python and PyTorch
 echo "--- Python/PyTorch ---"
@@ -17,14 +22,10 @@ echo "--- Key packages ---"
 python3 -c "import diffusers; print(f'diffusers: {diffusers.__version__}')"
 python3 -c "import transformers; print(f'transformers: {transformers.__version__}')"
 python3 -c "import lpips; print('lpips: ok')"
-python3 -c "import timm; print(f'timm: ok')"
+python3 -c "import timm; print('timm: ok')"
 
 # Test 3: SD model loading
 echo "--- Model loading ---"
-HF_HOME=/home/user/data/shared/hf_cache
-export TRANSFORMERS_CACHE=$HF_HOME
-export HF_HOME=$HF_HOME
-
 python3 -c "
 import torch
 from diffusers import StableDiffusionPipeline
@@ -63,7 +64,9 @@ OUTPUT_DIR="/home/user/data/compressed/kodak24_K${K}_T${T}"
 mkdir -p "$OUTPUT_DIR"
 
 cd /home/user/method/ddcm-repo
-python3 latent_compression.py compress \
+
+# Capture BPP from the compression output
+BPP_OUTPUT=$(python3 latent_compression.py compress \
     --input_dir "$KODAK_DIR" \
     --output_dir "$OUTPUT_DIR" \
     --model_id "$MODEL_ID" \
@@ -72,7 +75,12 @@ python3 latent_compression.py compress \
     --M "$M" \
     --C "$C" \
     --float16 \
-    --gpu 0
+    --gpu 0 2>&1)
+echo "$BPP_OUTPUT"
+
+# Extract BPP from the output
+BPP=$(echo "$BPP_OUTPUT" | grep "The BPP will be:" | sed 's/.*: //' | tr -d ' ')
+echo "Extracted BPP: $BPP"
 
 echo "Compressed: $(find "$OUTPUT_DIR" -name '*_comp.png' | wc -l) images"
 
@@ -98,6 +106,7 @@ import numpy as np
 KODAK_DIR = '$KODAK_DIR'
 OUTPUT_DIR = '$OUTPUT_DIR'
 K = $K; T = $T; M = $M
+BPP = $BPP
 
 orig_data = load_images_from_dir(KODAK_DIR)
 decomp_data = load_images_from_dir(OUTPUT_DIR)
@@ -114,16 +123,13 @@ fid = compute_fid_patches(orig_batch, decomp_batch, 64)
 
 lpips_val = -1.0
 try:
-    import lpips
-    net = lpips.LPIPS(net='alex').eval()
+    import lpips as lpips_lib
+    net = lpips_lib.LPIPS(net='alex').eval()
     lpips_val = float(compute_lpips_batch(orig_batch, decomp_batch, net))
-except:
-    pass
+except Exception as e:
+    print(f'LPIPS error: {e}')
 
-# BPP for 64x64 patches
-bpp = (T - 1) * np.ceil(np.log2(K)) / (64 * 64)
-
-print(f'BPP: {bpp:.6f}')
+print(f'BPP: {BPP:.6f}')
 print(f'FID: {fid:.3f}')
 print(f'PSNR: {psnr:.3f}')
 if lpips_val >= 0:
@@ -135,10 +141,10 @@ scores = {
             'results': {
                 'DDCM_reproduced': {
                     'type': 'proposed',
-                    'bpp': round(float(bpp), 6),
+                    'bpp': round(float(BPP), 6),
                     'fid': round(float(fid), 3),
                     'psnr': round(float(psnr), 3),
-                    'lpips': round(lpips_val, 4) if lpips_val >= 0 else None,
+                    'lpips': round(float(lpips_val), 4) if lpips_val >= 0 else None,
                 }
             }
         }
