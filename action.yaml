@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: none
-notes: "Try ghcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04 to bypass Docker Hub rate limit. ghcr.io responded 200 OK in network test. Previous shub attempt failed (no response). Using ghcr.io which has different rate limits than Docker Hub."
+notes: "Use localimage bootstrap with pre-built container.sif (1.5GB from nvidia/cuda:12.1-runtime-ubuntu22.04 + Python3 + pip). setup.sh installs PyTorch and all ML packages. DDCM compression/decompression on Kodak24 at K=8192, T=1000."
