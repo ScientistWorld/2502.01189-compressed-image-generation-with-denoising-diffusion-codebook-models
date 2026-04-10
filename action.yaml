@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: none
-notes: "Fixed container build: packages installed during Docker build (host has internet), setup.sh just verifies. Running DDCM compression K=256,1024,8192 on Kodak24."
+milestone: method_runs
+notes: "Running DDCM compression on Kodak24 with K=256,1024,8192 (T=1000). Compress -> decompress -> evaluate FID/PSNR/LPIPS/BPP. Core claim: DDCM achieves competitive compression quality on Kodak24."
