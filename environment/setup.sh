@@ -4,9 +4,8 @@ set -e
 
 cd /home/user
 
-# Install pip
+# Install pip using ensurepip (Python is already in the base nvidia/cuda image)
 python3 -m ensurepip --upgrade 2>/dev/null || true
-curl -sS https://bootstrap.pypa.io/get-pip.py | python3 || true
 
 # Install PyTorch with CUDA 12.1 from locally cached wheel
 python3 -m pip install --no-cache-dir /home/user/data/shared/pip_cache/torch-2.5.1+cu121-cp312-cp312-linux_x86_64.whl

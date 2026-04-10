@@ -2,6 +2,13 @@ Bootstrap: localimage
 From: /home/user/environment/container.sif
 
 %post
+    # Install Python 3.12 (needed for cached PyTorch wheel which is built for cp312)
+    apt-get update && apt-get install -y --no-install-recommends software-properties-common
+    add-apt-repository -y ppa:deadsnakes/ppa
+    apt-get update && apt-get install -y --no-install-recommends python3.12 python3.12-dev python3.12-venv python3.12-distutils
+    ln -sf /usr/bin/python3.12 /usr/bin/python3
+    rm -rf /var/lib/apt/lists/*
+
     mkdir -p /home/user/data /home/user/data/shared /home/user/data/shared/hf_cache /home/user/data/shared/datasets /home/user/data/shared/pip_cache
     chmod 755 /home/user
 
