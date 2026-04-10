@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fixed container.def: use absolute /home/user/environment/container.sif path. DDCM compression on Kodak24 with K=8192, T=1000, M=1."
+notes: "Switched to docker bootstrap with python:3.12-slim-bookworm. CUDA provided by host via --nv flag. Setup.sh installs PyTorch and all ML packages. DDCM compression on Kodak24."
