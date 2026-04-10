@@ -6,13 +6,12 @@ cd /home/user
 
 # Install pip
 python3 -m ensurepip --upgrade 2>/dev/null || true
-curl -sS https://bootstrap.pypa.io/get-pip.py | python3 || true
 
-# Install PyTorch with CUDA 12.1 from locally cached wheel (for cp312 = Python 3.12)
-python3 -m pip install --no-cache-dir /home/user/data/shared/pip_cache/torch-2.5.1+cu121-cp312-cp312-linux_x86_64.whl
+# Install PyTorch with CUDA 12.1 support from PyPI
+# Using --extra-index-url for CUDA 12.1 wheels
+python3 -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
 
-# Install remaining packages in batches
-python3 -m pip install --no-cache-dir /home/user/data/shared/pip_cache/torchvision-0.20.1+cu121-cp312-cp312-linux_x86_64.whl
-python3 -m pip install --no-cache-dir diffusers transformers accelerate
-python3 -m pip install --no-cache-dir opencv-python timm scipy
-python3 -m pip install --no-cache-dir matplotlib tqdm numpy Pillow pyyaml huggingface_hub torchmetrics lpips
+# Install remaining packages
+python3 -m pip install diffusers transformers accelerate
+python3 -m pip install opencv-python timm scipy
+python3 -m pip install matplotlib tqdm numpy Pillow pyyaml huggingface_hub torchmetrics lpips

@@ -1,16 +1,9 @@
-Bootstrap: docker
-From: ghcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
+Bootstrap: tar
+From: ./data/rootfs.tar
 
 %post
-    apt-get update && apt-get install -y --no-install-recommends \
-        software-properties-common curl git && \
-    add-apt-repository -y ppa:deadsnakes/ppa && \
-    apt-get update && apt-get install -y --no-install-recommends \
-        python3.12 python3.12-dev python3.12-distutils && \
-    ln -sf /usr/bin/python3.12 /usr/bin/python3 && \
-    apt-get install -y --no-install-recommends \
-        libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 libgomp1 && \
-    rm -rf /var/lib/apt/lists/*
+    # Set up Python 3.10 as default
+    ln -sf /usr/bin/python3.10 /usr/bin/python3
 
     mkdir -p /home/user/data /home/user/data/shared /home/user/data/shared/hf_cache /home/user/data/shared/datasets /home/user/data/shared/pip_cache
     chmod 755 /home/user

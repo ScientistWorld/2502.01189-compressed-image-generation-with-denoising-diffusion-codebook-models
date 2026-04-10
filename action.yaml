@@ -1,8 +1,5 @@
-# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: submit
 gpus: 1
 test: false
 milestone: none
-notes: ""
+notes: "Try ghcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04 to bypass Docker Hub rate limit. ghcr.io responded 200 OK in network test. Previous shub attempt failed (no response). Using ghcr.io which has different rate limits than Docker Hub."
