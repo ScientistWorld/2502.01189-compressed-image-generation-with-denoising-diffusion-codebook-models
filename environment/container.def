@@ -1,11 +1,7 @@
-Bootstrap: docker
-From: python:3.12-slim-bookworm
+Bootstrap: localimage
+From: /home/user/environment/container.sif
 
 %post
-    apt-get update && apt-get install -y --no-install-recommends \
-        wget curl git libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 libgomp1 && \
-    rm -rf /var/lib/apt/lists/*
-
     mkdir -p /home/user/data /home/user/data/shared /home/user/data/shared/hf_cache /home/user/data/shared/datasets /home/user/data/shared/pip_cache
     chmod 755 /home/user
 
