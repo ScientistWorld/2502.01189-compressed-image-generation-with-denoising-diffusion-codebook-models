@@ -1,8 +1,5 @@
-# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "K=256, T=1000 on Kodak24. Compress + decompress + evaluate. Model already cached (34GB). Expects: FID~32, PSNR~22, LPIPS~0.22."
+notes: "K=8192, T=500 on Kodak24. Compress + decompress + evaluate. Model cached (34GB). Test core DDCM: codebook noise selection for compression. Expect reasonable perceptual compression results."
