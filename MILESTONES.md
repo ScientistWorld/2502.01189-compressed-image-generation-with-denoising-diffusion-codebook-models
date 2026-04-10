@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -19,10 +19,12 @@
 - Container switched to localimage bootstrap using existing container.sif
 - All briefing/scoring/environment files verified
 
-### [2026-04-10 16:35] - none
-- Submitted GPU job running K=256, K=1024, K=8192 on Kodak24
+### [2026-04-10 17:00] - method_runs (submitting)
+- Updated run.sh with comprehensive compression + evaluation pipeline
+- Testing K=256, 1024, 8192 on Kodak24 (T=1000, M=1)
 - Each config: compress -> decompress -> evaluate (FID, PSNR, LPIPS, BPP)
-- Job submitted via action.yaml (awaiting completion)
+- Uses patch-based FID (64x64) per paper protocol
+- Evaluating on decompressed images vs original Kodak24
 
 ## Stop Justification
 
@@ -35,4 +37,3 @@
 - **reference.json**: Validated (5 experiments, 38 methods). ✅
 - **Datasets**: Kodak24 (24 images) available, CLIC2020/DIV2K missing but Kodak24 is primary. ✅
 - **Model**: SD 2.1 base fully cached at hf_cache. ✅
-- **Bug fixed**: reproduce.sh BPP formula used 64x64 instead of 512x512 (fixed). ✅

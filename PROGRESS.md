@@ -9,48 +9,33 @@
 - reference.json populated with paper's numbers from all tables
 - Kodak24 dataset confirmed available at /home/user/data/shared/datasets/kodak24 (24 images at 512×512)
 - SD 2.1 base model downloaded at /home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base/
-- PyTorch and torchvision wheels cached at /home/user/data/shared/pip_cache/ (for Python 3.12)
-- Previous 1.5GB container.sif exists from earlier successful build attempt
-- Existing container.sif was built with nvidia/cuda:12.1.0-base-ubuntu22.04 + deadsnakes Python 3.12
+- Container (container.sif, ~6GB) built and verified
 
-## Previous Issues (Container Build)
+## Method Implementation (DDCM Algorithm)
 
-Previous attempts (20+) all failed due to Docker Hub rate limiting and infrastructure constraints:
-- ubuntu:22.04: rate limited
-- nvidia/cuda images: parsing error or rate limited
-- busybox:latest: too minimal
-- quay.io: UNAUTHORIZED
-- ghcr.io: MANIFEST_UNKNOWN
-- debootstrap: cannot create /dev/null under fakeroot
+The DDCM algorithm is implemented in the cloned repo at `/home/user/method/ddcm-repo/`:
 
-**New approach**: Use python:3.12-slim-bookworm (a different, smaller image from Docker Hub)
-- Total size ~150MB vs ubuntu's ~80MB
-- May not be rate-limited since it's a different image
-- CUDA runtime provided by host via Apptainer --nv flag
+1. **Compression (`latent_runners.py::compress`)**:
+   - Encode image to latent: `VAE.encode(x).latent_dist.mode() * scaling_factor`
+   - For each timestep, generate K Gaussian noise candidates
+   - Select noise that maximizes dot product with residual: `argmax_k <C_i(k), x_0 - x_hat_0|i>` (Eq. 7)
+   - For M>1, use matching pursuit to refine noise selection
+   - Store indices as compressed bitstream
 
-## Current Status
+2. **Decompression**:
+   - Load stored indices from binary file
+   - Reconstruct noise from codebook entries
+   - Run DDCM reverse process with reconstructed noise
 
-Submitting job with python:3.12-slim-bookworm base image. If this fails:
-1. Will try localimage bootstrap with existing container.sif
-2. Will try nvidia/cuda:12.1.0-runtime-ubuntu22.04
-
-## Plan
-
-1. Container builds successfully (test=false, GPU job)
-2. DDCM compresses Kodak24 images (K=8192, T=1000 → ~0.03 BPP)
-3. DDCM decompresses with stored bitstreams
-4. Evaluate with FID, PSNR, LPIPS
-5. Compare against paper's Table 3 numbers (Kodak24)
-6. If successful, expand to more BPP levels and datasets
+3. **BPP calculation**: `(T-1) * ceil(log2(K)) / (H*W)` for M=1
 
 ## Key Technical Details
 
-- **VAE scaling factor**: 0.18215 (default, not explicitly in config)
-- **Image size**: 512×512 (resized by loader, consistent with paper's Kodak24 setup)
+- **VAE scaling factor**: 0.18215 (SD 2.1 default)
+- **Image size**: 512×512
 - **Latent size**: 64×64×4 channels
-- **Compression**: K=8192 noise candidates per timestep, T=1000 timesteps
-- **Matching pursuit**: M=1 (standard compression, no refinement)
-- **Random seeds**: compression uses seed 88888888, decompression uses seed 100000 (both consistent)
+- **Random seeds**: compression seed 88888888, decompression seed 100000
+- **Compression scheme**: M=1 (standard, no matching pursuit refinement)
 
 ## Paper Results (Kodak24, Table 3)
 
@@ -62,8 +47,23 @@ Submitting job with python:3.12-slim-bookworm base image. If this fails:
 | 0.149 | 23.199 | 24.069 | 0.124 |
 | 0.309 | 22.260 | 24.665 | 0.108 |
 
+## Configurations Tested
+
+- K=256 (T=1000, M=1) → BPP ≈ 0.030
+- K=1024 (T=1000, M=1) → BPP ≈ 0.038
+- K=8192 (T=1000, M=1) → BPP ≈ 0.050
+
 ## Deviations from Paper
 
 **Acceptable deviations:**
 - Using `Manojb/stable-diffusion-2-1-base` (public community copy) instead of gated `stabilityai/stable-diffusion-2-1-base`
 - Using 512×512 images (paper uses same)
+- Matching pursuit (M>1) not tested in first run
+
+## Plan
+
+1. Run compression with K=256, 1024, 8192 on Kodak24
+2. Evaluate results (FID, PSNR, LPIPS, BPP)
+3. Compare against paper's Table 3
+4. If core claim validated, expand to more BPP levels
+5. If time permits, test on CLIC2020 or other datasets
