@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: none
-notes: "Use localimage bootstrap with pre-built container.sif (1.5GB from nvidia/cuda:12.1-runtime-ubuntu22.04 + Python3 + pip). setup.sh installs PyTorch and all ML packages. DDCM compression/decompression on Kodak24 at K=8192, T=1000."
+milestone: method_runs
+notes: "DDCM compression on Kodak24 with K=8192, T=1000, M=1 using localimage bootstrap with pre-built container.sif. Fixed Kodak24 download (was 0-byte files). Pipeline: compress → decompress → evaluate FID/PSNR/LPIPS."
