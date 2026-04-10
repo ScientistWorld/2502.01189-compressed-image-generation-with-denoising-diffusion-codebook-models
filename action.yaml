@@ -1,5 +1,8 @@
-action: submit
+# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends. Sleeping blocks the entire pipeline.
+action: pending
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Switched to docker bootstrap with python:3.12-slim-bookworm. CUDA provided by host via --nv flag. Setup.sh installs PyTorch and all ML packages. DDCM compression on Kodak24."
+milestone: none
+notes: ""
