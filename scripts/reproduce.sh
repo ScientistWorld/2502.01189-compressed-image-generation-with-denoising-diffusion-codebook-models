@@ -121,7 +121,7 @@ print(f'  FID (64x64 patches): {fid:.3f}')
 # BPP computation
 import numpy as np
 K = $K; T = $T; M = $M; C = $C
-bpp = (T - 1) * (M * np.ceil(np.log2(K))) / (64 * 64)
+bpp = (T - 1) * (M * np.ceil(np.log2(K))) / (512 * 512)
 print(f'  BPP (theoretical): {bpp:.6f}')
 
 scores = {
