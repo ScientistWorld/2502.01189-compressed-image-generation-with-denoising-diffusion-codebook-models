@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: none
-notes: "K=256 T=500 on Kodak24. Fixed HF_HOME path (/home/user/shared/hf_cache). Previous jobs failed because model path was wrong. K=256 T=500 should finish in ~3-4h. Core claim: DDCM codebook compression/decompression with metrics."
+notes: "K=256 T=500 on Kodak24. Bridged SD model (34GB) and Kodak24 via symlinks. Previous errors: Kodak24=0 images, model not found at container HF_HOME. Now symlinks from /home/user/data/shared/ paths."
