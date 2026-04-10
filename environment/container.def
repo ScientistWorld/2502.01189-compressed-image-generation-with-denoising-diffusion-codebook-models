@@ -1,9 +1,6 @@
 Bootstrap: docker
 From: python:3.12-slim-bookworm
 
-%files
-    /home/user/data/shared/pip_cache /home/user/data/shared/pip_cache
-
 %post
     apt-get update -qq
     apt-get install -y -qq --no-install-recommends \
@@ -12,12 +9,24 @@ From: python:3.12-slim-bookworm
         libsm6 \
         libxext6 \
         libxrender1 \
+        python3-pip \
     > /dev/null 2>&1 || true
     apt-get clean
     rm -rf /var/lib/apt/lists/*
 
     mkdir -p /home/user/data /home/user/data/shared /home/user/data/shared/hf_cache /home/user/data/shared/datasets
     chmod 755 /home/user
+
+    # Install PyTorch with CUDA 12.1 support
+    echo "Installing PyTorch..."
+    python3 -m pip install --break-system-packages torch torchvision --index-url https://download.pytorch.org/whl/cu121
+
+    # Install remaining packages
+    echo "Installing remaining packages..."
+    python3 -m pip install --break-system-packages \
+        diffusers transformers accelerate \
+        opencv-python-headless timm scipy matplotlib tqdm Pillow pyyaml huggingface_hub \
+        lpips torchmetrics
 
 %environment
     export HOME=/home/user
