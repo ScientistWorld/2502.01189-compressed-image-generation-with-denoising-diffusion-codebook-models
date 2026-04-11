@@ -3,6 +3,10 @@
 # All packages are pre-installed in the container during Docker build.
 # This script verifies the environment is ready.
 
+# Force offline mode for HuggingFace to prevent any network calls
+export HF_HUB_OFFLINE=1
+export TRANSFORMERS_OFFLINE=1
+
 echo "=== Verifying environment ==="
 python3 --version
 

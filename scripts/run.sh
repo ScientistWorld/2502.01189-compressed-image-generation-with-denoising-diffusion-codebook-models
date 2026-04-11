@@ -13,6 +13,9 @@ echo "Hostname: $(hostname)"
 export HF_HOME=/home/user/data/shared/hf_cache
 export TRANSFORMERS_CACHE=$HF_HOME
 export PYTHONUNBUFFERED=1
+# Force offline mode to prevent any HF network calls on compute nodes
+export HF_HUB_OFFLINE=1
+export TRANSFORMERS_OFFLINE=1
 
 # Data paths
 KODAK_DIR="/home/user/data/shared/datasets/kodak24"
@@ -66,11 +69,12 @@ for subdir in unet vae text_encoder; do
 done
 
 # ============================================================================
-# Configuration: K=256, T=100, M=1, C=1
+# Configuration: K=256, T=1000, M=1, C=1
+# Kodak24 512x512, BPP ≈ 0.030 (matches paper's lowest BPP entry)
 # ============================================================================
 MODEL_ID="$MODEL_DIR"  # Use local path to avoid HF download
 K=256
-T=100
+T=1000
 M=1
 C=1
 OUTPUT_DIR="/home/user/data/compressed/kodak24_K${K}_T${T}"
@@ -144,13 +148,14 @@ from eval.metrics import (
 )
 
 KODAK_DIR = '/home/user/data/shared/datasets/kodak24'
-OUTPUT_DIR = '/home/user/data/compressed/kodak24_K256_T100'
-K, T, M, C = 256, 100, 1, 1
+OUTPUT_DIR = '/home/user/data/compressed/kodak24_K256_T1000'
+K, T, M, C = 256, 1000, 1, 1
 
 orig_data = load_images_from_dir(KODAK_DIR)
 orig_dict = {os.path.basename(p): t for p, t in orig_data}
 print(f"  Original: {len(orig_dict)} images")
 
+# Search recursively for decomp images (they may be in subdirectory)
 decomp_data = load_images_from_dir(OUTPUT_DIR, pattern='*_decomp.png')
 decomp_dict = {os.path.basename(p).replace('_decomp.png', '.png'): t
                for p, t in decomp_data}
@@ -196,7 +201,7 @@ except Exception as e:
 scores = {
     "experiments": {
         "kodak24_compression": {
-            "description": "DDCM compression on Kodak24 512x512 (K=256, T=100)",
+            "description": "DDCM compression on Kodak24 512x512 (K=256, T=1000)",
             "weight": 1.0,
             "primary_metric": "fid",
             "metrics": {

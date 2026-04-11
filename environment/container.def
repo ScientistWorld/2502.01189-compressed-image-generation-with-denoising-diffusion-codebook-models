@@ -28,6 +28,27 @@ From: python:3.12-slim-bookworm
         opencv-python-headless timm scipy matplotlib tqdm Pillow pyyaml huggingface_hub \
         lpips torchmetrics
 
+
+    # --- Merged from setup.sh ---
+    pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
+    export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
+    # Setup script - runs in overlay on compute nodes.
+    # All packages are pre-installed in the container during Docker build.
+    # This script verifies the environment is ready.
+    
+    echo "=== Verifying environment ==="
+    python3 --version
+    
+    echo "Checking PyTorch..."
+    python3 -c "import torch; print(f'PyTorch {torch.__version__}, CUDA: {torch.cuda.is_available()}')"
+    
+    echo "Checking key packages..."
+    python3 -c "import diffusers; print(f'diffusers: {diffusers.__version__}')"
+    python3 -c "import lpips; print('lpips: ok')"
+    python3 -c "import torchmetrics; print('torchmetrics: ok')"
+    
+    echo "=== Environment ready ==="
+
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
