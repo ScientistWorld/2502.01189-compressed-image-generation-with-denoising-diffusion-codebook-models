@@ -44,6 +44,12 @@
 - Switching to: T=500 (half speed), model is now cached (34GB)
 - Resubmitting non-test GPU job
 
+### [2026-04-11] - method_runs (continuation after reset)
+- Workspace audit: real DDCM implementation (Eq.7 inner product), honest eval
+- Previous jobs never produced results (hung on HF downloads, timed out)
+- All fixes in place: offline mode (HF_HUB_OFFLINE=1), local model cache, proper run.sh
+- Workspace ready: action.yaml at HEAD with action=submit (T=1000, K=256, Kodak24)
+
 ## Stop Justification
 
 (Not applicable - reproduction in progress)
@@ -55,3 +61,4 @@
 - **reference.json**: Validated (5 experiments, 38 methods). ✅
 - **Datasets**: Kodak24 (24 images) available, CLIC2020/DIV2K missing but Kodak24 is primary. ✅
 - **Model**: SD 2.1 base fully cached at hf_cache. ✅
+- **Fixes Applied**: HF_HUB_OFFLINE=1 in latent_models.py and run.sh, fallback to local cache, symlinks for model files.
