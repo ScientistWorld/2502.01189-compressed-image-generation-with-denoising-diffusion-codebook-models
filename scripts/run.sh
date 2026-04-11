@@ -112,12 +112,13 @@ echo "[5/7] Computing metrics..."
 cd /home/user
 
 python3 << 'PYEOF'
-import sys, os, json, torch, numpy as np
+import sys, os, json, torch, numpy as np, glob
+from PIL import Image
 sys.path.insert(0, '/home/user')
 
 from eval.metrics import (
     load_images_from_dir, compute_psnr_batch, compute_lpips_batch,
-    compute_fid_patches
+    compute_fid_patches, pil_to_tensor
 )
 
 KODAK_DIR = '/home/user/data/shared/datasets/kodak24'
@@ -127,25 +128,27 @@ K, T, M, C = 256, 1000, 1, 1
 # Load original images
 orig_data = load_images_from_dir(KODAK_DIR)
 print(f"  Original: {len(orig_data)} images")
-
-# Load decompressed images (search recursively for _decomp.png)
-decomp_data = load_images_from_dir(OUTPUT_DIR, pattern='*_decomp.png')
-print(f"  Decompressed: {len(decomp_data)} images")
-
-# Match by filename (kodim01.png from originals matches kodim01_decomp.png from decomp)
 orig_dict = {os.path.basename(p): t for p, t in orig_data}
-decomp_dict = {os.path.basename(p).replace('_decomp.png', '.png'): t for p, t in decomp_data}
 
+# Load decompressed images - they are in a subdirectory (T=XXXX_inXXX-X_...)
+# Use recursive glob to find them
+decomp_files = glob.glob(os.path.join(OUTPUT_DIR, '**', '*_decomp.png'), recursive=True)
+print(f"  Decompressed files found (recursive glob): {len(decomp_files)}")
+decomp_dict = {}
+for p in decomp_files:
+    basename = os.path.basename(p)  # e.g. kodim01_decomp.png
+    key = basename.replace('_decomp.png', '')  # e.g. kodim01
+    img = Image.open(p).convert('RGB')
+    decomp_dict[key] = pil_to_tensor(img)
+
+# Match by base name (kodim01)
 matched = sorted(set(orig_dict.keys()) & set(decomp_dict.keys()))
 print(f"  Matched: {len(matched)} images")
 
 if len(matched) == 0:
-    # Try matching by partial name
-    print("  No exact matches, trying partial name matching...")
-    for k in sorted(decomp_dict.keys())[:3]:
-        print(f"    decomp key: {k}")
-    for k in sorted(orig_dict.keys())[:3]:
-        print(f"    orig key: {k}")
+    print("  No matches found. Checking available keys:")
+    print(f"    Original keys (sample): {sorted(orig_dict.keys())[:5]}")
+    print(f"    Decompressed keys (sample): {sorted(decomp_dict.keys())[:5]}")
     print("ERROR: No matching images found!")
     sys.exit(1)
 
