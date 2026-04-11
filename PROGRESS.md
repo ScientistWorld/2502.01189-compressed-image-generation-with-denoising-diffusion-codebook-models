@@ -1,24 +1,25 @@
-### [2026-04-11] - method_runs (submitting)
-- Fixed model loading: Added HF_HUB_OFFLINE=1 to prevent HF network calls
-- Set fallback model path to local cache (/home/user/data/shared/hf_cache)
-- Converted DDCM repo from git submodule to regular tracked files (ddcm_work/)
-- Updated run.sh to use T=1000 (BPP~0.030, matches paper's K=256 config)
-- Submitted job: compress + decompress + evaluate on Kodak24
-- Expected: BPP~0.030, FID~32, PSNR~22 (paper values for K=256, T=1000)
+### [2026-04-11 07:30] - method_runs (resubmitting after fixes)
+- Previous job failed due to argparse choices error (old code version)
+- Fixed: scripts/method.sh and reproduce.sh used `ddcm-repo/` instead of `ddcm_work/`
+- Fixed: reproduce.sh used K=8192 instead of K=256
+- Verified current code has no choices in argparse (matches HEAD)
+- SD 2.1 model cached, Kodak24 available, offline mode confirmed
+- Submitting fresh job: K=256, T=1000, M=1, Kodak24 (BPP~0.030)
 
+## Status Summary
 
-- DDCM repository cloned from GitHub (DDCM-2025/ddcm-compressed-image-generation)
+- DDCM repository at `/home/user/method/ddcm_work/` (cloned from GitHub DDCM-2025/ddcm-compressed-image-generation)
 - All briefing documents written (problem.md, evaluation.md, method.md, overview.md)
 - Evaluation infrastructure complete (eval/metrics.py with FID, PSNR, LPIPS computation)
 - All scripts written (download.sh, evaluate.sh, method.sh, reproduce.sh, baseline.sh, run.sh)
 - reference.json populated with paper's numbers from all tables
-- Kodak24 dataset confirmed available at /home/user/data/shared/datasets/kodak24 (24 images at 512×512)
-- SD 2.1 base model downloaded at /home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base/
-- Container (container.sif, ~6GB) built and verified
+- Kodak24 dataset at /home/user/data/shared/datasets/kodak24 (24 images at 512×512)
+- SD 2.1 base model at /home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base/
+- Container (container.sif) built and using localimage bootstrap
 
 ## Method Implementation (DDCM Algorithm)
 
-The DDCM algorithm is implemented in the cloned repo at `/home/user/method/ddcm-repo/`:
+The DDCM algorithm is implemented in `/home/user/method/ddcm_work/`:
 
 1. **Compression (`latent_runners.py::compress`)**:
    - Encode image to latent: `VAE.encode(x).latent_dist.mode() * scaling_factor`
