@@ -52,9 +52,9 @@ echo "[2/5] Compressing Kodak24 images with DDCM..."
 
 mkdir -p /home/user/data/compressed
 
-# Configuration: K=8192, T=1000, M=1, C=1 → ~0.03-0.05 BPP
+# Configuration: K=256, T=1000, M=1, C=1 → ~0.030 BPP (matches paper's lowest BPP entry)
 MODEL_ID="Manojb/stable-diffusion-2-1-base"
-K=8192
+K=256
 T=1000
 M=1
 C=1
@@ -63,14 +63,14 @@ OUTPUT_DIR="/home/user/data/compressed/kodak24_K${K}_T${T}"
 
 echo "  Config: K=$K, T=$T, M=$M, C=$C"
 
-python3 /home/user/method/ddcm-repo/latent_compression.py compress \
+python3 /home/user/method/ddcm_work/latent_compression.py compress \
     --input_dir "/home/user/data/shared/datasets/kodak24" \
     --output_dir "$OUTPUT_DIR" \
     --model_id "$MODEL_ID" \
-    --K "$K" \
-    --T "$T" \
-    --M "$M" \
-    --C "$C" \
+    -K "$K" \
+    -T "$T" \
+    -M "$M" \
+    -C "$C" \
     --float16 \
     --gpu 0
 
@@ -78,7 +78,7 @@ echo "  Compressed images: $(find $OUTPUT_DIR -name '*_comp.png' | wc -l)"
 
 echo ""
 echo "[3/5] Decompressing..."
-python3 /home/user/method/ddcm-repo/latent_compression.py decompress \
+python3 /home/user/method/ddcm_work/latent_compression.py decompress \
     --input_dir "$OUTPUT_DIR" \
     --output_dir "$OUTPUT_DIR" \
     --float16 \

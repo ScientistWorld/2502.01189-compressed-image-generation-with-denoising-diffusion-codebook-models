@@ -80,14 +80,14 @@ fi
 echo "=== Running DDCM Compression ==="
 
 # Run the DDCM compression using the repo's latent_compression.py
-python3 /home/user/method/ddcm-repo/latent_compression.py compress \
+python3 /home/user/method/ddcm_work/latent_compression.py compress \
     --input_dir "$DATA_DIR" \
     --output_dir "$OUTPUT_DIR" \
     --model_id "$MODEL_ID" \
-    --K "$K" \
-    --T "$T" \
-    --M 1 \
-    --C 1 \
+    -K "$K" \
+    -T "$T" \
+    -M 1 \
+    -C 1 \
     --float16 \
     --gpu 0 \
     2>&1 || {
@@ -106,7 +106,7 @@ echo "Compressed: $NUM_COMPRESSED images"
 if [ "$NUM_COMPRESSED" -gt 0 ]; then
     echo "=== Running Evaluation ==="
     # Decompress and evaluate
-    python3 /home/user/method/ddcm-repo/latent_compression.py decompress \
+    python3 /home/user/method/ddcm_work/latent_compression.py decompress \
         --input_dir "$OUTPUT_DIR" \
         --output_dir "$OUTPUT_DIR" \
         --float16 \
