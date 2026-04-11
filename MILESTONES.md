@@ -17,7 +17,15 @@
 - Build failed: "lstat /home/user: no such file or directory" — container.def referenced /home/user/... which doesn't exist on the host
 - Fix: Changed From: path from /home/user/environment/container.sif to the actual host path /home/user/scratch/AgentWorkspaces/workspaces/2502.01189/environment/container.sif
 - Committed: 8cca452 Fix container.def: use absolute host path for container.sif
-- Resubmitting
+
+### [2026-04-11 08:50] - method_runs (fixing model cache - missing unet/vae/text_encoder weights)
+- Job failed: "Error no file named diffusion_pytorch_model.bin found in /.../unet"
+- Root cause: snapshot_download with allow_patterns only downloaded to flat format (HF_HOME/unet/, HF_HOME/vae/) but pipeline expects hub cache format (hub/models--.../snapshots/HASH/unet/)
+- Fixed by manually copying downloaded weights into the snapshot directory
+- Also added text_encoder weights to the snapshot
+- Updated download.sh to copy weights to hub cache format for future runs
+- Model cache now complete with all subdirectory weights
+- Resubmitting job
 
 ### [2026-04-11 07:30] - method_runs (fixing and resubmitting)
 - Fixed: scripts/method.sh and scripts/reproduce.sh reference ddcm_repo/ instead of ddcm_work/
