@@ -25,12 +25,40 @@ echo "HF_HOME: $HF_HOME"
 echo "[1/6] Downloading Stable Diffusion 2.1 base..."
 SD21_BASE_DIR="$HF_HOME/models--Manojb--stable-diffusion-2-1-base"
 SD21_ALT_DIR="$HF_HOME/models--stabilityai--stable-diffusion-2-1-base"
-if [ -d "$SD21_BASE_DIR" ]; then
-    echo "  SD 2.1 base already exists, skipping"
+SD21_HUB_DIR="$HF_HOME/hub/models--Manojb--stable-diffusion-2-1-base"
+
+if [ -f "$SD21_HUB_DIR/snapshots/"*/unet/diffusion_pytorch_model.bin ] 2>/dev/null; then
+    echo "  SD 2.1 base complete in hub cache, skipping"
+elif [ -d "$SD21_BASE_DIR" ]; then
+    echo "  SD 2.1 base (flat format) exists, setting up hub cache..."
+    mkdir -p "$SD21_HUB_DIR/snapshots"
+    SNAPSHOT_HASH=$(ls -d "$SD21_HUB_DIR/snapshots"/*/ 2>/dev/null | head -1 | xargs basename) || true
+    if [ -z "$SNAPSHOT_HASH" ]; then
+        SNAPSHOT_HASH="0094d483a120f3f33dafbd187ea4aa60d10de75c"
+        mkdir -p "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH"
+    fi
+
+    # Copy unet weights
+    if [ ! -f "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/unet/diffusion_pytorch_model.bin" ]; then
+        mkdir -p "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/unet"
+        if [ -f "$HF_HOME/unet/diffusion_pytorch_model.bin" ]; then
+            cp "$HF_HOME/unet/diffusion_pytorch_model.bin" "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/unet/"
+        fi
+    fi
+
+    # Copy VAE weights
+    if [ ! -f "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/vae/diffusion_pytorch_model.bin" ]; then
+        mkdir -p "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/vae"
+        if [ -f "$HF_HOME/vae/diffusion_pytorch_model.bin" ]; then
+            cp "$HF_HOME/vae/diffusion_pytorch_model.bin" "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/vae/"
+        fi
+    fi
+
+    echo "  Hub cache setup complete"
 elif [ -d "$SD21_ALT_DIR" ]; then
     echo "  SD 2.1 base (stabilityai) already exists, skipping"
 else
-    mkdir -p "$(dirname "$SD21_BASE_DIR")"
+    echo "  Downloading SD 2.1 base..."
     python3 -c "
 from huggingface_hub import snapshot_download
 snapshot_download('Manojb/stable-diffusion-2-1-base', local_dir='$SD21_BASE_DIR', local_dir_use_symlinks=False)
