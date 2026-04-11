@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "DDCM core run: K=256, T=1000, M=1 on Kodak24. FIX: unet weights are pickle-in-zip (newer PyTorch can't resolve persistent id). NEW: run.sh first converts unet to safetensors using PyTorch's zipfile unpickler + storage resolver, then loads the converted model, runs compression+decompression+evaluation. Target: BPP~0.030, FID~32, PSNR~22, LPIPS~0.22."
+notes: "DDCM core run: K=256, T=1000, M=1 on Kodak24. Root cause: both UNet and VAE weights in hub cache are pickle-in-zip format (HuggingFace internal format) with broken blob refs that newer PyTorch/diffusers can't resolve. Fix: container.def installs safetensors; latent_models.py _ensure_converted_weights() auto-converts both unet+vae from pickle-zip to safetensors on first load. Then diffusers finds and loads the safetensors files. Target: BPP~0.030, FID~32, PSNR~22, LPIPS~0.22."
