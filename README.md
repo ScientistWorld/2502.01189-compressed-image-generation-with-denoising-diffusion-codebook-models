@@ -635,11 +635,24 @@ How success is measured for image compression and compressed image generation.
 - Switching to: T=500 (half speed), model is now cached (34GB)
 - Resubmitting non-test GPU job
 
-### [2026-04-11] - method_runs (continuation after reset)
-- Workspace audit: real DDCM implementation (Eq.7 inner product), honest eval
-- Previous jobs never produced results (hung on HF downloads, timed out)
-- All fixes in place: offline mode (HF_HUB_OFFLINE=1), local model cache, proper run.sh
-- Workspace ready: action.yaml at HEAD with action=submit (T=1000, K=256, Kodak24)
+### [2026-04-11 01:00] - method_runs (after workspace reset)
+- Workspace reset to clean state
+- Verified: ddcm_work/ files match HEAD (no choices in argparse, offline mode)
+- Previous job failures were from stale versions
+- Container using localimage bootstrap with pre-built container.sif
+- SD 2.1 model fully cached at /home/user/data/shared/hf_cache
+
+### [2026-04-11 03:33] - method_runs (job submitted, failed with choices error)
+- Job ran with OLD version of code (choices were present in argparse)
+- Compressed directory was created but empty (failed at argparse stage)
+- Root cause: workspace reset left old code version in ddcm_work
+
+### [2026-04-11 07:30] - method_runs (fixing and resubmitting)
+- Fixed: scripts/method.sh and scripts/reproduce.sh reference ddcm_repo/ instead of ddcm_work/
+- Fixed: scripts/reproduce.sh used K=8192 (BPP~0.049) instead of K=256 (BPP~0.030)
+- Verified: current ddcm_work code has no argparse choices
+- Cleaned old empty output directory
+- Submitting fresh job with K=256, T=1000, M=1, Kodak24
 
 ## Stop Justification
 
