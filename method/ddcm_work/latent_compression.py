@@ -25,12 +25,7 @@ def main():
     common_parser.add_argument('--output_dir', type=str, required=True, help='Directory to save the results')
 
     compression_args_parser = argparse.ArgumentParser(add_help=False)
-    compression_args_parser.add_argument('--model_id', type=str, required=True, help='Pre-trained diffusion model to use',
-                                         choices=['CompVis/stable-diffusion-v1-4',
-                                                  'stabilityai/stable-diffusion-2-1',
-                                                  'stabilityai/stable-diffusion-2-1-base',
-                                                  'Manojb/stable-diffusion-2-1-base',
-                                                  ])
+    compression_args_parser.add_argument('--model_id', type=str, required=True, help='Pre-trained diffusion model to use (HuggingFace model ID or local path)')
     compression_args_parser.add_argument('-K', '--num_noises', dest='K', type=int, default=1024, help="Codebook size")
     compression_args_parser.add_argument('-T', '--timesteps', dest='T', type=int, default=1000, help='Compress using T diffusion steps.')
     compression_args_parser.add_argument('-M', '--num_pursuit_noises', dest='M', type=int, default=1, help="Atoms in the MP version. MP starts when M > 1.")
