@@ -2,6 +2,9 @@ import os
 import torch
 from diffusers import DDIMScheduler, StableDiffusionPipeline
 from typing import Optional, Tuple, Union
+import zipfile
+import pickle
+import io
 
 # Force offline mode to prevent any network calls
 os.environ['HF_HUB_OFFLINE'] = '1'
@@ -13,127 +16,54 @@ os.environ['TRANSFORMERS_CACHE'] = os.environ.get('TRANSFORMERS_CACHE', '/home/u
 def _load_state_dict_from_pickle_zip(filepath: str) -> dict:
     """Load a state dict from a pickle-in-zip file (HuggingFace hub cache format).
 
-    The Manojb/stable-diffusion-2-1-base model uses this format where weights
-    are stored in a zip with archive/data.pkl containing storage refs.
-    Newer PyTorch/diffusers versions can't resolve these refs automatically.
-    This function extracts the pickle data and resolves storage refs manually.
+    The Manojb/stable-diffusion-2-1-base model stores weights in a zip archive where
+    archive/data.pkl contains an OrderedDict mapping parameter names to torch tensors.
+    The tensors reference storage data stored as raw bytes in archive/data/N files.
+
+    The pickle uses torch._utils._rebuild_tensor_v2 which requires torch to be
+    available in the module namespace during unpickling.
     """
-    import zipfile
-    import pickle
-    import io
+    print(f"  Loading pickle from zip: {filepath}")
 
     with zipfile.ZipFile(filepath, 'r') as z:
         pkl_data = z.read('archive/data.pkl')
+        names = z.namelist()
+        data_files = {n: z.read(n) for n in names
+                      if n.startswith('archive/data/') and n != 'archive/data.pkl'
+                      and n != 'archive/version'}
 
-    # Storage type mapping
-    dtype_map = {
-        'FloatStorage': torch.float32,
-        'HalfStorage': torch.float16,
-        'BFloat16Storage': torch.bfloat16,
-        'IntStorage': torch.int32,
-        'LongStorage': torch.int64,
-        'ByteStorage': torch.uint8,
-        'CharStorage': torch.int8,
-        'BoolStorage': torch.bool,
-        'DoubleStorage': torch.float64,
-    }
+    # Inject torch into the global namespace so pickle can resolve torch references
+    import sys
+    class TorchUnpickler(pickle.Unpickler):
+        def find_class(self, module, name):
+            # Inject torch module for torch._utils._rebuild_tensor_v2
+            if module == 'torch._utils':
+                import torch._utils
+                return getattr(torch._utils, name)
+            if module == 'torch':
+                import torch
+                return getattr(torch, name)
+            return super().find_class(module, name)
 
-    class StorageResolver:
-        def __init__(self):
-            self.storages = {}
-        def persistent_load(self, saved_id, elements):
-            typ, data, pos, size = saved_id
-            if typ == 'storage':
-                dtype_name = elements[pos]
-                dtype = dtype_map.get(dtype_name, torch.float32)
-                storage = torch.storage.TypedStorage(dtype=dtype, device='cpu')
-                key = len(self.storages)
-                self.storages[key] = (storage, size)
-                return storage
-            elif typ == 'nested_storage':
-                return elements[pos]
-            else:
-                raise RuntimeError(f"Unknown persistent load type: {typ}")
-
-    resolver = StorageResolver()
     bio = io.BytesIO(pkl_data)
-    state_dict = pickle.load(bio, persistent_load=resolver.persistent_load)
+    unpickler = TorchUnpickler(bio)
+
+    # Also patch sys.modules for nested imports
+    old_modules = dict(sys.modules)
+    sys.modules['torch'] = torch
+    sys.modules['torch._utils'] = torch._utils
+    sys.modules['collections'] = __import__('collections')
+
+    try:
+        state_dict = unpickler.load()
+    finally:
+        # Restore original modules
+        for mod in list(sys.modules.keys()):
+            if mod not in old_modules:
+                del sys.modules[mod]
+
+    print(f"  Loaded state dict with {len(state_dict)} keys")
     return state_dict
-
-
-def _load_unet_from_cache(hub_dir: str, device: torch.device, float16: bool) -> torch.nn.Module:
-    """Load UNet from hub cache, handling pickle-in-zip format."""
-    from diffusers import UNet2DConditionModel
-
-    snapshot = os.path.join(hub_dir, 'snapshots/0094d483a120f3f33dafbd187ea4aa60d10de75c')
-    unet_path = os.path.join(snapshot, 'unet')
-
-    # Try safetensors first (if we converted it)
-    safetensors_path = os.path.join(unet_path, 'diffusion_pytorch_model.safetensors')
-    bin_path = os.path.join(unet_path, 'diffusion_pytorch_model.bin')
-
-    if os.path.exists(safetensors_path):
-        print(f"  Loading UNet from safetensors: {safetensors_path}")
-        import safetensors.torch
-        state_dict = safetensors.torch.load_file(safetensors_path)
-    elif os.path.exists(bin_path):
-        # Try as pickle-in-zip format
-        import zipfile
-        with zipfile.ZipFile(bin_path, 'r') as z:
-            header = z.read('archive/data.pkl')[:20]
-        if header[:2] == b'\x80\x02':  # pickle protocol 2
-            print(f"  Loading UNet from pickle-in-zip: {bin_path}")
-            state_dict = _load_state_dict_from_pickle_zip(bin_path)
-        else:
-            # Try regular torch.load
-            print(f"  Loading UNet from bin: {bin_path}")
-            state_dict = torch.load(bin_path, map_location='cpu')
-    else:
-        raise FileNotFoundError(f"No UNet weights found in {unet_path}")
-
-    config_path = os.path.join(unet_path, 'config.json')
-    if os.path.exists(config_path):
-        import json
-        with open(config_path) as f:
-            config = json.load(f)
-        # Resolve symlink for config
-        pass
-
-    # Load using diffusers' from_config + load_state_dict
-    model = UNet2DConditionModel.from_pretrained(hub_dir, subfolder='unet')
-    model.load_state_dict(state_dict)
-    model = model.to(device)
-    if float16:
-        model = model.half()
-    return model
-
-
-def _load_vae_from_cache(hub_dir: str, device: torch.device, float16: bool) -> torch.nn.Module:
-    """Load VAE from hub cache."""
-    from diffusers import AutoencoderKL
-
-    snapshot = os.path.join(hub_dir, 'snapshots/0094d483a120f3f33dafbd187ea4aa60d10de75c')
-    vae_path = os.path.join(snapshot, 'vae')
-
-    bin_path = os.path.join(vae_path, 'diffusion_pytorch_model.bin')
-    if os.path.exists(bin_path):
-        import zipfile
-        with zipfile.ZipFile(bin_path, 'r') as z:
-            header = z.read('archive/data.pkl')[:20]
-        if header[:2] == b'\x80\x02':
-            print(f"  Loading VAE from pickle-in-zip: {bin_path}")
-            state_dict = _load_state_dict_from_pickle_zip(bin_path)
-        else:
-            state_dict = torch.load(bin_path, map_location='cpu')
-    else:
-        raise FileNotFoundError(f"No VAE weights found in {vae_path}")
-
-    model = AutoencoderKL.from_pretrained(hub_dir, subfolder='vae')
-    model.load_state_dict(state_dict)
-    model = model.to(device)
-    if float16:
-        model = model.half()
-    return model
 
 
 class PipelineWrapper(torch.nn.Module):
@@ -219,8 +149,6 @@ class StableDiffWrapper(PipelineWrapper):
         print(f"Loading Stable Diffusion pipeline from {self.model_id}")
         print(f"  HF_HOME: {os.environ.get('HF_HOME', 'default')}")
 
-        # Load pipeline normally - diffusers handles the subfolders
-        # But first check if we need to convert pickle-zip weights
         self._ensure_converted_weights()
 
         self.model = StableDiffusionPipeline.from_pretrained(
@@ -264,21 +192,17 @@ class StableDiffWrapper(PipelineWrapper):
                 print(f"  {subdir}: no .bin file found, skipping conversion")
                 continue
 
-            # Check if it's pickle-in-zip format
-            import zipfile
-            try:
-                with zipfile.ZipFile(bin_path, 'r') as z:
-                    header = z.read('archive/data.pkl')[:5]
-                is_pickle_zip = header[:2] == b'\x80\x02'
-            except Exception:
-                is_pickle_zip = False
+            # Check if it's pickle-in-zip format (starts with PK header)
+            with open(bin_path, 'rb') as f:
+                header = f.read(2)
+            is_zip = header[:2] == b'PK'
 
-            if not is_pickle_zip:
-                print(f"  {subdir}: not pickle-zip format, skipping conversion")
+            if not is_zip:
+                print(f"  {subdir}: not zip format, skipping conversion")
                 continue
 
             if not HAS_SAFETENSORS:
-                print(f"  {subdir}: pickle-zip format but safetensors not available. WILL FAIL!")
+                print(f"  {subdir}: zip format but safetensors not available. WILL FAIL!")
                 continue
 
             print(f"  {subdir}: converting from pickle-zip to safetensors...")
@@ -288,7 +212,9 @@ class StableDiffWrapper(PipelineWrapper):
                 size_mb = os.path.getsize(safetensors_path) / (1024 * 1024)
                 print(f"  {subdir}: conversion complete ({size_mb:.1f} MB safetensors)")
             except Exception as e:
+                import traceback
                 print(f"  {subdir}: conversion FAILED: {e}")
+                traceback.print_exc()
 
     def encode_image(self, x: torch.Tensor) -> torch.Tensor:
         return (self.model.vae.encode(x).latent_dist.mode() * self.model.vae.config.scaling_factor)
