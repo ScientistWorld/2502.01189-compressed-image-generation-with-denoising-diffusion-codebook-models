@@ -54,12 +54,16 @@ elif [ -d "$SD21_BASE_DIR" ]; then
         fi
     fi
 
-    # Copy text_encoder weights
+    # Copy text_encoder weights (diffusers expects diffusion_pytorch_model.bin)
     if [ ! -f "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/text_encoder/pytorch_model.bin" ]; then
         mkdir -p "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/text_encoder"
         if [ -f "$HF_HOME/models--Manojb--stable-diffusion-2-1-base/text_encoder/pytorch_model.bin" ]; then
             cp "$HF_HOME/models--Manojb--stable-diffusion-2-1-base/text_encoder/pytorch_model.bin" "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/text_encoder/"
         fi
+    fi
+    # Create symlink if needed: diffusers expects diffusion_pytorch_model.bin
+    if [ -f "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/text_encoder/pytorch_model.bin" ] && [ ! -f "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/text_encoder/diffusion_pytorch_model.bin" ]; then
+        ln -sf pytorch_model.bin "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/text_encoder/diffusion_pytorch_model.bin"
     fi
 
     # Verify the snapshot is complete
