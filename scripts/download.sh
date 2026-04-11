@@ -54,6 +54,29 @@ elif [ -d "$SD21_BASE_DIR" ]; then
         fi
     fi
 
+    # Copy text_encoder weights
+    if [ ! -f "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/text_encoder/pytorch_model.bin" ]; then
+        mkdir -p "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/text_encoder"
+        if [ -f "$HF_HOME/models--Manojb--stable-diffusion-2-1-base/text_encoder/pytorch_model.bin" ]; then
+            cp "$HF_HOME/models--Manojb--stable-diffusion-2-1-base/text_encoder/pytorch_model.bin" "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/text_encoder/"
+        fi
+    fi
+
+    # Verify the snapshot is complete
+    echo "  Verifying snapshot integrity..."
+    MISSING=""
+    for subdir in unet vae text_encoder scheduler feature_extractor tokenizer; do
+        count=$(ls "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/$subdir/" 2>/dev/null | wc -l)
+        if [ "$count" -le 1 ]; then
+            MISSING="$MISSING $subdir"
+        fi
+    done
+    if [ -n "$MISSING" ]; then
+        echo "  WARNING: Missing files in:$MISSING"
+    else
+        echo "  Snapshot verified complete"
+    fi
+
     echo "  Hub cache setup complete"
 elif [ -d "$SD21_ALT_DIR" ]; then
     echo "  SD 2.1 base (stabilityai) already exists, skipping"
