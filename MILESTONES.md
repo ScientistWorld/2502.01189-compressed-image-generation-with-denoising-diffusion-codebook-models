@@ -76,6 +76,18 @@
 - Container using localimage bootstrap with pre-built container.sif
 - SD 2.1 model fully cached at /home/user/data/shared/hf_cache
 
+### [2026-04-11 21:00] - method_runs (ROOT CAUSE FOUND: pickle-zip format)
+- Root cause: UNet and VAE weights in hub cache are pickle-in-zip format
+  (HuggingFace internal persistent storage format) with BROKEN blob refs
+  (blob files are 0 bytes). Newer PyTorch/diffusers can't resolve storage refs.
+- Error: "Error no file named diffusion_pytorch_model.bin found in directory .../unet"
+  (diffusers tries safetensors first → fails, then pickle → broken blob → fails)
+- Fix: container.def installs safetensors; latent_models.py adds
+  _ensure_converted_weights() that auto-converts pickle-zip to safetensors
+  before diffusers loads the pipeline. Also converts VAE weights.
+- Committed: e066aea Fix model loading: convert pickle-zip weights to safetensors
+- Resubmitting with full fix
+
 ### [2026-04-11 03:33] - method_runs (job submitted, failed with choices error)
 - Job ran with OLD version of code (choices were present in argparse)
 - Compressed directory was created but empty (failed at argparse stage)
