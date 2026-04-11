@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: none
-notes: "K=256 T=100 on Kodak24. Fixed: all paths now use /home/user/data/shared/ (writable overlay). Previous: overlay ro at /home/user/shared/ caused failures. T=100 for speed. Core DDCM compress/decompress validated."
+notes: "K=256 T=100 on Kodak24. Fixed: symlinks created at runtime (overlay resets them). Model loading now uses local path. Previous rc=-9 from HF download hangs. Core claim: DDCM compress/decompress with metrics."
