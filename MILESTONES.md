@@ -105,3 +105,10 @@
 - **Datasets**: Kodak24 (24 images) available, CLIC2020/DIV2K missing but Kodak24 is primary. ✅
 - **Model**: SD 2.1 base fully cached at hf_cache. ✅
 - **Fixes Applied**: HF_HUB_OFFLINE=1 in latent_models.py and run.sh, fallback to local cache, symlinks for model files.
+### [2026-04-11 23:00] - method_runs (TorchUnpickler fix)
+- Previous conversion failed: 'persistent_load' invalid for pickle.load()
+- Root cause: pickle uses 'ctorch._utils._rebuild_tensor_v2' as REGULAR class ref, NOT persistent ID
+- Fix: TorchUnpickler with find_class() override - injects torch into pickle namespace
+- Analyzed pickle structure: OrderedDict with each param referencing _rebuild_tensor_v2
+- Committed: 13e1bec Fix conversion: use TorchUnpickler with find_class override
+- Resubmitting with working conversion
