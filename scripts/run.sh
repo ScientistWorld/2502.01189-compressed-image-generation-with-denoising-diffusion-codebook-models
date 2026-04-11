@@ -96,7 +96,7 @@ print(f'  Estimated BPP: {bpp:.6f}')
 # ============================================================================
 echo ""
 echo "[4/7] Compressing Kodak24 images..."
-cd /home/user/method/ddcm-repo
+cd /home/user/method/ddcm_work
 
 # Use local model path to bypass HF download
 python3 latent_compression.py compress \

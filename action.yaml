@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: none
-notes: "K=256 T=100 on Kodak24. Fixed: symlinks created at runtime (overlay resets them). Model loading now uses local path. Previous rc=-9 from HF download hangs. Core claim: DDCM compress/decompress with metrics."
+milestone: method_runs
+notes: "K=256 T=1000 on Kodak24. Key fixes: (1) Added HF_HUB_OFFLINE=1 to prevent any HF network calls, (2) Set fallback model path to local cache, (3) Using ddcm_work/ with modified files as regular tracked files. Expected: BPP~0.030, FID~32, PSNR~22."
