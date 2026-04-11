@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "DDCM compression on Kodak24: K=256, T=1000, M=1. Fixed eval bug (recursive glob for decomp images in subdirectory). Code verified: no argparse choices, MODEL_ID=Manojb/stable-diffusion-2-1-base, offline mode. Model cached. Target: BPP~0.030, FID~32, PSNR~22, LPIPS~0.22."
+notes: "DDCM on Kodak24: K=256, T=1000, M=1. FIXED: Model cache was incomplete (hub cache had only config.json, no model weights). Manually copied unet/vae/text_encoder .bin files into snapshot. Updated download.sh to copy flat-format downloads into hub cache format. Fixed eval glob bug. Target: BPP~0.030, FID~32, PSNR~22, LPIPS~0.22."
