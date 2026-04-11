@@ -4,10 +4,21 @@
 
 ## Progress Log
 
-### [2026-04-04] - Started
-- Cloned DDCM repository from GitHub
-- Downloaded SD 2.1 base model
-- Set up all scripts and evaluation infrastructure
+### [2026-04-11 08:00] - method_runs (fixing eval bug, resubmitting)
+- Fixed eval code in run.sh: decompress outputs to subdirectory (T=XXXX_in...) but old eval tried to match at root level → 0 matches
+- Fix: use glob.glob recursive search for `*_decomp.png` and match by basename
+- Committed: d338a70 Fix eval: use recursive glob to find decomp images in subdirectory
+- Code now verified: no argparse choices, MODEL_ID=Manojb/stable-diffusion-2-1-base, offline mode
+- Model cached at /home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base/
+- Kodak24 available (24 images)
+- Submitting: K=256, T=1000, M=1 → BPP~0.030, expecting FID~32, PSNR~22, LPIPS~0.22
+
+### [2026-04-11 07:30] - method_runs (fixing and resubmitting)
+- Fixed: scripts/method.sh and scripts/reproduce.sh reference ddcm_repo/ instead of ddcm_work/
+- Fixed: scripts/reproduce.sh used K=8192 (BPP~0.049) instead of K=256 (BPP~0.030)
+- Verified: current ddcm_work code has no argparse choices
+- Cleaned old empty output directory
+- Submitting fresh job with K=256, T=1000, M=1, Kodak24
 
 ### [2026-04-05] - method_runs
 - DDCM compression/decompression pipeline works end-to-end
@@ -55,13 +66,6 @@
 - Job ran with OLD version of code (choices were present in argparse)
 - Compressed directory was created but empty (failed at argparse stage)
 - Root cause: workspace reset left old code version in ddcm_work
-
-### [2026-04-11 07:30] - method_runs (fixing and resubmitting)
-- Fixed: scripts/method.sh and scripts/reproduce.sh reference ddcm_repo/ instead of ddcm_work/
-- Fixed: scripts/reproduce.sh used K=8192 (BPP~0.049) instead of K=256 (BPP~0.030)
-- Verified: current ddcm_work code has no argparse choices
-- Cleaned old empty output directory
-- Submitting fresh job with K=256, T=1000, M=1, Kodak24
 
 ## Stop Justification
 
