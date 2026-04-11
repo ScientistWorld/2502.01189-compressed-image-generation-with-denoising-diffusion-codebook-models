@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "DDCM on Kodak24: K=256, T=1000, M=1. FIXED: Model cache was incomplete (hub cache had only config.json, no model weights). Manually copied unet/vae/text_encoder .bin files into snapshot. Updated download.sh to copy flat-format downloads into hub cache format. Fixed eval glob bug. Target: BPP~0.030, FID~32, PSNR~22, LPIPS~0.22."
+notes: "DDCM core run: K=256, T=1000, M=1 on Kodak24. FIX: unet weights are pickle-in-zip (newer PyTorch can't resolve persistent id). NEW: run.sh first converts unet to safetensors using PyTorch's zipfile unpickler + storage resolver, then loads the converted model, runs compression+decompression+evaluation. Target: BPP~0.030, FID~32, PSNR~22, LPIPS~0.22."
