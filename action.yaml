@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "DDCM compression on Kodak24, K=256, T=1000, M=1. Fixed: (1) scripts/method.sh and reproduce.sh now use ddcm_work/ not ddcm_repo/, (2) reproduce.sh uses K=256 not K=8192, (3) using -K/-T/-M/-C flags. Current code verified: no argparse choices. Expected: BPP~0.030, FID~32, PSNR~22, LPIPS~0.22 (paper values)."
+notes: "DDCM compression on Kodak24: K=256, T=1000, M=1. Fixed eval bug (recursive glob for decomp images in subdirectory). Code verified: no argparse choices, MODEL_ID=Manojb/stable-diffusion-2-1-base, offline mode. Model cached. Target: BPP~0.030, FID~32, PSNR~22, LPIPS~0.22."
