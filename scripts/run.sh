@@ -35,22 +35,32 @@ echo "  SD 2.1 model: found ($(du -sh $MODEL_DIR 2>/dev/null | cut -f1))"
 
 # ============================================================================
 # FIX: The model uses OLD HF format (diffusion_pytorch_model.bin)
-# but HF now expects pytorch_model.bin. Create symlinks.
+# but HF now expects pytorch_model.bin. Create symlinks at runtime.
+# These must be created in /home/user/data/shared/ (writable) not the overlay.
 # ============================================================================
 echo ""
 echo "[2/7] Fixing model format for current HuggingFace..."
 for subdir in unet vae text_encoder; do
     if [ -d "$MODEL_DIR/$subdir" ]; then
-        # Link diffusion_pytorch_model -> pytorch_model for UNet and VAE
         if [ "$subdir" = "unet" ] || [ "$subdir" = "vae" ]; then
-            for ext in safetensors bin; do
-                old="$MODEL_DIR/$subdir/diffusion_pytorch_model.fp16.$ext"
-                new="$MODEL_DIR/$subdir/pytorch_model.bin"
-                if [ -f "$old" ] && [ ! -f "$new" ]; then
-                    ln -sf "$old" "$new" 2>/dev/null || cp "$old" "$new" 2>/dev/null
-                    echo "  Linked $subdir/diffusion_pytorch_model.fp16.$ext -> pytorch_model.bin"
+            # Create symlinks: diffusion_pytorch_model.fp16.safetensors -> pytorch_model.bin
+            new="$MODEL_DIR/$subdir/pytorch_model.bin"
+            old_fp16="$MODEL_DIR/$subdir/diffusion_pytorch_model.fp16.safetensors"
+            old_fp16bin="$MODEL_DIR/$subdir/diffusion_pytorch_model.fp16.bin"
+            if [ ! -f "$new" ]; then
+                if [ -f "$old_fp16" ]; then
+                    ln -sf "$old_fp16" "$new" && echo "  $subdir: diffusion_pytorch_model.fp16.safetensors -> pytorch_model.bin"
+                elif [ -f "$old_fp16bin" ]; then
+                    ln -sf "$old_fp16bin" "$new" && echo "  $subdir: diffusion_pytorch_model.fp16.bin -> pytorch_model.bin"
                 fi
-            done
+            else
+                echo "  $subdir: pytorch_model.bin already exists"
+            fi
+        elif [ "$subdir" = "text_encoder" ]; then
+            new="$MODEL_DIR/$subdir/pytorch_model.bin"
+            if [ ! -f "$new" ]; then
+                ln -sf "model.fp16.safetensors" "$new" && echo "  text_encoder: model.fp16.safetensors -> pytorch_model.bin"
+            fi
         fi
     fi
 done
