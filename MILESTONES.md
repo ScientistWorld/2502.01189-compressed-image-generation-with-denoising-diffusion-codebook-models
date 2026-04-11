@@ -13,6 +13,12 @@
 - Kodak24 available (24 images)
 - Submitting: K=256, T=1000, M=1 → BPP~0.030, expecting FID~32, PSNR~22, LPIPS~0.22
 
+### [2026-04-11 08:05] - method_runs (fixing container.def path)
+- Build failed: "lstat /home/user: no such file or directory" — container.def referenced /home/user/... which doesn't exist on the host
+- Fix: Changed From: path from /home/user/environment/container.sif to the actual host path /home/user/scratch/AgentWorkspaces/workspaces/2502.01189/environment/container.sif
+- Committed: 8cca452 Fix container.def: use absolute host path for container.sif
+- Resubmitting
+
 ### [2026-04-11 07:30] - method_runs (fixing and resubmitting)
 - Fixed: scripts/method.sh and scripts/reproduce.sh reference ddcm_repo/ instead of ddcm_work/
 - Fixed: scripts/reproduce.sh used K=8192 (BPP~0.049) instead of K=256 (BPP~0.030)
