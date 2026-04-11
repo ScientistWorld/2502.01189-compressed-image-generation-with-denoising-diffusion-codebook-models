@@ -1,6 +1,11 @@
-# Progress
+### [2026-04-11] - method_runs (submitting)
+- Fixed model loading: Added HF_HUB_OFFLINE=1 to prevent HF network calls
+- Set fallback model path to local cache (/home/user/data/shared/hf_cache)
+- Converted DDCM repo from git submodule to regular tracked files (ddcm_work/)
+- Updated run.sh to use T=1000 (BPP~0.030, matches paper's K=256 config)
+- Submitted job: compress + decompress + evaluate on Kodak24
+- Expected: BPP~0.030, FID~32, PSNR~22 (paper values for K=256, T=1000)
 
-## What Works
 
 - DDCM repository cloned from GitHub (DDCM-2025/ddcm-compressed-image-generation)
 - All briefing documents written (problem.md, evaluation.md, method.md, overview.md)
