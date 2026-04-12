@@ -114,15 +114,27 @@ class StableDiffWrapper(PipelineWrapper):
                 print(f"Error compiling model: {e}")
 
     def _ensure_converted_weights(self):
-        """Ensure safetensors files exist and remove stale .bin pickle files.
+        """Verify safetensors files exist and remove any stray .bin pickle files.
 
-        Safetensors files are the primary format. We also clean up any stale
-        .bin pickle files found in the hub cache to prevent diffusers from
-        attempting to load them (which fails with torch>=2.6 due to CVE-2025-32434).
+        Safetensors is the primary format for all model weights. Any stale .bin
+        files in the model directories are removed to prevent diffusers from
+        attempting pickle loading (which fails with torch>=2.6 due to CVE-2025-32434).
         """
         hub_dir = os.environ.get('HF_HOME', '/home/user/data/shared/hf_cache')
-        hub_path = os.path.join(hub_dir, f'hub/models--{self.model_id.replace("/", "--")}',
-                                'snapshots/0094d483a120f3f33dafbd187ea4aa60d10de75c')
+
+        # Resolve the model cache path (handles both model IDs and local paths)
+        # The model files are at: hub_dir/hub/models--{model_id}/snapshots/{hash}/
+        # OR directly at hub_dir/models--{model_id}/ (top-level layout)
+        model_name = self.model_id.replace("/", "--")
+        for candidate_base in [
+            os.path.join(hub_dir, 'hub', f'models--{model_name}'),
+            os.path.join(hub_dir, f'models--{model_name}'),
+        ]:
+            if os.path.isdir(candidate_base):
+                model_base = candidate_base
+                break
+        else:
+            model_base = hub_dir
 
         components = {
             'unet': 'diffusion_pytorch_model',
@@ -131,8 +143,7 @@ class StableDiffWrapper(PipelineWrapper):
         }
 
         for subdir, prefix in components.items():
-            safetensors_path = os.path.join(hub_path, subdir, f'{prefix}.safetensors')
-            bin_path = os.path.join(hub_path, subdir, f'{prefix}.bin')
+            safetensors_path = os.path.join(model_base, subdir, f'{prefix}.safetensors')
 
             if os.path.exists(safetensors_path):
                 size_mb = os.path.getsize(safetensors_path) / (1024 * 1024)
@@ -140,14 +151,28 @@ class StableDiffWrapper(PipelineWrapper):
             else:
                 print(f"  {subdir}: WARNING - safetensors NOT FOUND at {safetensors_path}")
 
-            # Always remove .bin pickle files if they exist (they may be in blob storage)
-            if os.path.exists(bin_path) or os.path.islink(bin_path):
-                try:
-                    if os.path.islink(bin_path) or os.path.isfile(bin_path):
-                        print(f"  {subdir}: removing stale .bin file: {bin_path}")
-                        os.remove(bin_path)
-                except Exception as e:
-                    print(f"  {subdir}: could not remove {bin_path}: {e}")
+            # Also check snapshot subdirectory
+            snapshot_base = os.path.join(model_base, 'snapshots')
+            if os.path.isdir(snapshot_base):
+                for snap in os.listdir(snapshot_base):
+                    snap_subdir = os.path.join(snapshot_base, snap, subdir)
+                    if os.path.isdir(snap_subdir):
+                        sf_path = os.path.join(snap_subdir, f'{prefix}.safetensors')
+                        if os.path.exists(sf_path) and not os.path.exists(safetensors_path):
+                            size_mb = os.path.getsize(sf_path) / (1024 * 1024)
+                            print(f"  {subdir}: safetensors OK in snapshot ({size_mb:.0f} MB)")
+
+            # Remove any stray .bin files in the model subdirectory
+            model_subdir = os.path.join(model_base, subdir)
+            if os.path.isdir(model_subdir):
+                for fname in os.listdir(model_subdir):
+                    if fname.endswith('.bin'):
+                        bin_path = os.path.join(model_subdir, fname)
+                        try:
+                            print(f"  {subdir}: removing stale .bin file: {bin_path}")
+                            os.remove(bin_path)
+                        except Exception as e:
+                            print(f"  {subdir}: could not remove {bin_path}: {e}")
 
     def encode_image(self, x: torch.Tensor) -> torch.Tensor:
         return (self.model.vae.encode(x).latent_dist.mode() * self.model.vae.config.scaling_factor)
