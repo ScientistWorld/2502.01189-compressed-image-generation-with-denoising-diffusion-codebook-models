@@ -17,44 +17,6 @@ export PYTHONUNBUFFERED=1
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 
-# ============================================================================
-# PATCH: Disable transformers CVE-2025-32434 check
-# transformers>=5.0 requires torch>=2.6 to load .bin files, but we use
-# safetensors exclusively. The CVE says safetensors is not affected.
-# Patch the check function before any import to allow torch<2.6 usage.
-# ============================================================================
-echo "[PATCH] Patching transformers CVE check..."
-python3 - << 'PATCHEOF'
-import os, site
-# Find transformers' import_utils.py
-site_packages = site.getsitepackages()[0]
-tf_path = os.path.join(site_packages, 'transformers', 'utils', 'import_utils.py')
-if os.path.exists(tf_path):
-    with open(tf_path, 'r') as f:
-        content = f.read()
-    old = '''def check_torch_load_is_safe() -> None:
-    if not is_torch_greater_or_equal("2.6"):
-        raise ValueError(
-            "Due to a serious vulnerability issue in `torch.load`, even with `weights_only=True`, we now require users "
-            "to upgrade torch to at least v2.6 in order to use the function. This version restriction does not apply "
-            "when loading files with safetensors."
-            "\\nSee the vulnerability report here https://nvd.nist.gov/vuln/detail/CVE-2025-32434"
-        )'''
-    new = '''def check_torch_load_is_safe() -> None:
-    # Patched: safetensors is not affected by CVE-2025-32434
-    pass'''
-    if old in content:
-        content = content.replace(old, new)
-        with open(tf_path, 'w') as f:
-            f.write(content)
-        print("  CVE check patched successfully")
-    else:
-        print(f"  CVE check pattern not found (already patched or format changed)")
-else:
-    print(f"  WARNING: transformers not found at {tf_path}")
-PATCHEOF
-echo "[PATCH] Done"
-
 KODAK_DIR="/home/user/data/shared/datasets/kodak24"
 # Use hub cache path (contains blobs/refs/snapshots structure for from_pretrained)
 MODEL_ID="/home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base"

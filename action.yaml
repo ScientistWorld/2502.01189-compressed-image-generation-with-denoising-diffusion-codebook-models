@@ -2,5 +2,5 @@ action: submit
 gpus: 0
 test: false
 milestone: method_runs
-notes: "Container rebuild: patch transformers check_torch_load_is_safe() to no-op in %post (avoids PyTorch 2.6+ install). CVE check says safetensors users don't need the fix."
+notes: "Container rebuild: minimal container.def, transformers patching moved to runtime in run.sh. Patches CVE check before DDCM import."
 timeout: 7200

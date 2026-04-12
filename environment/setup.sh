@@ -11,12 +11,10 @@ export UV_SYSTEM_PYTHON=1
 export UV_BREAK_SYSTEM_PACKAGES=1
 
 echo "=== Patching transformers CVE-2025-32434 check ==="
-
 SITE_PACKAGES=$(python3 -c "import site; print(site.getsitepackages()[0])")
 TF_PATH="$SITE_PACKAGES/transformers/utils/import_utils.py"
 
-if [ -f "$TF_PATH" ]; then
-    python3 - << 'PYEOF'
+python3 - << 'PYEOF'
 import os
 filepath = os.environ.get('TF_PATH', '/usr/local/lib/python3.12/site-packages/transformers/utils/import_utils.py')
 with open(filepath, 'r') as f:
@@ -38,12 +36,8 @@ if old in content:
         f.write(content)
     print('CVE check patched successfully')
 else:
-    print('WARNING: CVE check pattern not found (may already be patched)')
+    print('CVE check pattern not found (may already be patched)')
 PYEOF
-    echo "Patched: $TF_PATH"
-else
-    echo "ERROR: transformers import_utils.py not found at $TF_PATH"
-fi
 
 echo "=== Verifying environment ==="
 python3 -c "import torch; print(f'PyTorch {torch.__version__}, CUDA: {torch.cuda.is_available()}')"

@@ -1,5 +1,5 @@
 Bootstrap: localimage
-From: /home/user/environment/container.sif
+From: /scratch/projects/researchgym/workspaces/shared/container.sif
 
 %post
     echo "=== Setting up directories ==="
