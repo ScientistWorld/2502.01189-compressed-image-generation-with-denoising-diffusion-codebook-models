@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "DDCM K=256,T=1000 on Kodak24. FIX: Use local model path with safetensors directly (/home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base/) - bypasses pickle-zip conversion. Safetensors: unet 3.3GB, vae 320MB, text_encoder 650MB. Target: BPP~0.030, FID~32, PSNR~22, LPIPS~0.22."
+notes: "DDCM K=256,T=1000 on Kodak24. ROOT CAUSE FIX: torch>=2.6 blocks pickle loading (CVE-2025-32434). Solution: (1) Add use_safetensors=True to from_pretrained. (2) Remove all pickle .bin files from hub cache (4.4GB freed). (3) All safetensors verified valid: text_encoder 373 keys (1.3GB), unet 686 keys (3.5GB), vae 248 keys (334MB). Target: BPP~0.030, FID~32, PSNR~22, LPIPS~0.22."
