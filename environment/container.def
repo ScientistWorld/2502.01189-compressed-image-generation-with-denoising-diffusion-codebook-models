@@ -4,14 +4,17 @@ From: /home/user/scratch/AgentWorkspaces/workspaces/2502.01189/environment/conta
 %post
     # Install PyTorch 2.6+ (required by transformers for CVE-2025-32434 check)
     echo "=== Upgrading PyTorch to 2.6+ ==="
-    pip install --break-system-packages torch>=2.6.0 torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121 2>/dev/null || \
-    pip install --break-system-packages torch>=2.6.0 2>/dev/null || true
-
-    # Install additional packages needed for DDCM
-    echo "=== Installing additional packages ==="
-    pip install --break-system-packages uv 2>/dev/null || true
     export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
-    uv pip install --system safetensors 2>/dev/null || pip install --break-system-packages safetensors 2>/dev/null || true
+    # Use --no-deps to avoid dependency conflicts with other packages in the image
+    # Specify exact torch 2.6 to ensure installation
+    uv pip install --system --force-reinstall --no-deps \
+        'torch>=2.6.0' \
+        'torchvision>=0.21.0' \
+        'torchaudio>=2.6.0' \
+        --index-url https://download.pytorch.org/whl/cu121
+
+    echo "=== Ensuring safetensors ==="
+    uv pip install --system --force-reinstall --no-cache safetensors
 
     echo "=== Setting up directories ==="
     mkdir -p /home/user/data/shared/hf_cache

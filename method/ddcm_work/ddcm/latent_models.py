@@ -307,21 +307,38 @@ def load_model(model_id: str, timesteps: int,
                device: torch.device,
                float16: bool = False, token: Optional[str] = None,
                compile: bool = False) -> PipelineWrapper:
-    # Use the hub cache directory which contains the model in HuggingFace cache format.
-    # The snapshot directory contains all model components as safetensors files.
+    # The model files are at:
+    #   /home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base/
+    # (top-level layout, not under hub/ subdirectory).
+    # We detect whether model_id is a valid local path.
     hub_dir = os.environ.get('HF_HOME', '/home/user/data/shared/hf_cache')
-    hub_path = os.path.join(hub_dir, f'hub/models--{model_id.replace("/", "--")}')
-    snapshot_path = os.path.join(hub_path, 'snapshots/0094d483a120f3f33dafbd187ea4aa60d10de75c')
 
-    if os.path.isdir(snapshot_path):
-        effective_model_id = hub_path
-        print(f"Loading model from hub cache: {hub_path}")
-    elif os.path.isdir(model_id):
-        effective_model_id = model_id
-        print(f"Loading model from path: {model_id}")
+    # Normalize: handle both "/path/to/hub/models--X" and "models--X" formats
+    model_id_for_dir = model_id.replace("/", "--")
+    for candidate_base in [
+        model_id,  # absolute path passed directly
+        os.path.join(hub_dir, model_id_for_dir),  # hub_dir + model name
+        os.path.join(hub_dir, 'hub', model_id_for_dir),  # legacy hub/ subdir
+    ]:
+        model_index = os.path.join(candidate_base, 'model_index.json')
+        if os.path.isfile(model_index):
+            effective_model_id = candidate_base
+            print(f"Loading model from: {effective_model_id}")
+            break
+        # Also check for safetensors in subdirs (model downloaded but model_index not written)
+        for sub in ['unet', 'vae', 'text_encoder']:
+            safetensors = os.path.join(candidate_base, sub, f'{sub if sub != "text_encoder" else "model"}.safetensors')
+            # Handle text_encoder naming: check model.safetensors too
+            if sub == 'text_encoder':
+                safetensors = os.path.join(candidate_base, sub, 'model.safetensors')
+            if os.path.exists(safetensors):
+                effective_model_id = candidate_base
+                print(f"Loading model from (safetensors found): {effective_model_id}")
+                break
     else:
+        # Fallback: use model_id as-is (HuggingFace will resolve)
         effective_model_id = model_id
-        print(f"Loading model from HuggingFace: {model_id}")
+        print(f"Loading model from (fallback): {effective_model_id}")
 
     pipeline = StableDiffWrapper(model_id=effective_model_id, timesteps=timesteps, device=device,
                                  float16=float16, token=token, compile=compile)
