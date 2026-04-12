@@ -2,4 +2,5 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "DDCM K=256,T=1000 on Kodak24. ROOT CAUSE FIX: torch>=2.6 blocks pickle loading (CVE-2025-32434). Solution: (1) Add use_safetensors=True to from_pretrained. (2) Remove all pickle .bin files from hub cache (4.4GB freed). (3) All safetensors verified valid: text_encoder 373 keys (1.3GB), unet 686 keys (3.5GB), vae 248 keys (334MB). Target: BPP~0.030, FID~32, PSNR~22, LPIPS~0.22."
+notes: "DDCM core claim: K=256,T=1000 on Kodak24. ROOT CAUSE: stale .bin files (blob symlinks) in hub cache that weren't cleaned up. Previous attempts failed because diffusers loaded .bin files (which use newer torch._utils._rebuild_tensor_v2 that newer torch can't handle). FIX: (1) Removed dead pickle-zip loading code from _ensure_converted_weights, (2) Made cleanup more robust - now removes both file and symlink .bin entries. All safetensors verified: unet 3.5GB, vae 334MB, text_encoder 1.3GB. Container must be rebuilt since container.sif is missing."
+timeout: 14400
