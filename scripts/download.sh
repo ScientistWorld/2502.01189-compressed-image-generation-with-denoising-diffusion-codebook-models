@@ -11,12 +11,30 @@ set -e
 
 # Use shared directories for downloads (accessible from compute nodes)
 export HF_HOME=/home/user/data/shared/hf_cache
-export TRANSFORMERS_CACHE=/home/user/data/shared/hf_cache
+export TRANSFORMERS_CACHE=$HF_HOME
 
 cd /home/user
 
 echo "=== DDCM Download Script ==="
 echo "HF_HOME: $HF_HOME"
+
+# ============================================================================
+# 0. Pre-download PyTorch 2.6+ wheels for container build
+# (needed because container.def cannot install PyTorch 2.6+ from pip index
+#  since it's only available for CUDA 12.6+ but base image has CUDA 12.1)
+# Total: ~516 MB
+# ============================================================================
+echo "[1/7] Downloading PyTorch wheels (for container build)"
+mkdir -p /home/user/data/shared/wheels
+if [ -f "/home/user/data/shared/wheels/torch-2.11.0-cp312-cp312-manylinux_2_28_x86_64.whl" ]; then
+    echo "  PyTorch wheels already present"
+else
+    pip download torch torchvision torchaudio --no-deps \
+        -d /home/user/data/shared/wheels \
+        --python-version 3.12 --platform manylinux_2_28_x86_64 --abi cp312 \
+        2>&1 | grep -E "Downloading|Saved|ERROR|Successfully" | head -10
+    echo "  PyTorch wheels downloaded (~516 MB total)"
+fi
 
 # ============================================================================
 # 1. Stable Diffusion 2.1 Base Model (for 512x512 images like Kodak24)

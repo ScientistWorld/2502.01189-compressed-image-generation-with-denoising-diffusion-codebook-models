@@ -1,20 +1,21 @@
 Bootstrap: localimage
 From: /home/user/scratch/AgentWorkspaces/workspaces/2502.01189/environment/container.sif
 
-%post
-    # Install PyTorch 2.6+ (required by transformers for CVE-2025-32434 check)
-    echo "=== Upgrading PyTorch to 2.6+ ==="
-    export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
-    # Use --no-deps to avoid dependency conflicts with other packages in the image
-    # Specify exact torch 2.6 to ensure installation
-    uv pip install --system --force-reinstall --no-deps \
-        'torch>=2.6.0' \
-        'torchvision>=0.21.0' \
-        'torchaudio>=2.6.0' \
-        --index-url https://download.pytorch.org/whl/cu121
+%files
+    # Copy pre-downloaded PyTorch 2.11 wheels (CUDA 12.6+ needed; install CPU version as fallback,
+    # GPU workers have their own CUDA runtime). Transforms CVE-2025-32434 check in transformers.
+    /home/user/data/shared/wheels/torch-2.11.0-cp312-cp312-manylinux_2_28_x86_64.whl /tmp/torch.whl
+    /home/user/data/shared/wheels/torchvision-0.26.0-cp312-cp312-manylinux_2_28_x86_64.whl /tmp/torchvision.whl
+    /home/user/data/shared/wheels/torchaudio-2.11.0-cp312-cp312-manylinux_2_28_x86_64.whl /tmp/torchaudio.whl
 
-    echo "=== Ensuring safetensors ==="
-    uv pip install --system --force-reinstall --no-cache safetensors
+%post
+    echo "=== Upgrading PyTorch to 2.6+ (fixes CVE-2025-32434 in transformers) ==="
+    # Install from local wheels using --no-deps to avoid dependency conflicts
+    # Use python3 -m pip (uv pip has resolution issues in fakeroot environment)
+    python3 -m pip install --no-deps --break-system-packages /tmp/torch.whl 2>&1 | tail -2
+    python3 -m pip install --no-deps --break-system-packages /tmp/torchvision.whl 2>&1 | tail -2
+    python3 -m pip install --no-deps --break-system-packages /tmp/torchaudio.whl 2>&1 | tail -2
+    rm -f /tmp/torch.whl /tmp/torchvision.whl /tmp/torchaudio.whl
 
     echo "=== Setting up directories ==="
     mkdir -p /home/user/data/shared/hf_cache
