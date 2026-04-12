@@ -53,7 +53,7 @@ echo "[2/5] Compressing Kodak24 images with DDCM..."
 mkdir -p /home/user/data/compressed
 
 # Configuration: K=256, T=1000, M=1, C=1 → ~0.030 BPP (matches paper's lowest BPP entry)
-MODEL_ID="Manojb/stable-diffusion-2-1-base"
+MODEL_ID="/home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base"
 K=256
 T=1000
 M=1

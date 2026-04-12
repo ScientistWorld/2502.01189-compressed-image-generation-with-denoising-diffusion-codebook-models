@@ -16,7 +16,7 @@ set -e
 cd /home/user
 
 DATASET="${1:-kodak24}"
-MODEL_ID="${2:-Manojb/stable-diffusion-2-1-base}"
+MODEL_ID="${2:-/home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base}"
 IMAGE_SIZE="${3:-512}"
 K="${4:-8192}"
 T="${5:-1000}"

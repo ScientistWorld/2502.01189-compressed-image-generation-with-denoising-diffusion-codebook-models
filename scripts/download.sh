@@ -38,23 +38,27 @@ elif [ -d "$SD21_BASE_DIR" ]; then
         mkdir -p "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH"
     fi
 
-    # Copy unet weights
-    if [ ! -f "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/unet/diffusion_pytorch_model.bin" ]; then
+    # Copy unet weights (prefer safetensors, fall back to bin)
+    if [ ! -f "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/unet/diffusion_pytorch_model.safetensors" ]; then
         mkdir -p "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/unet"
-        if [ -f "$HF_HOME/unet/diffusion_pytorch_model.bin" ]; then
-            cp "$HF_HOME/unet/diffusion_pytorch_model.bin" "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/unet/"
+        if [ -f "$SD21_BASE_DIR/unet/diffusion_pytorch_model.safetensors" ]; then
+            cp "$SD21_BASE_DIR/unet/diffusion_pytorch_model.safetensors" "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/unet/"
+        elif [ -f "$HF_HOME/unet/diffusion_pytorch_model.safetensors" ]; then
+            cp "$HF_HOME/unet/diffusion_pytorch_model.safetensors" "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/unet/"
         fi
     fi
 
-    # Copy VAE weights
-    if [ ! -f "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/vae/diffusion_pytorch_model.bin" ]; then
+    # Copy VAE weights (prefer safetensors, fall back to bin)
+    if [ ! -f "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/vae/diffusion_pytorch_model.safetensors" ]; then
         mkdir -p "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/vae"
-        if [ -f "$HF_HOME/vae/diffusion_pytorch_model.bin" ]; then
-            cp "$HF_HOME/vae/diffusion_pytorch_model.bin" "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/vae/"
+        if [ -f "$SD21_BASE_DIR/vae/diffusion_pytorch_model.safetensors" ]; then
+            cp "$SD21_BASE_DIR/vae/diffusion_pytorch_model.safetensors" "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/vae/"
+        elif [ -f "$HF_HOME/vae/diffusion_pytorch_model.safetensors" ]; then
+            cp "$HF_HOME/vae/diffusion_pytorch_model.safetensors" "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/vae/"
         fi
     fi
 
-    # Copy text_encoder weights (diffusers expects diffusion_pytorch_model.bin)
+    # Copy text_encoder weights (prefer safetensors, fall back to bin)
     if [ ! -f "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/text_encoder/pytorch_model.bin" ]; then
         mkdir -p "$SD21_HUB_DIR/snapshots/$SNAPSHOT_HASH/text_encoder"
         if [ -f "$HF_HOME/models--Manojb--stable-diffusion-2-1-base/text_encoder/pytorch_model.bin" ]; then

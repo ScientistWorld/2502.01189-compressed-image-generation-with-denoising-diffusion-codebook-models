@@ -167,7 +167,9 @@ class StableDiffWrapper(PipelineWrapper):
                 print(f"Error compiling model: {e}")
 
     def _ensure_converted_weights(self):
-        """Convert pickle-in-zip weights to safetensors if needed."""
+        """Convert pickle-in-zip weights to safetensors if needed.
+        Checks both the local model directory and hub cache for existing safetensors.
+        """
         try:
             import safetensors.torch
             HAS_SAFETENSORS = True
@@ -175,46 +177,54 @@ class StableDiffWrapper(PipelineWrapper):
             HAS_SAFETENSORS = False
             print("  WARNING: safetensors not installed. Model loading may fail.")
 
+        # Build list of candidate paths for each subdir
+        local_base = '/home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base'
         hub_dir = os.environ.get('HF_HOME', '/home/user/data/shared/hf_cache')
-        model_hub_dir = os.path.join(hub_dir, f'hub/models--{self.model_id.replace("/", "--")}')
-        snapshot = os.path.join(model_hub_dir, 'snapshots/0094d483a120f3f33dafbd187ea4aa60d10de75c')
+        hub_path = os.path.join(hub_dir, f'hub/models--{self.model_id.replace("/", "--")}',
+                                'snapshots/0094d483a120f3f33dafbd187ea4aa60d10de75c')
 
         for subdir in ['unet', 'vae']:
-            dir_path = os.path.join(snapshot, subdir)
-            safetensors_path = os.path.join(dir_path, 'diffusion_pytorch_model.safetensors')
-            bin_path = os.path.join(dir_path, 'diffusion_pytorch_model.bin')
+            # Check if safetensors already exists in any location
+            safetensors_path_local = os.path.join(local_base, subdir, 'diffusion_pytorch_model.safetensors')
+            safetensors_path_hub = os.path.join(hub_path, subdir, 'diffusion_pytorch_model.safetensors')
 
-            if os.path.exists(safetensors_path):
-                print(f"  {subdir}: already converted (safetensors exists)")
-                continue
+            if os.path.exists(safetensors_path_local):
+                print(f"  {subdir}: safetensors found at local path")
+            elif os.path.exists(safetensors_path_hub):
+                print(f"  {subdir}: safetensors found at hub cache path")
+            else:
+                # Need to convert
+                bin_path_local = os.path.join(local_base, subdir, 'diffusion_pytorch_model.bin')
+                bin_path_hub = os.path.join(hub_path, subdir, 'diffusion_pytorch_model.bin')
+                bin_path = bin_path_local if os.path.exists(bin_path_local) else bin_path_hub
 
-            if not os.path.exists(bin_path):
-                print(f"  {subdir}: no .bin file found, skipping conversion")
-                continue
+                if not os.path.exists(bin_path):
+                    print(f"  {subdir}: no .bin file found, skipping")
+                    continue
 
-            # Check if it's pickle-in-zip format (starts with PK header)
-            with open(bin_path, 'rb') as f:
-                header = f.read(2)
-            is_zip = header[:2] == b'PK'
+                # Check if pickle-in-zip
+                with open(bin_path, 'rb') as f:
+                    header = f.read(2)
+                is_zip = header[:2] == b'PK'
 
-            if not is_zip:
-                print(f"  {subdir}: not zip format, skipping conversion")
-                continue
+                if not is_zip:
+                    print(f"  {subdir}: not zip format, skipping")
+                    continue
 
-            if not HAS_SAFETENSORS:
-                print(f"  {subdir}: zip format but safetensors not available. WILL FAIL!")
-                continue
+                if not HAS_SAFETENSORS:
+                    print(f"  {subdir}: zip format but safetensors not available. WILL FAIL!")
+                    continue
 
-            print(f"  {subdir}: converting from pickle-zip to safetensors...")
-            try:
-                state_dict = _load_state_dict_from_pickle_zip(bin_path)
-                safetensors.torch.save_file(state_dict, safetensors_path)
-                size_mb = os.path.getsize(safetensors_path) / (1024 * 1024)
-                print(f"  {subdir}: conversion complete ({size_mb:.1f} MB safetensors)")
-            except Exception as e:
-                import traceback
-                print(f"  {subdir}: conversion FAILED: {e}")
-                traceback.print_exc()
+                print(f"  {subdir}: converting from pickle-zip to safetensors...")
+                try:
+                    state_dict = _load_state_dict_from_pickle_zip(bin_path)
+                    safetensors.torch.save_file(state_dict, safetensors_path_hub)
+                    size_mb = os.path.getsize(safetensors_path_hub) / (1024 * 1024)
+                    print(f"  {subdir}: conversion complete ({size_mb:.1f} MB safetensors)")
+                except Exception as e:
+                    import traceback
+                    print(f"  {subdir}: conversion FAILED: {e}")
+                    traceback.print_exc()
 
     def encode_image(self, x: torch.Tensor) -> torch.Tensor:
         return (self.model.vae.encode(x).latent_dist.mode() * self.model.vae.config.scaling_factor)
@@ -349,27 +359,20 @@ def load_model(model_id: str, timesteps: int,
                device: torch.device,
                float16: bool = False, token: Optional[str] = None,
                compile: bool = False) -> PipelineWrapper:
-    fallback_model_id = None
-    if os.path.isdir(model_id):
+    # Prefer local path with safetensors over HuggingFace hub cache
+    local_path = '/home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base'
+    if os.path.isdir(local_path):
+        effective_model_id = local_path
+        print(f"Loading model from local path: {local_path}")
+    elif os.path.isdir(model_id):
         effective_model_id = model_id
         print(f"Loading model from local path: {model_id}")
-    elif 'stabilityai' in model_id and 'stable-diffusion-2-1' in model_id:
-        fallback_model_id = '/home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base'
-        effective_model_id = model_id
     else:
         effective_model_id = model_id
+        print(f"Loading model from HuggingFace: {model_id}")
 
-    try:
-        pipeline = StableDiffWrapper(model_id=effective_model_id, timesteps=timesteps, device=device,
-                                     float16=float16, token=token, compile=compile)
-    except Exception as e:
-        if fallback_model_id and effective_model_id != fallback_model_id:
-            print(f"Failed to load {effective_model_id}, trying fallback {fallback_model_id}: {e}")
-            pipeline = StableDiffWrapper(model_id=fallback_model_id, timesteps=timesteps, device=device,
-                                         float16=float16, token=token, compile=compile)
-        else:
-            raise
-
+    pipeline = StableDiffWrapper(model_id=effective_model_id, timesteps=timesteps, device=device,
+                                 float16=float16, token=token, compile=compile)
     pipeline = pipeline.to(device)
     image_size = pipeline.get_image_size()
     return pipeline, image_size
