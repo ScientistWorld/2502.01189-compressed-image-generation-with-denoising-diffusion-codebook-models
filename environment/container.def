@@ -1,5 +1,5 @@
 Bootstrap: localimage
-From: /home/user/scratch/AgentWorkspaces/workspaces/2502.01189/environment/container.sif
+From: /home/user/environment/container.sif
 
 %post
     # Patch transformers' CVE-2025-32434 check to no-op
@@ -9,15 +9,12 @@ From: /home/user/scratch/AgentWorkspaces/workspaces/2502.01189/environment/conta
     SITE_PACKAGES=$(python3 -c "import site; print(site.getsitepackages()[0])")
     TF_IMPORT_UTILS="$SITE_PACKAGES/transformers/utils/import_utils.py"
     if [ -f "$TF_IMPORT_UTILS" ]; then
-        # Replace the CVE check with a no-op function
         python3 << 'PYEOF'
 import sys, re
 site_packages = sys.argv[1]
 filepath = f"{site_packages}/transformers/utils/import_utils.py"
 with open(filepath, 'r') as f:
     content = f.read()
-
-# Find and replace the check_torch_load_is_safe function with a no-op
 old_func = '''def check_torch_load_is_safe() -> None:
     if not is_torch_greater_or_equal("2.6"):
         raise ValueError(
@@ -36,10 +33,9 @@ if old_func in content:
     print("Patched transformers CVE check successfully")
 else:
     print("CVE check pattern not found, transformers may already be patched or format changed")
-    sys.exit(0)
 PYEOF
     else
-        echo "WARNING: transformers import_utils.py not found at $TF_IMPORT_UTILS"
+        echo "WARNING: transformers import_utils.py not found"
     fi
 
     echo "=== Setting up directories ==="
@@ -49,16 +45,13 @@ PYEOF
 
     echo "=== Verifying environment ==="
     python3 --version
-    echo "Checking PyTorch..."
     python3 -c "import torch; print(f'PyTorch {torch.__version__}, CUDA: {torch.cuda.is_available()}')"
-    echo "Checking key packages..."
     python3 -c "import safetensors; print(f'safetensors: {safetensors.__version__}')"
     python3 -c "import diffusers; print(f'diffusers: {diffusers.__version__}')"
     python3 -c "import lpips; print('lpips: ok')"
     python3 -c "import torchmetrics; print('torchmetrics: ok')"
     echo "Checking transformers CVE patch..."
-    python3 -c "from transformers.utils.import_utils import check_torch_load_is_safe; check_torch_load_is_safe(); print('CVE check patched: no-op')"
-
+    python3 -c "from transformers.utils.import_utils import check_torch_load_is_safe; check_torch_load_is_safe(); print('CVE check: patched OK')"
     echo "=== Environment ready ==="
 
 %environment
