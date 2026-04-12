@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "DDCM core run K=256,T=1000 on Kodak24. Fix: TorchUnpickler (not persistent_load) - pickle uses 'ctorch._utils._rebuild_tensor_v2' as regular class ref, not persistent ID. TorchUnpickler.find_class() injects torch into pickle namespace. Converts pickle-zip -> safetensors for both unet+vae. Target: BPP~0.030, FID~32, PSNR~22, LPIPS~0.22."
+notes: "DDCM K=256,T=1000 on Kodak24. FIX: Use local model path with safetensors directly (/home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base/) - bypasses pickle-zip conversion. Safetensors: unet 3.3GB, vae 320MB, text_encoder 650MB. Target: BPP~0.030, FID~32, PSNR~22, LPIPS~0.22."
