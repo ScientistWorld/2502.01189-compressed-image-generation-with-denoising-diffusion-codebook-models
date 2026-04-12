@@ -18,8 +18,8 @@ export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 
 KODAK_DIR="/home/user/data/shared/datasets/kodak24"
-# Use local path with safetensors to avoid pickle-zip conversion
-MODEL_ID="/home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base"
+# Use hub cache path (contains blobs/refs/snapshots structure for from_pretrained)
+MODEL_ID="/home/user/data/shared/hf_cache/hub/models--Manojb--stable-diffusion-2-1-base"
 
 echo ""
 echo "[1/6] Verifying prerequisites..."

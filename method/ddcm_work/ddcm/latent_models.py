@@ -151,10 +151,13 @@ class StableDiffWrapper(PipelineWrapper):
 
         self._ensure_converted_weights()
 
+        # Force use_safetensors=True to avoid pickle loading issues with torch>=2.6
+        # All weights are already available as .safetensors in the hub cache
         self.model = StableDiffusionPipeline.from_pretrained(
             self.model_id,
             torch_dtype=torch.float16 if self.float16 else torch.float32,
-            token=self.token).to(self.device)
+            token=self.token,
+            use_safetensors=True).to(self.device)
 
         self.model.scheduler = DDIMWrapper(model_id=self.model_id, device=self.device,
                                            eta=1.0, float16=self.float16, token=self.token)
@@ -167,8 +170,11 @@ class StableDiffWrapper(PipelineWrapper):
                 print(f"Error compiling model: {e}")
 
     def _ensure_converted_weights(self):
-        """Convert pickle-in-zip weights to safetensors if needed.
-        Checks both the local model directory and hub cache for existing safetensors.
+        """Ensure safetensors files exist and remove problematic pickle files.
+
+        All model weights should be available as .safetensors. We verify this
+        and remove pickle .bin files to prevent diffusers from trying to load
+        them (which fails with torch>=2.6 due to CVE-2025-32434).
         """
         try:
             import safetensors.torch
@@ -177,54 +183,45 @@ class StableDiffWrapper(PipelineWrapper):
             HAS_SAFETENSORS = False
             print("  WARNING: safetensors not installed. Model loading may fail.")
 
-        # Build list of candidate paths for each subdir
-        local_base = '/home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base'
+        # Hub cache paths
         hub_dir = os.environ.get('HF_HOME', '/home/user/data/shared/hf_cache')
         hub_path = os.path.join(hub_dir, f'hub/models--{self.model_id.replace("/", "--")}',
                                 'snapshots/0094d483a120f3f33dafbd187ea4aa60d10de75c')
 
-        for subdir in ['unet', 'vae']:
-            # Check if safetensors already exists in any location
-            safetensors_path_local = os.path.join(local_base, subdir, 'diffusion_pytorch_model.safetensors')
-            safetensors_path_hub = os.path.join(hub_path, subdir, 'diffusion_pytorch_model.safetensors')
+        # Verify safetensors exist and remove problematic pickle files
+        components = {
+            'unet': 'diffusion_pytorch_model',
+            'vae': 'diffusion_pytorch_model',
+            'text_encoder': 'model',
+        }
+        pickle_files_to_remove = []
 
-            if os.path.exists(safetensors_path_local):
-                print(f"  {subdir}: safetensors found at local path")
-            elif os.path.exists(safetensors_path_hub):
-                print(f"  {subdir}: safetensors found at hub cache path")
+        for subdir, prefix in components.items():
+            safetensors_path = os.path.join(hub_path, subdir, f'{prefix}.safetensors')
+            bin_path = os.path.join(hub_path, subdir, f'{prefix}.bin')
+
+            if os.path.exists(safetensors_path):
+                size_mb = os.path.getsize(safetensors_path) / (1024 * 1024)
+                print(f"  {subdir}: safetensors OK ({size_mb:.0f} MB)")
+                if os.path.exists(bin_path):
+                    pickle_files_to_remove.append(bin_path)
             else:
-                # Need to convert
-                bin_path_local = os.path.join(local_base, subdir, 'diffusion_pytorch_model.bin')
-                bin_path_hub = os.path.join(hub_path, subdir, 'diffusion_pytorch_model.bin')
-                bin_path = bin_path_local if os.path.exists(bin_path_local) else bin_path_hub
+                print(f"  {subdir}: WARNING - safetensors NOT FOUND at {safetensors_path}")
+                if os.path.exists(bin_path):
+                    print(f"  {subdir}: pickle bin available but will fail with torch>=2.6!")
 
-                if not os.path.exists(bin_path):
-                    print(f"  {subdir}: no .bin file found, skipping")
-                    continue
-
-                # Check if pickle-in-zip
-                with open(bin_path, 'rb') as f:
-                    header = f.read(2)
-                is_zip = header[:2] == b'PK'
-
-                if not is_zip:
-                    print(f"  {subdir}: not zip format, skipping")
-                    continue
-
-                if not HAS_SAFETENSORS:
-                    print(f"  {subdir}: zip format but safetensors not available. WILL FAIL!")
-                    continue
-
-                print(f"  {subdir}: converting from pickle-zip to safetensors...")
-                try:
-                    state_dict = _load_state_dict_from_pickle_zip(bin_path)
-                    safetensors.torch.save_file(state_dict, safetensors_path_hub)
-                    size_mb = os.path.getsize(safetensors_path_hub) / (1024 * 1024)
-                    print(f"  {subdir}: conversion complete ({size_mb:.1f} MB safetensors)")
-                except Exception as e:
-                    import traceback
-                    print(f"  {subdir}: conversion FAILED: {e}")
-                    traceback.print_exc()
+        # Remove pickle files to prevent fallback
+        for pf in pickle_files_to_remove:
+            try:
+                if os.path.islink(pf):
+                    print(f"  Removing symlink: {pf}")
+                    os.remove(pf)
+                elif os.path.isfile(pf):
+                    size_mb = os.path.getsize(pf) / (1024 * 1024)
+                    print(f"  Removing pickle file ({size_mb:.0f} MB): {pf}")
+                    os.remove(pf)
+            except Exception as e:
+                print(f"  Could not remove {pf}: {e}")
 
     def encode_image(self, x: torch.Tensor) -> torch.Tensor:
         return (self.model.vae.encode(x).latent_dist.mode() * self.model.vae.config.scaling_factor)
@@ -359,14 +356,18 @@ def load_model(model_id: str, timesteps: int,
                device: torch.device,
                float16: bool = False, token: Optional[str] = None,
                compile: bool = False) -> PipelineWrapper:
-    # Prefer local path with safetensors over HuggingFace hub cache
-    local_path = '/home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base'
-    if os.path.isdir(local_path):
-        effective_model_id = local_path
-        print(f"Loading model from local path: {local_path}")
+    # Use the hub cache directory which contains the model in HuggingFace cache format.
+    # The snapshot directory contains all model components as safetensors files.
+    hub_dir = os.environ.get('HF_HOME', '/home/user/data/shared/hf_cache')
+    hub_path = os.path.join(hub_dir, f'hub/models--{model_id.replace("/", "--")}')
+    snapshot_path = os.path.join(hub_path, 'snapshots/0094d483a120f3f33dafbd187ea4aa60d10de75c')
+
+    if os.path.isdir(snapshot_path):
+        effective_model_id = hub_path
+        print(f"Loading model from hub cache: {hub_path}")
     elif os.path.isdir(model_id):
         effective_model_id = model_id
-        print(f"Loading model from local path: {model_id}")
+        print(f"Loading model from path: {model_id}")
     else:
         effective_model_id = model_id
         print(f"Loading model from HuggingFace: {model_id}")
