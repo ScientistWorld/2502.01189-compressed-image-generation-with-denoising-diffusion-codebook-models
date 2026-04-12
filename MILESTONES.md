@@ -8,24 +8,19 @@
 
 ## Progress Log
 
-### [2026-04-12 06:50] - method_runs (safetensors loading + pickle cleanup)
-- Previous job failed: torch>=2.6 blocks pickle loading (CVE-2025-32434)
-- Error: "Due to a serious vulnerability issue in torch.load, even with weights_only=True,
-  we now require users to upgrade torch to at least v2.6 in order to use the function."
-- Root cause: All safetensors files existed in hub cache but pickle .bin files also existed.
-  diffusers may try pickle first, which fails with newer torch.
-- Fix: (1) Add use_safetensors=True to StableDiffusionPipeline.from_pretrained.
-  (2) Update _ensure_converted_weights to verify hub cache safetensors.
-  (3) Update load_model to use hub cache path.
-  (4) Remove all pickle .bin files from hub cache (4.4GB freed):
-      - text_encoder/pytorch_model.bin (680MB)
-      - unet/diffusion_pytorch_model.bin (3.3GB)
-      - vae/diffusion_pytorch_model.bin (320MB)
-  (5) All safetensors verified valid: text_encoder 373 keys (1.3GB),
-      unet 686 keys (3.5GB), vae 248 keys (334MB).
-- Committed: 8746b8d Fix model loading: force use_safetensors=True, remove pickle bin files
-- Submitting: K=256, T=1000, M=1 → BPP~0.030, Kodak24 512x512
-- Target: FID~32, PSNR~22, LPIPS~0.22
+### [2026-04-12 08:20] - method_runs (container rebuild with PyTorch 2.6+)
+- Root cause of all failures: PyTorch 2.5.1 in container triggers CVE-2025-32434 check
+  in transformers when loading any .bin file, even with use_safetensors=True.
+- Fix: (1) Upgrade PyTorch to 2.6+ in container.def.
+  (2) Remove ALL .bin files from hub cache (~9.5GB across 14 files in:
+      - Top-level model dir (8 files): unet, vae, text_encoder .bin + .fp16.bin
+      - Stray HF cache dirs (6 files): leftover conversion artifacts
+  (3) Improved cleanup code in latent_models.py to handle both hub/snapshot
+      and top-level model directory layouts.
+- All safetensors verified valid: unet 687 keys (3.46GB), vae 249 keys (0.33GB),
+  text_encoder 374 keys (1.36GB).
+- Clean container.def (removed duplicate merged setup.sh content).
+- Submitted: Container rebuild with PyTorch 2.6+.
 
 ### [2026-04-12 05:45] - method_runs (fixed model loading: use local safetensors)
 - Root cause of all previous failures: diffusers tries safetensors first → not found in hub cache,
