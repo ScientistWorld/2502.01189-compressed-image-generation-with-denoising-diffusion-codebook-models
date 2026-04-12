@@ -4,6 +4,19 @@
 
 ## Progress Log
 
+### [2026-04-12 05:45] - method_runs (fixed model loading: use local safetensors)
+- Root cause of all previous failures: diffusers tries safetensors first → not found in hub cache,
+  falls back to pickle-zip → pickle uses `ctorch._utils._rebuild_tensor_v2` newer PyTorch
+  can't resolve → "Error no file named diffusion_pytorch_model.bin"
+- Fix: Use local model path with safetensors directly:
+  `/home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base/`
+  Updated load_model() to use local path first, _ensure_converted_weights() to check both.
+- Safetensors copied to hub cache: unet (3.3GB), vae (320MB), text_encoder (650MB)
+- Kodak24 dataset: 24 images at /home/user/data/shared/datasets/kodak24/
+- Model: SD 2.1 base with all safetensors at local path
+- Committed: d4fa486 Fix model loading: use local path with safetensors directly
+- Submitting: K=256, T=1000, M=1 → BPP~0.030, Kodak24 512x512
+
 ### [2026-04-11 08:00] - method_runs (fixing eval bug, resubmitting)
 - Fixed eval code in run.sh: decompress outputs to subdirectory (T=XXXX_in...) but old eval tried to match at root level → 0 matches
 - Fix: use glob.glob recursive search for `*_decomp.png` and match by basename
