@@ -2,42 +2,6 @@ Bootstrap: localimage
 From: /home/user/environment/container.sif
 
 %post
-    # Patch transformers' CVE-2025-32434 check to no-op
-    # The check raises ValueError if torch < 2.6, but we use safetensors exclusively
-    # (which the check says doesn't need the fix). Patching avoids the upgrade dance.
-    echo "=== Patching transformers CVE check ==="
-    SITE_PACKAGES=$(python3 -c "import site; print(site.getsitepackages()[0])")
-    TF_IMPORT_UTILS="$SITE_PACKAGES/transformers/utils/import_utils.py"
-    if [ -f "$TF_IMPORT_UTILS" ]; then
-        python3 << 'PYEOF'
-import sys, re
-site_packages = sys.argv[1]
-filepath = f"{site_packages}/transformers/utils/import_utils.py"
-with open(filepath, 'r') as f:
-    content = f.read()
-old_func = '''def check_torch_load_is_safe() -> None:
-    if not is_torch_greater_or_equal("2.6"):
-        raise ValueError(
-            "Due to a serious vulnerability issue in `torch.load`, even with `weights_only=True`, we now require users "
-            "to upgrade torch to at least v2.6 in order to use the function. This version restriction does not apply "
-            "when loading files with safetensors."
-            "\\nSee the vulnerability report here https://nvd.nist.gov/vuln/detail/CVE-2025-32434"
-        )'''
-new_func = '''def check_torch_load_is_safe() -> None:
-    # Patched: we use safetensors exclusively, which is not affected by CVE-2025-32434.
-    pass'''
-if old_func in content:
-    content = content.replace(old_func, new_func)
-    with open(filepath, 'w') as f:
-        f.write(content)
-    print("Patched transformers CVE check successfully")
-else:
-    print("CVE check pattern not found, transformers may already be patched or format changed")
-PYEOF
-    else
-        echo "WARNING: transformers import_utils.py not found"
-    fi
-
     echo "=== Setting up directories ==="
     mkdir -p /home/user/data/shared/hf_cache
     mkdir -p /home/user/data/shared/datasets
@@ -50,8 +14,6 @@ PYEOF
     python3 -c "import diffusers; print(f'diffusers: {diffusers.__version__}')"
     python3 -c "import lpips; print('lpips: ok')"
     python3 -c "import torchmetrics; print('torchmetrics: ok')"
-    echo "Checking transformers CVE patch..."
-    python3 -c "from transformers.utils.import_utils import check_torch_load_is_safe; check_torch_load_is_safe(); print('CVE check: patched OK')"
     echo "=== Environment ready ==="
 
 %environment
