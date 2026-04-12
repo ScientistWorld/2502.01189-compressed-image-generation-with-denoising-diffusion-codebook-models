@@ -2,68 +2,12 @@ import os
 import torch
 from diffusers import DDIMScheduler, StableDiffusionPipeline
 from typing import Optional, Tuple, Union
-import zipfile
-import pickle
-import io
 
 # Force offline mode to prevent any network calls
 os.environ['HF_HUB_OFFLINE'] = '1'
 os.environ['TRANSFORMERS_OFFLINE'] = '1'
 os.environ['HF_HOME'] = os.environ.get('HF_HOME', '/home/user/data/shared/hf_cache')
-os.environ['TRANSFORMERS_CACHE'] = os.environ.get('TRANSFORMERS_CACHE', '/home/user/data/shared/hf_cache')
-
-
-def _load_state_dict_from_pickle_zip(filepath: str) -> dict:
-    """Load a state dict from a pickle-in-zip file (HuggingFace hub cache format).
-
-    The Manojb/stable-diffusion-2-1-base model stores weights in a zip archive where
-    archive/data.pkl contains an OrderedDict mapping parameter names to torch tensors.
-    The tensors reference storage data stored as raw bytes in archive/data/N files.
-
-    The pickle uses torch._utils._rebuild_tensor_v2 which requires torch to be
-    available in the module namespace during unpickling.
-    """
-    print(f"  Loading pickle from zip: {filepath}")
-
-    with zipfile.ZipFile(filepath, 'r') as z:
-        pkl_data = z.read('archive/data.pkl')
-        names = z.namelist()
-        data_files = {n: z.read(n) for n in names
-                      if n.startswith('archive/data/') and n != 'archive/data.pkl'
-                      and n != 'archive/version'}
-
-    # Inject torch into the global namespace so pickle can resolve torch references
-    import sys
-    class TorchUnpickler(pickle.Unpickler):
-        def find_class(self, module, name):
-            # Inject torch module for torch._utils._rebuild_tensor_v2
-            if module == 'torch._utils':
-                import torch._utils
-                return getattr(torch._utils, name)
-            if module == 'torch':
-                import torch
-                return getattr(torch, name)
-            return super().find_class(module, name)
-
-    bio = io.BytesIO(pkl_data)
-    unpickler = TorchUnpickler(bio)
-
-    # Also patch sys.modules for nested imports
-    old_modules = dict(sys.modules)
-    sys.modules['torch'] = torch
-    sys.modules['torch._utils'] = torch._utils
-    sys.modules['collections'] = __import__('collections')
-
-    try:
-        state_dict = unpickler.load()
-    finally:
-        # Restore original modules
-        for mod in list(sys.modules.keys()):
-            if mod not in old_modules:
-                del sys.modules[mod]
-
-    print(f"  Loaded state dict with {len(state_dict)} keys")
-    return state_dict
+os.environ['TRANSFORMERS_CACHE'] = os.environ.get('HF_HOME', '/home/user/data/shared/hf_cache')
 
 
 class PipelineWrapper(torch.nn.Module):
@@ -170,31 +114,21 @@ class StableDiffWrapper(PipelineWrapper):
                 print(f"Error compiling model: {e}")
 
     def _ensure_converted_weights(self):
-        """Ensure safetensors files exist and remove problematic pickle files.
+        """Ensure safetensors files exist and remove stale .bin pickle files.
 
-        All model weights should be available as .safetensors. We verify this
-        and remove pickle .bin files to prevent diffusers from trying to load
-        them (which fails with torch>=2.6 due to CVE-2025-32434).
+        Safetensors files are the primary format. We also clean up any stale
+        .bin pickle files found in the hub cache to prevent diffusers from
+        attempting to load them (which fails with torch>=2.6 due to CVE-2025-32434).
         """
-        try:
-            import safetensors.torch
-            HAS_SAFETENSORS = True
-        except ImportError:
-            HAS_SAFETENSORS = False
-            print("  WARNING: safetensors not installed. Model loading may fail.")
-
-        # Hub cache paths
         hub_dir = os.environ.get('HF_HOME', '/home/user/data/shared/hf_cache')
         hub_path = os.path.join(hub_dir, f'hub/models--{self.model_id.replace("/", "--")}',
                                 'snapshots/0094d483a120f3f33dafbd187ea4aa60d10de75c')
 
-        # Verify safetensors exist and remove problematic pickle files
         components = {
             'unet': 'diffusion_pytorch_model',
             'vae': 'diffusion_pytorch_model',
             'text_encoder': 'model',
         }
-        pickle_files_to_remove = []
 
         for subdir, prefix in components.items():
             safetensors_path = os.path.join(hub_path, subdir, f'{prefix}.safetensors')
@@ -203,25 +137,17 @@ class StableDiffWrapper(PipelineWrapper):
             if os.path.exists(safetensors_path):
                 size_mb = os.path.getsize(safetensors_path) / (1024 * 1024)
                 print(f"  {subdir}: safetensors OK ({size_mb:.0f} MB)")
-                if os.path.exists(bin_path):
-                    pickle_files_to_remove.append(bin_path)
             else:
                 print(f"  {subdir}: WARNING - safetensors NOT FOUND at {safetensors_path}")
-                if os.path.exists(bin_path):
-                    print(f"  {subdir}: pickle bin available but will fail with torch>=2.6!")
 
-        # Remove pickle files to prevent fallback
-        for pf in pickle_files_to_remove:
-            try:
-                if os.path.islink(pf):
-                    print(f"  Removing symlink: {pf}")
-                    os.remove(pf)
-                elif os.path.isfile(pf):
-                    size_mb = os.path.getsize(pf) / (1024 * 1024)
-                    print(f"  Removing pickle file ({size_mb:.0f} MB): {pf}")
-                    os.remove(pf)
-            except Exception as e:
-                print(f"  Could not remove {pf}: {e}")
+            # Always remove .bin pickle files if they exist (they may be in blob storage)
+            if os.path.exists(bin_path) or os.path.islink(bin_path):
+                try:
+                    if os.path.islink(bin_path) or os.path.isfile(bin_path):
+                        print(f"  {subdir}: removing stale .bin file: {bin_path}")
+                        os.remove(bin_path)
+                except Exception as e:
+                    print(f"  {subdir}: could not remove {bin_path}: {e}")
 
     def encode_image(self, x: torch.Tensor) -> torch.Tensor:
         return (self.model.vae.encode(x).latent_dist.mode() * self.model.vae.config.scaling_factor)
