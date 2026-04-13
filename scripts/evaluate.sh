@@ -46,7 +46,7 @@ import os
 
 print('Loading images...')
 orig_data = load_images_from_dir('$ORIG_DIR')
-decomp_data = [(p, t) for p, t in load_images_from_dir('$DECOMP_DIR') if '_decomp.png' in p]
+decomp_data = [(p, t) for p, t in load_images_from_dir('$DECOMP_DIR/decompressed') if '_decomp.png' in p]
 print(f'  Original: {len(orig_data)}, Decompressed: {len(decomp_data)}')
 
 orig_dict = {os.path.basename(p).replace('.png', ''): t for p, t in orig_data}
