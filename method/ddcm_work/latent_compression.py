@@ -45,7 +45,12 @@ def main():
     if args.mode == 'decompress':
         # get the first indices file in the input directory
         indices_file = glob(os.path.join(args.input_dir, '**', '*.bin'), recursive=True)[0]
-        args.T, args.K, args.M, args.C, args.t_range, args.model_id = get_args_from_filename(indices_file)
+        try:
+            args.T, args.K, args.M, args.C, args.t_range, args.model_id = get_args_from_filename(indices_file)
+        except ValueError:
+            # Old bin files may have malformed model_id (e.g. 'home' from split('/')[1]).
+            # Fall back to the model_id passed on the command line.
+            pass
 
     # Load model
     model, _ = load_model(args.model_id, args.T, device, args.float16, compile=False)
