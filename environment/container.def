@@ -24,7 +24,6 @@ From: nvidia/cuda:12.1.1-runtime-ubuntu22.04
     echo "=== Installing Python packages via uv (no-cache, fast) ==="
     export UV_SYSTEM_PYTHON=1
     export UV_BREAK_SYSTEM_PACKAGES=1
-    # uv is 10-100x faster than pip; --no-cache avoids writing to slow storage
     /usr/local/bin/uv pip install --system --no-cache \
         --index-url https://pypi.org/simple \
         torch==2.5.1 \
@@ -86,38 +85,36 @@ From: nvidia/cuda:12.1.1-runtime-ubuntu22.04
         opencv-python-headless || true
 
     echo "=== Patching transformers CVE-2025-32434 check ==="
-    SITE_PACKAGES=$(python3 -c "import site; print(site.getsitepackages()[0])")
-    TF_PATH="$SITE_PACKAGES/transformers/utils/import_utils.py"
-    python3 - << 'PYEOF'
-    import os, sys, glob
-    filepath = os.environ.get('TF_PATH', '')
-    if not filepath or not os.path.exists(filepath):
-        candidates = glob.glob('/usr/**/transformers/utils/import_utils.py', recursive=True)
-        filepath = candidates[0] if candidates else ''
-    if not filepath:
-        print('WARNING: transformers import_utils.py not found')
-        sys.exit(0)
-    with open(filepath, 'r') as f:
-        content = f.read()
-    old = '''def check_torch_load_is_safe() -> None:
-        if not is_torch_greater_or_equal("2.6"):
-            raise ValueError(
-                "Due to a serious vulnerability issue in `torch.load`, even with `weights_only=True`, we now require users "
-                "to upgrade torch to at least v2.6 in order to use the function. This version restriction does not apply "
-                "when loading files with safetensors."
-                "\\nSee the vulnerability report here https://nvd.nist.gov/vuln/detail/CVE-2025-32434"
-            )'''
-    new = '''def check_torch_load_is_safe() -> None:
-        # Patched: safetensors is not affected by CVE-2025-32434
-        pass'''
-    if old in content:
-        content = content.replace(old, new)
-        with open(filepath, 'w') as f:
-            f.write(content)
-        print('CVE check patched successfully')
-    else:
-        print('CVE check pattern not found (may already be patched)')
-    PYEOF
+    python3 -c "
+import os, sys, glob
+filepath = os.environ.get('TF_PATH', '')
+if not filepath or not os.path.exists(filepath):
+    candidates = glob.glob('/usr/**/transformers/utils/import_utils.py', recursive=True)
+    filepath = candidates[0] if candidates else ''
+if not filepath:
+    print('WARNING: transformers import_utils.py not found')
+    sys.exit(0)
+with open(filepath, 'r') as f:
+    content = f.read()
+old = '''def check_torch_load_is_safe() -> None:
+    if not is_torch_greater_or_equal(\"2.6\"):
+        raise ValueError(
+            \"Due to a serious vulnerability issue in \`torch.load\`, even with \`weights_only=True\`, we now require users \"
+            \"to upgrade torch to at least v2.6 in order to use the function. This version restriction does not apply \"
+            \"when loading files with safetensors.\"
+            \"\\\\nSee the vulnerability report here https://nvd.nist.gov/vuln/detail/CVE-2025-32434\"
+        )'''
+new = '''def check_torch_load_is_safe() -> None:
+    # Patched: safetensors is not affected by CVE-2025-32434
+    pass'''
+if old in content:
+    content = content.replace(old, new)
+    with open(filepath, 'w') as f:
+        f.write(content)
+    print('CVE check patched successfully')
+else:
+    print('CVE check pattern not found (may already be patched)')
+"
 
     echo "=== Verifying environment ==="
     python3 --version

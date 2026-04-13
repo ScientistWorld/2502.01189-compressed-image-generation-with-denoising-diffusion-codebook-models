@@ -1,7 +1,7 @@
 #!/bin/bash
 # Setup script - runs in overlay on compute nodes.
 # All Python packages are pre-installed in the container via container.def %post.
-# setup.sh only sets environment variables and does a quick verification.
+# setup.sh only sets environment variables and does quick verification.
 
 set -e
 
