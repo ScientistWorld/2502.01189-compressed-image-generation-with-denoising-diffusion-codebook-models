@@ -2,5 +2,5 @@ action: submit
 gpus: 0
 test: false
 milestone: method_runs
-notes: "Minimal test: Bootstrap: docker base only, Python 3.10, no pip installs yet. Test if base image pulls correctly."
+notes: "Bootstrap: docker with Python 3.10. Full uv pip install with local cache. Patch CVE check. Previous failure: python3.12 not available in Ubuntu 22.04 CUDA base."
 timeout: 7200
