@@ -34,6 +34,7 @@ def main():
 
     compress_parser = subparsers.add_parser('compress', help='Compress a file', parents=[common_parser, compression_args_parser])
     decompress_parser = subparsers.add_parser('decompress', help='Decompress a file', parents=[common_parser])
+    decompress_parser.add_argument('--model_id', type=str, default=None, help='Model ID (optional — auto-detected from bin filenames)')
     roundtrip_parser = subparsers.add_parser('roundtrip', help='Compress and then decompress', parents=[common_parser, compression_args_parser])
 
     args = parser.parse_args()
@@ -46,11 +47,16 @@ def main():
         # get the first indices file in the input directory
         indices_file = glob(os.path.join(args.input_dir, '**', '*.bin'), recursive=True)[0]
         try:
-            args.T, args.K, args.M, args.C, args.t_range, args.model_id = get_args_from_filename(indices_file)
-        except ValueError:
-            # Old bin files may have malformed model_id (e.g. 'home' from split('/')[1]).
-            # Fall back to the model_id passed on the command line.
+            T, K, M, C, t_range, parsed_model_id = get_args_from_filename(indices_file)
+            args.T, args.K, args.M, args.C, args.t_range = T, K, M, C, t_range
+            # Use parsed model_id only if it's valid, else fall back to args.model_id
+            if parsed_model_id not in ('', None) and not parsed_model_id.startswith('home'):
+                args.model_id = parsed_model_id
+        except Exception:
             pass
+        # Ultimate fallback for model_id
+        if getattr(args, 'model_id', None) is None:
+            args.model_id = '/home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base'
 
     # Load model
     model, _ = load_model(args.model_id, args.T, device, args.float16, compile=False)
