@@ -65,18 +65,20 @@ def main():
         from pathlib import Path
         dataset_root = Path(loader.dataset.root)
         for orig_img, orig_path in loader:
-            # Build relative subdir from the dataset path, handling absolute paths
             orig_p = Path(orig_path[0])
-            if orig_p.is_absolute() and str(orig_p).startswith(str(dataset_root)):
+            # Build relative subdir: strip dataset_root from absolute paths.
+            # Use try/except because symlinks can cause startswith to miss.
+            try:
                 rel_subdir = orig_p.parent.relative_to(dataset_root)
-            else:
-                rel_subdir = orig_p.parent
-            subdir_str = str(rel_subdir) if str(rel_subdir) != '.' else ''
-            respath = os.path.join(args.output_dir, out_prefix, subdir_str) if subdir_str else os.path.join(args.output_dir, out_prefix)
+            except ValueError:
+                # Path not relative to dataset_root — use the immediate parent only
+                rel_subdir = Path(orig_p.name).parent
+            subdir_str = str(rel_subdir) if rel_subdir != Path('.') and str(rel_subdir) != '/' else ''
+            # Use Path to build respath (os.path.join strips prior args when a later
+            # component starts with '/', which happens when subdir_str is '/')
+            respath = str(Path(args.output_dir) / out_prefix / subdir_str) if subdir_str else str(Path(args.output_dir) / out_prefix)
             os.makedirs(respath, exist_ok=True)
             fname = orig_p.stem
-            full_save_path = os.path.join(respath, f'{fname}_comp.png')
-            print(f"DEBUG: output_dir={args.output_dir!r} subdir_str={subdir_str!r} respath={respath!r} full_save_path={full_save_path!r}", flush=True)
 
             orig_img = orig_img.to(device)
             with torch.no_grad():
@@ -95,13 +97,13 @@ def main():
         for indices_file in tqdm(indices_files, desc="Decompressing files"):
             indices = load_from_binary_bitwise(indices_file, args.K, args.M, args.C, optimized_Ts)
             idx_path = Path(indices_file)
-            # Build relative subdir: strip args.input_dir prefix from the indices file path
-            if str(idx_path).startswith(args.input_dir):
+            # Build relative subdir: strip args.input_dir from the indices file path.
+            try:
                 rel_subdir = idx_path.parent.relative_to(args.input_dir)
-            else:
-                rel_subdir = idx_path.parent
-            subdir_str = str(rel_subdir) if str(rel_subdir) != '.' else ''
-            respath = os.path.join(args.output_dir, subdir_str) if subdir_str else args.output_dir
+            except ValueError:
+                rel_subdir = Path(idx_path.name).parent
+            subdir_str = str(rel_subdir) if rel_subdir != Path('.') and str(rel_subdir) != '/' else ''
+            respath = str(Path(args.output_dir) / subdir_str) if subdir_str else args.output_dir
             os.makedirs(respath, exist_ok=True)
             fname = idx_path.name.split(os.extsep)[0].split('_noise_indices')[0]
 
