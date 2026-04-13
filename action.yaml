@@ -2,5 +2,5 @@ action: submit
 gpus: 0
 test: false
 milestone: method_runs
-notes: "Bootstrap: docker with Python 3.10. Full uv pip install with local cache. Patch CVE check. Previous failure: python3.12 not available in Ubuntu 22.04 CUDA base."
+notes: "Bootstrap: docker base with Python 3.10 + uv (direct tarball download). All pip installs moved to setup.sh (runs in overlay, no fakeroot). Previous: python3.12 unavailable, uv installer fakeroot failure."
 timeout: 7200
