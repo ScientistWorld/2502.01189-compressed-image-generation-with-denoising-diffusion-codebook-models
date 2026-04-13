@@ -53,7 +53,9 @@ def main():
             if parsed_model_id not in ('', None) and not parsed_model_id.startswith('home'):
                 args.model_id = parsed_model_id
         except Exception:
-            pass
+            # Failed to parse filename — set safe defaults for Kodak24 K=256 T=1000
+            args.T, args.K, args.M, args.C = 1000, 256, 1, 1
+            args.t_range = [999, 0]
         # Ultimate fallback for model_id
         if getattr(args, 'model_id', None) is None:
             args.model_id = '/home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base'
