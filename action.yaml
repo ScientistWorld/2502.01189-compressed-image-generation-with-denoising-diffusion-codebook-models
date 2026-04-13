@@ -1,6 +1,6 @@
 action: submit
-gpus: 0
+gpus: 1
 test: false
 milestone: method_runs
-notes: "Bootstrap: docker base with Python 3.10 + uv (direct tarball download). All pip installs moved to setup.sh (runs in overlay, no fakeroot). Previous: python3.12 unavailable, uv installer fakeroot failure."
+notes: "GPU DDCM run: gpus=1. Fix sympy transport error in verification (skip diffusers import). Previous CPU job (gpus=0) was stuck."
 timeout: 7200
