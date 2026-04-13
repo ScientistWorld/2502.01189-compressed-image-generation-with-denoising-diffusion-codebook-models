@@ -2,5 +2,5 @@ action: submit
 gpus: 0
 test: false
 milestone: method_runs
-notes: "Container rebuild: minimal container.def, transformers patching moved to runtime in run.sh. Patches CVE check before DDCM import."
+notes: "Switch to Bootstrap: docker (nvidia/cuda:12.1.1-runtime-ubuntu22.04). Install Python 3.12, uv, all packages via uv pip install. Patch transformers CVE check in %post."
 timeout: 7200
