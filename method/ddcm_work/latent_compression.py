@@ -75,6 +75,8 @@ def main():
             respath = os.path.join(args.output_dir, out_prefix, subdir_str) if subdir_str else os.path.join(args.output_dir, out_prefix)
             os.makedirs(respath, exist_ok=True)
             fname = orig_p.stem
+            full_save_path = os.path.join(respath, f'{fname}_comp.png')
+            print(f"DEBUG: output_dir={args.output_dir!r} subdir_str={subdir_str!r} respath={respath!r} full_save_path={full_save_path!r}", flush=True)
 
             orig_img = orig_img.to(device)
             with torch.no_grad():
