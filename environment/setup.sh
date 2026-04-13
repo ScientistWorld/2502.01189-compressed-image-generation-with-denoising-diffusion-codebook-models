@@ -1,6 +1,7 @@
 #!/bin/bash
 # Setup script - runs in overlay on compute nodes (not under fakeroot).
 # Installs all Python packages and patches transformers CVE check.
+# Compute nodes have internet access.
 
 set -e
 
@@ -11,26 +12,20 @@ export UV_BREAK_SYSTEM_PACKAGES=1
 
 echo "=== Setup: Installing Python packages via uv ==="
 
-# Install from local pip cache (GPFS) if available, otherwise PyPI
-CACHE_DIR="/home/user/data/shared/pip_cache"
-if [ -d "$CACHE_DIR" ] && [ "$(ls -A $CACHE_DIR 2>/dev/null)" ]; then
-    echo "Using local pip cache at $CACHE_DIR"
-    UV_INDEX="file://$CACHE_DIR"
-else
-    echo "Using PyPI"
-    UV_INDEX="https://pypi.org/simple"
-fi
-
-# Find uv
+# Find uv (installed in container.def)
 UV=$(command -v /usr/local/bin/uv || command -v uv || echo "")
 if [ -z "$UV" ]; then
-    echo "ERROR: uv not found. Install it in container.def first."
+    echo "ERROR: uv not found. Check container.def installation."
     exit 1
 fi
+echo "uv: $($UV --version)"
 
+# Install packages: use local wheel cache (GPFS) for speed, PyPI for rest
+# Local cache at /home/user/data/shared/pip_cache has ~77 wheels including torch
+CACHE_DIR="/home/user/data/shared/pip_cache"
 $UV pip install --system \
-    --index-url "$UV_INDEX" \
     --find-links "$CACHE_DIR" \
+    --index-url https://pypi.org/simple \
     torch==2.5.1 \
     torchvision==0.20.1 \
     numpy \
