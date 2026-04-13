@@ -100,11 +100,11 @@ orig_dir = '/home/user/data/shared/datasets/kodak24'
 decomp_dir = '$OUTPUT_DIR'
 
 orig_data = load_images_from_dir(orig_dir)
-decomp_data = load_images_from_dir(decomp_dir)
+decomp_data = [(p, t) for p, t in load_images_from_dir(decomp_dir) if '_decomp.png' in p]
 
-# Match by filename
-orig_dict = {os.path.basename(p): t for p, t in orig_data}
-decomp_dict = {os.path.basename(p): t for p, t in decomp_data}
+# Match by filename (strip .png from originals and _decomp.png from decompressed)
+orig_dict = {os.path.basename(p).replace('.png', ''): t for p, t in orig_data}
+decomp_dict = {os.path.basename(p).replace('_decomp.png', ''): t for p, t in decomp_data}
 
 matched = sorted(set(orig_dict.keys()) & set(decomp_dict.keys()))
 print(f'  Matched {len(matched)} images')

@@ -46,11 +46,11 @@ import os
 
 print('Loading images...')
 orig_data = load_images_from_dir('$ORIG_DIR')
-decomp_data = load_images_from_dir('$DECOMP_DIR')
+decomp_data = [(p, t) for p, t in load_images_from_dir('$DECOMP_DIR') if '_decomp.png' in p]
 print(f'  Original: {len(orig_data)}, Decompressed: {len(decomp_data)}')
 
-orig_dict = {os.path.basename(p): t for p, t in orig_data}
-decomp_dict = {os.path.basename(p): t for p, t in decomp_data}
+orig_dict = {os.path.basename(p).replace('.png', ''): t for p, t in orig_data}
+decomp_dict = {os.path.basename(p).replace('_decomp.png', ''): t for p, t in decomp_data}
 
 matched = sorted(set(orig_dict.keys()) & set(decomp_dict.keys()))
 print(f'  Matched: {len(matched)} images')
