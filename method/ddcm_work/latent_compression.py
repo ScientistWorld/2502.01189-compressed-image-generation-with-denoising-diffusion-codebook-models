@@ -62,10 +62,19 @@ def main():
         loader = get_loader(args.input_dir, resize_to=imsize)
 
         # Do Inference
+        from pathlib import Path
+        dataset_root = Path(loader.dataset.root)
         for orig_img, orig_path in loader:
-            respath = os.path.join(args.output_dir, out_prefix, os.path.dirname(orig_path[0]))
-            os.makedirs(respath, exist_ok=True)  # keep dir structure
-            fname = os.path.basename(orig_path[0]).split(os.extsep)[0]
+            # Build relative subdir from the dataset path, handling absolute paths
+            orig_p = Path(orig_path[0])
+            if orig_p.is_absolute() and str(orig_p).startswith(str(dataset_root)):
+                rel_subdir = orig_p.parent.relative_to(dataset_root)
+            else:
+                rel_subdir = orig_p.parent
+            subdir_str = str(rel_subdir) if str(rel_subdir) != '.' else ''
+            respath = os.path.join(args.output_dir, out_prefix, subdir_str) if subdir_str else os.path.join(args.output_dir, out_prefix)
+            os.makedirs(respath, exist_ok=True)
+            fname = orig_p.stem
 
             orig_img = orig_img.to(device)
             with torch.no_grad():
@@ -83,9 +92,16 @@ def main():
         indices_files = glob(os.path.join(args.input_dir, '**', '*.bin'), recursive=True)
         for indices_file in tqdm(indices_files, desc="Decompressing files"):
             indices = load_from_binary_bitwise(indices_file, args.K, args.M, args.C, optimized_Ts)
-            respath = os.path.join(args.output_dir, Path(os.path.dirname(indices_file)).relative_to(args.input_dir))
+            idx_path = Path(indices_file)
+            # Build relative subdir: strip args.input_dir prefix from the indices file path
+            if str(idx_path).startswith(args.input_dir):
+                rel_subdir = idx_path.parent.relative_to(args.input_dir)
+            else:
+                rel_subdir = idx_path.parent
+            subdir_str = str(rel_subdir) if str(rel_subdir) != '.' else ''
+            respath = os.path.join(args.output_dir, subdir_str) if subdir_str else args.output_dir
             os.makedirs(respath, exist_ok=True)
-            fname = os.path.basename(indices_file).split(os.extsep)[0].split('_noise_indices')[0]
+            fname = idx_path.name.split(os.extsep)[0].split('_noise_indices')[0]
 
             # Decompress
             with torch.no_grad():
