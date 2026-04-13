@@ -53,7 +53,7 @@ def main():
 
     optimized_Ts = len([t for t in model.timesteps if (args.t_range[0] >= t >= args.t_range[1])])
     if args.mode == 'compress' or args.mode == 'roundtrip':
-        out_prefix = f"T={args.T}_in{args.t_range[0]}-{args.t_range[1]}_K={args.K}_M={args.M}_C={args.C}_model={args.model_id.split('/')[1]}"
+        out_prefix = f"T={args.T}_in{args.t_range[0]}-{args.t_range[1]}_K={args.K}_M={args.M}_C={args.C}_model={args.model_id.rsplit('/', 1)[-1]}"
         bpp = (optimized_Ts - 1) * (args.M * np.log2(args.K) + (args.M - 1) * args.C) / (imsize ** 2)
         print(f'The BPP will be: {bpp:.4f}')
     os.makedirs(args.output_dir, exist_ok=True)

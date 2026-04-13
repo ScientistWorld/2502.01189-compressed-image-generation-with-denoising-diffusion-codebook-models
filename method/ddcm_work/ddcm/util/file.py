@@ -26,6 +26,13 @@ def get_args_from_filename(filename, cfg=False, iqa=False):
     M = int(re.search(r'M=(\d+)', filename).group(1))
     C = int(re.search(r'C=(\d+)', filename).group(1))
     model_id = re.search(r'model=([^\\/]+)', filename).group(1)
+    # Handle the models--{org}--{name} format produced by rsplit('/', 1)[-1]
+    if model_id.startswith('models--'):
+        parts = model_id.split('--')
+        if len(parts) >= 3:
+            model_id = f'{parts[1]}/{parts[2]}'
+        elif len(parts) == 2:
+            model_id = parts[1]
     if model_id == 'stable-diffusion-v1-4':
         model_id = 'CompVis/stable-diffusion-v1-4'
     elif model_id == 'stable-diffusion-v1-5':
