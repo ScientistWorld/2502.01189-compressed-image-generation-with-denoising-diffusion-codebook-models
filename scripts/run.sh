@@ -133,8 +133,8 @@ for p in decomp_files:
     img = Image.open(p).convert('RGB')
     decomp_dict[key] = pil_to_tensor(img)
 
-# Match by base name
-matched = sorted(set(orig_dict.keys()) & set(decomp_dict.keys()))
+# Match by base name (strip .png from originals so they match decomp keys like 'kodim01')
+matched = sorted(set(k.replace('.png', '') for k in orig_dict.keys()) & set(decomp_dict.keys()))
 print(f"  Matched: {len(matched)} images")
 
 if len(matched) == 0:
