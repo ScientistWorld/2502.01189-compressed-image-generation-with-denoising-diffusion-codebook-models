@@ -115,7 +115,7 @@ def main():
             except ValueError:
                 rel_subdir = Path(idx_path.name).parent
             subdir_str = str(rel_subdir) if rel_subdir != Path('.') and str(rel_subdir) != '/' else ''
-            respath = str(Path(args.output_dir) / subdir_str) if subdir_str else args.output_dir
+            respath = str(Path(args.output_dir) / subdir_str / 'decompressed') if subdir_str else str(Path(args.output_dir) / 'decompressed')
             os.makedirs(respath, exist_ok=True)
             fname = idx_path.name.split(os.extsep)[0].split('_noise_indices')[0]
 

@@ -123,8 +123,8 @@ orig_data = load_images_from_dir(KODAK_DIR)
 print(f"  Original: {len(orig_data)} images")
 orig_dict = {os.path.basename(p): t for p, t in orig_data}
 
-# Load decompressed images - recursive glob for subdirectory
-decomp_files = glob.glob(os.path.join(OUTPUT_DIR, '**', '*_decomp.png'), recursive=True)
+# Load decompressed images from the decompressed/ subdirectory
+decomp_files = glob.glob(os.path.join(OUTPUT_DIR, '**', 'decompressed', '*_decomp.png'), recursive=True)
 print(f"  Decompressed files: {len(decomp_files)}")
 decomp_dict = {}
 for p in decomp_files:
