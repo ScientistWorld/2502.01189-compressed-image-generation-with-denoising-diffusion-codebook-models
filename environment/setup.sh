@@ -1,31 +1,27 @@
 #!/bin/bash
 # Setup script - runs in overlay on compute nodes (not under fakeroot).
-# Installs all Python packages and patches transformers CVE check.
-# Compute nodes have internet access.
+# Installs all Python packages from local pip cache (no internet needed).
 
 set -e
 
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
-export UV_SYSTEM_PYTHON=1
-export UV_BREAK_SYSTEM_PACKAGES=1
 
-echo "=== Setup: Installing Python packages via uv ==="
+echo "=== Setup: Installing Python packages from local pip cache ==="
 
-# Find uv (installed in container.def)
-UV=$(command -v /usr/local/bin/uv || command -v uv || echo "")
-if [ -z "$UV" ]; then
-    echo "ERROR: uv not found. Check container.def installation."
+CACHE_DIR="/home/user/data/shared/pip_cache"
+if [ ! -d "$CACHE_DIR" ]; then
+    echo "ERROR: pip cache not found at $CACHE_DIR"
     exit 1
 fi
-echo "uv: $($UV --version)"
+WHEEL_COUNT=$(ls $CACHE_DIR/*.whl 2>/dev/null | wc -l)
+echo "Using pip cache: $CACHE_DIR ($WHEEL_COUNT wheels)"
 
-# Install packages: use local wheel cache (GPFS) for speed, PyPI for rest
-# Local cache at /home/user/data/shared/pip_cache has ~77 wheels including torch
-CACHE_DIR="/home/user/data/shared/pip_cache"
-$UV pip install --system \
+# Install from local cache — no internet needed
+python3 -m pip install --break-system-packages \
+    --no-cache-dir \
     --find-links "$CACHE_DIR" \
-    --index-url https://pypi.org/simple \
+    --no-index \
     torch==2.5.1 \
     torchvision==0.20.1 \
     numpy \
@@ -82,7 +78,6 @@ $UV pip install --system \
     networkx \
     mpmath \
     sympy \
-    triton \
     opencv-python-headless || true
 
 echo "=== Setup: Patching transformers CVE-2025-32434 check ==="
