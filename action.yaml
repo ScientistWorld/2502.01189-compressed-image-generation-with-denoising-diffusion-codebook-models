@@ -2,5 +2,5 @@ action: submit
 gpus: 0
 test: false
 milestone: method_runs
-notes: "Switch to Bootstrap: docker (nvidia/cuda:12.1.1-runtime-ubuntu22.04). Install Python 3.12, uv, all packages via uv pip install. Patch transformers CVE check in %post."
+notes: "Minimal test: Bootstrap: docker base only, Python 3.10, no pip installs yet. Test if base image pulls correctly."
 timeout: 7200
