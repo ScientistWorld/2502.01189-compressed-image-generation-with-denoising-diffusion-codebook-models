@@ -75,7 +75,6 @@ def main():
         loader = get_loader(args.input_dir, resize_to=imsize)
 
         # Do Inference
-        from pathlib import Path
         dataset_root = Path(loader.dataset.root)
         for orig_img, orig_path in loader:
             orig_p = Path(orig_path[0])
