@@ -36,6 +36,7 @@ From: nvidia/cuda:12.1.1-runtime-ubuntu22.04
         accelerate==1.13.0 \
         lpips \
         torchmetrics==1.9.0 \
+        torch-fidelity \
         tokenizers \
         huggingface_hub \
         fsspec \
