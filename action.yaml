@@ -1,8 +1,5 @@
-# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: ""
+milestone: core_claim
+notes: "Re-run DDCM compress+decompress on Kodak24 (K=256, T=1000) with all fixes applied. Evaluate with proper Inception-based FID (torchmetrics), LPIPS, PSNR. Validates decompress subdirectory fix and evaluation preprocessing fix."
