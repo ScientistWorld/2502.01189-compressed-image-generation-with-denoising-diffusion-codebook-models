@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: core_claim
-notes: "Re-run DDCM compress+decompress on Kodak24 (K=256, T=1000) with all fixes applied. Evaluate with proper Inception-based FID (torchmetrics), LPIPS, PSNR. Validates decompress subdirectory fix and evaluation preprocessing fix."
+milestone: method_runs
+notes: "Full DDCM compress+decompress+evaluate on Kodak24 (K=256, T=1000). Container rebuilt with torch-fidelity for proper Inception-based FID. Previous PSNR=22.257 and LPIPS=0.2261 were computed locally; this GPU run validates with proper metrics including real FID."
