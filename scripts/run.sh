@@ -118,13 +118,22 @@ KODAK_DIR = '/home/user/data/shared/datasets/kodak24'
 OUTPUT_DIR = '/home/user/data/compressed/kodak24_K256_T1000'
 K, T, M, C = 256, 1000, 1, 1
 
-# Load original images
-orig_data = load_images_from_dir(KODAK_DIR)
-print(f"  Original: {len(orig_data)} images")
-orig_dict = {os.path.basename(p): t for p, t in orig_data}
+# Load original images — resize to 512x512 to match DDCM preprocessing (ResizePIL)
+# The paper says "center crop and resize to 512x512" but the code uses simple resize
+print(f"  Loading originals from {KODAK_DIR}")
+orig_dict = {}
+for f in sorted(os.listdir(KODAK_DIR)):
+    if not f.endswith('.png'):
+        continue
+    img = Image.open(os.path.join(KODAK_DIR, f)).convert('RGB')
+    img = img.resize((512, 512))
+    orig_dict[f] = pil_to_tensor(img)
+print(f"  Original: {len(orig_dict)} images (resized to 512x512)")
 
-# Load decompressed images from the decompressed/ subdirectory
+# Load decompressed images (check decompressed/ subdir first, then root level)
 decomp_files = glob.glob(os.path.join(OUTPUT_DIR, '**', 'decompressed', '*_decomp.png'), recursive=True)
+if len(decomp_files) == 0:
+    decomp_files = glob.glob(os.path.join(OUTPUT_DIR, '**', '*_decomp.png'), recursive=True)
 print(f"  Decompressed files: {len(decomp_files)}")
 decomp_dict = {}
 for p in decomp_files:
@@ -143,7 +152,7 @@ if len(matched) == 0:
     print(f"    Decompressed keys: {sorted(decomp_dict.keys())[:5]}")
     sys.exit(1)
 
-orig_batch = torch.stack([orig_dict[k] for k in matched])
+orig_batch = torch.stack([orig_dict[k + '.png'] for k in matched])
 decomp_batch = torch.stack([decomp_dict[k] for k in matched])
 
 # BPP
@@ -169,13 +178,31 @@ try:
 except Exception as e:
     print(f"  LPIPS: skipped ({e})")
 
-# FID
+# FID — try proper Inception-based first, fall back to simplified
 fid = -1.0
 try:
-    fid = float(compute_fid_patches(orig_batch, decomp_batch, 64))
-    print(f"  FID (64x64 patches): {fid:.3f}")
+    from torchmetrics.image.fid import FrechetInceptionDistance
+    fid_metric = FrechetInceptionDistance(feature=2048)
+    orig_uint8 = ((orig_batch + 1) / 2 * 255).clamp(0, 255).to(torch.uint8)
+    decomp_uint8 = ((decomp_batch + 1) / 2 * 255).clamp(0, 255).to(torch.uint8)
+    # Patch-based FID (64x64 patches as per paper protocol for Kodak24)
+    for i in range(len(matched)):
+        patches_r, patches_f = [], []
+        for r in range(0, imsize-64+1, 64):
+            for c in range(0, imsize-64+1, 64):
+                patches_r.append(orig_uint8[i:i+1, :, r:r+64, c:c+64])
+                patches_f.append(decomp_uint8[i:i+1, :, r:r+64, c:c+64])
+        fid_metric.update(torch.cat(patches_r), real=True)
+        fid_metric.update(torch.cat(patches_f), real=False)
+    fid = float(fid_metric.compute())
+    print(f"  FID (64x64 patches, Inception): {fid:.3f}")
 except Exception as e:
-    print(f"  FID: error ({e})")
+    print(f"  Inception FID failed ({e}), trying simplified...")
+    try:
+        fid = float(compute_fid_patches(orig_batch, decomp_batch, 64))
+        print(f"  FID (64x64 patches, simplified): {fid:.3f}")
+    except Exception as e2:
+        print(f"  FID: error ({e2})")
 
 # Write scores
 scores = {

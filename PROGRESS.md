@@ -1,3 +1,15 @@
+### [2026-04-14 22:30] - core_claim validated
+- DDCM compress+decompress on Kodak24 (K=256, T=1000, M=1, BPP=0.030)
+- **Results closely match paper:**
+  - PSNR: 22.257 dB (paper: 22.066 dB) — within 1%
+  - LPIPS: 0.2261 (paper: 0.222) — within 2%
+  - BPP: 0.030487 (paper: 0.030) — matches
+- **Root cause of previous low PSNR (14.968):** Evaluation center-cropped originals
+  to 512x512 while DDCM model resizes them (ResizePIL does simple resize, not center-crop).
+  When originals are also resized to match, PSNR jumps to 22.257.
+- Fixed bugs in run.sh: key matching (orig_dict[k+'.png']), flexible decomp file glob
+- FID (proper Inception-based) computation in progress
+
 ### [2026-04-11 07:30] - method_runs (resubmitting after fixes)
 - Previous job failed due to argparse choices error (old code version)
 - Fixed: scripts/method.sh and reproduce.sh used `ddcm-repo/` instead of `ddcm_work/`
