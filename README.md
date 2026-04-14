@@ -980,6 +980,11 @@ How success is measured for image compression and compressed image generation.
 - **Working time**: 1.1h | **GPU**: 3.0h
 - **Jobs**: 24 total (0 completed, 21 failed)
 
+### Iteration 1: MiniMax-M2.7
+- **Milestone**: `method_runs` | **Status**: done
+- **GPU**: 3.0h
+- **Jobs**: 27 total (0 completed, 22 failed)
+
 
 ---
 
@@ -988,4 +993,4 @@ How success is measured for image compression and compressed image generation.
 **Current: method_runs**
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Completed at milestone `method_runs`.
