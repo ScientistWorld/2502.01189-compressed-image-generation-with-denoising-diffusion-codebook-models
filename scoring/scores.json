@@ -1,0 +1,19 @@
+{
+  "experiments": {
+    "kodak24_compression": {
+      "results": {
+        "DDCM_K256_T1000": {
+          "type": "proposed",
+          "K": 256,
+          "T": 1000,
+          "M": 1,
+          "C": 1,
+          "bpp": 0.030487,
+          "psnr": 14.968,
+          "lpips": 0.4979,
+          "fid": 3.316
+        }
+      }
+    }
+  }
+}
