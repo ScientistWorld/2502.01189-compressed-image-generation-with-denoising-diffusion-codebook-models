@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Decompress+evaluate GPU job. Skip compression (files exist), simplified FID. ~25 min runtime."
+milestone: core_claim
+notes: "Evaluate metrics (PSNR+LPIPS+FID) using existing decomp files. Skip decompression. ~5 min."
