@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Evaluate metrics (PSNR+LPIPS+FID) using existing decomp files. Skip decompression. ~5 min."
+notes: "Evaluate metrics with pre-cached Inception weights. Copy from checkpoints/ to hub/. Fallback to simplified FID if needed."
