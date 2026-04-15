@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "FID: load InceptionV3 from cache via torch.load (no download). compute_fid_simple fallback ready."
+notes: "FID: removed torchmetrics import; use custom compute_fid_patches with cached InceptionV3 weights (no network)"
