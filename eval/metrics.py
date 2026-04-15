@@ -343,24 +343,21 @@ def compute_fid_simple(real_images: torch.Tensor, fake_images: torch.Tensor,
 def compute_fid_patches(real_images: torch.Tensor, fake_images: torch.Tensor,
                         patch_size: int = 64) -> float:
     """
-    Compute FID on image patches (used for Kodak and other small datasets).
-    For Kodak24 512x512, uses 64x64 patches as per paper protocol.
-    Pre-caches Inception weights; falls back to simplified FID if unavailable.
+    Compute FID using InceptionV3 features from full images (resized to 299x299).
+    Uses PCA to reduce feature dimensionality for full-covariance computation
+    when n_samples < n_features (e.g., 24 Kodak24 images).
     """
-    all_real_patches = []
-    all_fake_patches = []
-
-    for img in real_images:
-        patches = extract_patches(img.unsqueeze(0), patch_size)
-        all_real_patches.extend(patches)
-
-    for img in fake_images:
-        patches = extract_patches(img.unsqueeze(0), patch_size)
-        all_fake_patches.extend(patches)
-
-    real_batch = torch.cat(all_real_patches, dim=0)
-    fake_batch = torch.cat(all_fake_patches, dim=0)
-
+    import torch.nn.functional as F
+    # Resize full images to 299x299 (InceptionV3 input size)
+    _, _, h, w = real_images.shape
+    if h != 299 or w != 299:
+        real_batch = F.interpolate(real_images, size=(299, 299),
+                                   mode='bilinear', align_corners=False)
+        fake_batch = F.interpolate(fake_images, size=(299, 299),
+                                   mode='bilinear', align_corners=False)
+    else:
+        real_batch = real_images
+        fake_batch = fake_images
     return compute_fid(real_batch, fake_batch)
 
 
