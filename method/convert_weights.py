@@ -63,7 +63,7 @@ def convert_pickle_zip_to_safetensors(pickle_zip_path: str, output_path: str):
     print(f"  Saved as safetensors ({os.path.getsize(output_path)} bytes)")
 
 def main():
-    hub_dir = "/home/user/data/shared/hf_cache/hub/models--Manojb--stable-diffusion-2-1-base/snapshots/0094d483a120f3f33dafbd187ea4aa60d10de75c"
+    hub_dir = "/home/user/data/downloads/hf_cache/hub/models--Manojb--stable-diffusion-2-1-base/snapshots/0094d483a120f3f33dafbd187ea4aa60d10de75c"
 
     # Convert unet (pickle zip -> safetensors)
     unet_src = os.path.join(hub_dir, "unet/diffusion_pytorch_model.bin")

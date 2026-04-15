@@ -4,6 +4,11 @@
 - New job submitted: ~25 min runtime (vs 70+ min full pipeline)
 - PSNR=22.257 and LPIPS=0.2261 remain validated
 
+### [2026-04-15 13:20] - portable pipeline cleanup
+- Repointed reusable scripts to `data/downloads/` so a fresh clone can run `scripts/download.sh` without hidden cache assumptions.
+- Fixed `scripts/evaluate.sh` heredoc/environment handling so command-line paths are actually used.
+- Updated evaluation to try torch-fidelity patch FID first; the previously recorded FID=2.554 came from the fallback implementation and is not on the paper's exact scale.
+
 ### [2026-04-14 22:30] - core_claim validated
 - DDCM compress+decompress on Kodak24 (K=256, T=1000, M=1, BPP=0.030)
 - **Results closely match paper:**
@@ -30,9 +35,9 @@
 - Evaluation infrastructure complete (eval/metrics.py with FID, PSNR, LPIPS computation)
 - All scripts written (download.sh, evaluate.sh, method.sh, reproduce.sh, baseline.sh, run.sh)
 - reference.json populated with paper's numbers from all tables
-- Kodak24 dataset at /home/user/data/shared/datasets/kodak24 (24 images at 512×512)
-- SD 2.1 base model at /home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base/
-- Container (container.sif) built and using localimage bootstrap
+- Kodak24 dataset staged at `/home/user/data/downloads/kodak24` (24 images at 512x512)
+- SD 2.1 base model staged at `/home/user/data/downloads/sd21-base`
+- Container definition now keeps OS packages in `container.def`; Python packages are in `environment/setup.sh`
 
 ## Method Implementation (DDCM Algorithm)
 

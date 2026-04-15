@@ -1,17 +1,33 @@
 #!/bin/bash
-# Setup script - runs in overlay on compute nodes.
-# All Python packages are pre-installed in the container via container.def %post.
-# setup.sh only sets environment variables and does a quick verification.
+# Python dependency setup. The scheduler runs this in the writable overlay.
 
-set -e
+set -euo pipefail
 
-export HF_HUB_OFFLINE=1
-export TRANSFORMERS_OFFLINE=1
+export UV_SYSTEM_PYTHON=1
+export UV_BREAK_SYSTEM_PACKAGES=1
 
-echo "=== Setup: Verifying environment ==="
-python3 --version
-python3 -c "import torch; print(f'PyTorch {torch.__version__}, CUDA: {torch.cuda.is_available()}')" || { echo "torch import failed"; exit 1; }
-python3 -c "import safetensors; print(f'safetensors: {safetensors.__version__}')" || { echo "safetensors import failed"; exit 1; }
-# Skip diffusers/sympy import in verification - can cause filesystem transport errors
-echo "torch and safetensors: OK"
-echo "=== Environment ready ==="
+uv pip install --system \
+    torch==2.5.1 \
+    torchvision==0.20.1 \
+    numpy \
+    scipy \
+    pillow \
+    matplotlib \
+    tqdm \
+    diffusers==0.31.0 \
+    transformers==4.46.3 \
+    accelerate==1.0.1 \
+    safetensors \
+    huggingface_hub \
+    lpips \
+    torch-fidelity \
+    timm \
+    opencv-python-headless
+
+python3 - <<'PY'
+import torch, diffusers, transformers, safetensors
+print("torch", torch.__version__, "cuda", torch.cuda.is_available())
+print("diffusers", diffusers.__version__)
+print("transformers", transformers.__version__)
+print("safetensors", safetensors.__version__)
+PY

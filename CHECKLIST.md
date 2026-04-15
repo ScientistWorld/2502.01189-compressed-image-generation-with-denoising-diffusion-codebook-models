@@ -9,7 +9,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 
 ## Scoring
 - [x] `scoring/reference.json` — paper's reported numbers
-- [ ] `scoring/scores.json` — reproduced numbers (GPU job pending execution)
+- [x] `scoring/scores.json` — reproduced numbers for the Kodak24 core setting
 - [x] `scoring/TARGETS.md` — primary, constraint, and ablation targets
 - [x] `scoring/CONSTRAINTS.md` — what a scientist must hold fixed
 - [x] `scoring/DIRECTION.md` — research direction scope for scientist
@@ -31,12 +31,12 @@ Check off items as you complete them. Order doesn't matter — work however make
 - [x] `environment/container.def` + `environment/setup.sh`
 
 ## Data
-- [x] Dataset acquired (Kodak24 available, 24 images at /home/user/data/shared/datasets/kodak24/)
-- [x] Pretrained models path configured (HF cache at /home/user/data/shared/hf_cache/)
+- [x] Dataset acquired (Kodak24 available under `/home/user/data/downloads/kodak24`)
+- [x] Pretrained model path configured (`/home/user/data/downloads/sd21-base`)
 
 ## Milestones
-- [x] `method_runs` — executes end-to-end without errors (GPU job submitted)
-- [ ] `core_claim` — minimum experiment supports central claim
+- [x] `method_runs` — executes end-to-end without errors
+- [x] `core_claim` — minimum experiment supports central claim
 - [ ] `core_claim_plus` — additional settings
 - [ ] `secondary_claims`
 - [ ] `majority`
@@ -46,6 +46,6 @@ Check off items as you complete them. Order doesn't matter — work however make
 ## Key Fixes Applied
 - Changed model ID from `stabilityai/stable-diffusion-2-1` to `Manojb/stable-diffusion-2-1-base` (official StabilityAI repos removed from HF)
 - Updated DDCM repo's latent_compression.py choices and latent_models.py fallback logic
-- Fixed paths: all scripts now use `/home/user/data/shared/` as base
-- Added lpips and torchmetrics to setup.sh
-- SD 2.1 base model fully downloaded at `/home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base/`
+- Fixed paths: all reusable scripts now use `/home/user/data/downloads/` as the portable resource base
+- Added LPIPS/FID/runtime dependencies to setup.sh
+- SD 2.1 base model configured at `/home/user/data/downloads/sd21-base`

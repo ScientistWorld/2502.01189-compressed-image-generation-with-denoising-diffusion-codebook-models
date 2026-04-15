@@ -58,7 +58,7 @@ def main():
             args.t_range = [999, 0]
         # Ultimate fallback for model_id
         if getattr(args, 'model_id', None) is None:
-            args.model_id = '/home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base'
+            args.model_id = '/home/user/data/downloads/sd21-base'
 
     # Load model
     model, _ = load_model(args.model_id, args.T, device, args.float16, compile=False)

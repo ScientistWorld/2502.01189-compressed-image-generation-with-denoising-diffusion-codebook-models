@@ -6,8 +6,8 @@ from typing import Optional, Tuple, Union
 # Force offline mode to prevent any network calls
 os.environ['HF_HUB_OFFLINE'] = '1'
 os.environ['TRANSFORMERS_OFFLINE'] = '1'
-os.environ['HF_HOME'] = os.environ.get('HF_HOME', '/home/user/data/shared/hf_cache')
-os.environ['TRANSFORMERS_CACHE'] = os.environ.get('HF_HOME', '/home/user/data/shared/hf_cache')
+os.environ['HF_HOME'] = os.environ.get('HF_HOME', '/home/user/data/downloads/hf_cache')
+os.environ['TRANSFORMERS_CACHE'] = os.environ.get('HF_HOME', '/home/user/data/downloads/hf_cache')
 
 
 class PipelineWrapper(torch.nn.Module):
@@ -120,7 +120,7 @@ class StableDiffWrapper(PipelineWrapper):
         files in the model directories are removed to prevent diffusers from
         attempting pickle loading (which fails with torch>=2.6 due to CVE-2025-32434).
         """
-        hub_dir = os.environ.get('HF_HOME', '/home/user/data/shared/hf_cache')
+        hub_dir = os.environ.get('HF_HOME', '/home/user/data/downloads/hf_cache')
 
         # Resolve the model cache path (handles both model IDs and local paths)
         # The model files are at: hub_dir/hub/models--{model_id}/snapshots/{hash}/
@@ -308,10 +308,10 @@ def load_model(model_id: str, timesteps: int,
                float16: bool = False, token: Optional[str] = None,
                compile: bool = False) -> PipelineWrapper:
     # The model files are at:
-    #   /home/user/data/shared/hf_cache/models--Manojb--stable-diffusion-2-1-base/
+    #   /home/user/data/downloads/sd21-base/
     # (top-level layout, not under hub/ subdirectory).
     # We detect whether model_id is a valid local path.
-    hub_dir = os.environ.get('HF_HOME', '/home/user/data/shared/hf_cache')
+    hub_dir = os.environ.get('HF_HOME', '/home/user/data/downloads/hf_cache')
 
     # Normalize: handle both "/path/to/hub/models--X" and "models--X" formats
     model_id_for_dir = model_id.replace("/", "--")

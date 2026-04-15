@@ -1,154 +1,29 @@
 Bootstrap: docker
 From: nvidia/cuda:12.1.1-runtime-ubuntu22.04
-# Build timestamp: 2026-04-15 (rebuild to pick up latest eval/metrics.py)
 
 %post
     set -e
     export DEBIAN_FRONTEND=noninteractive
-
-    echo "=== Installing Python 3.10 and build tools ==="
     apt-get update
     apt-get install -y --no-install-recommends \
-        python3.10 python3.10-dev python3-pip curl git wget
-
+        python3.10 \
+        python3.10-dev \
+        python3-pip \
+        curl \
+        git \
+        wget \
+        ca-certificates
     update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.10 2 || true
-
-    echo "=== Installing uv ==="
-    cd /tmp
-    curl -fSL "https://releases.astral.sh/github/uv/releases/download/0.11.6/uv-x86_64-unknown-linux-gnu.tar.gz" -o uv.tar.gz
-    tar xzf uv.tar.gz
-    cp uv-x86_64-unknown-linux-gnu/uv /usr/local/bin/uv
-    chmod +x /usr/local/bin/uv
-    rm -rf /tmp/uv.tar.gz /tmp/uv-x86_64-unknown-linux-gnu
-    /usr/local/bin/uv --version
-
-    echo "=== Installing Python packages via uv (no-cache, fast) ==="
-    export UV_SYSTEM_PYTHON=1
-    export UV_BREAK_SYSTEM_PACKAGES=1
-    /usr/local/bin/uv pip install --system --no-cache \
-        --index-url https://pypi.org/simple \
-        torch==2.5.1 \
-        torchvision==0.20.1 \
-        numpy \
-        pillow \
-        safetensors \
-        transformers==5.5.3 \
-        diffusers==0.37.1 \
-        accelerate==1.13.0 \
-        lpips \
-        torchmetrics==1.9.0 \
-        torch-fidelity \
-        tokenizers \
-        huggingface_hub \
-        fsspec \
-        jinja2 \
-        packaging \
-        pyyaml \
-        regex \
-        requests \
-        psutil \
-        tqdm \
-        filelock \
-        typing-extensions \
-        zipp \
-        importlib-metadata \
-        timm \
-        httpx \
-        httpcore \
-        anyio \
-        h11 \
-        certifi \
-        charset-normalizer \
-        idna \
-        urllib3 \
-        rich \
-        pygments \
-        markdown-it-py \
-        mdurl \
-        click \
-        typer \
-        shellingham \
-        lightning-utilities \
-        hf-xet \
-        annotated-doc \
-        setuptools \
-        pyparsing \
-        scipy \
-        matplotlib \
-        contourpy \
-        kiwisolver \
-        cycler \
-        fonttools \
-        python-dateutil \
-        six \
-        networkx \
-        mpmath \
-        sympy \
-        opencv-python-headless || true
-
-    echo "=== Patching transformers CVE-2025-32434 check ==="
-    python3 -c "
-import os, sys, glob
-filepath = os.environ.get('TF_PATH', '')
-if not filepath or not os.path.exists(filepath):
-    candidates = glob.glob('/usr/**/transformers/utils/import_utils.py', recursive=True)
-    filepath = candidates[0] if candidates else ''
-if not filepath:
-    print('WARNING: transformers import_utils.py not found')
-    sys.exit(0)
-with open(filepath, 'r') as f:
-    content = f.read()
-old = '''def check_torch_load_is_safe() -> None:
-    if not is_torch_greater_or_equal(\"2.6\"):
-        raise ValueError(
-            \"Due to a serious vulnerability issue in \`torch.load\`, even with \`weights_only=True\`, which uses the default pickle module implicitly. \"
-            \"It is possible to construct malicious pickle data which will execute arbitrary code during unpickling. \"
-            \"See the vulnerability report here https://nvd.nist.gov/vuln/detail/CVE-2025-32434\"
-        )'''
-new = '''def check_torch_load_is_safe() -> None:
-    # Patched: safetensors is not affected by CVE-2025-32434
-    pass'''
-if old in content:
-    content = content.replace(old, new)
-    with open(filepath, 'w') as f:
-        f.write(content)
-    print('CVE check patched successfully')
-else:
-    print('CVE check pattern not found (may already be patched)')
-"
-
-    echo "=== Verifying environment ==="
-    python3 --version
-    python3 -c "import torch; print(f'PyTorch {torch.__version__}, CUDA: {torch.cuda.is_available()}')"
-    python3 -c "import safetensors; print(f'safetensors: {safetensors.__version__}')"
-    echo "torch and safetensors: OK"
-    echo "=== Environment ready ==="
-
-    # --- Merged from setup.sh ---
-    pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
-    export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
-    # Setup script - runs in overlay on compute nodes.
-    # All Python packages are pre-installed in the container via container.def %post.
-    # setup.sh only sets environment variables and does a quick verification.
-
-    set -e
-
-    export HF_HUB_OFFLINE=1
-    export TRANSFORMERS_OFFLINE=1
-
-    echo "=== Setup: Verifying environment ==="
-    python3 --version
-    python3 -c "import torch; print(f'PyTorch {torch.__version__}, CUDA: {torch.cuda.is_available()}')" || { echo "torch import failed"; exit 1; }
-    python3 -c "import safetensors; print(f'safetensors: {safetensors.__version__}')" || { echo "safetensors import failed"; exit 1; }
-    echo "torch and safetensors: OK"
-    echo "=== Environment ready ==="
+    python3 -m pip install --break-system-packages uv
+    apt-get clean
+    rm -rf /var/lib/apt/lists/*
 
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
-    export HF_HOME=/home/user/shared/hf_cache
-    export TRANSFORMERS_CACHE=/home/user/shared/hf_cache
-    export TORCH_HOME=/home/user/shared/hf_cache/torch
-    export TORCH_HUB_DIR=/home/user/shared/hf_cache/torch/hub
+    export HF_HOME=/home/user/data/downloads/hf_cache
+    export TRANSFORMERS_CACHE=/home/user/data/downloads/hf_cache
+    export TORCH_HOME=/home/user/data/downloads/torch
+    export TORCH_HUB_DIR=/home/user/data/downloads/torch_hub
     export HF_HUB_OFFLINE=1
     export TRANSFORMERS_OFFLINE=1

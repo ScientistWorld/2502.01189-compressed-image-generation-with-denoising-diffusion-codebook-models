@@ -118,8 +118,8 @@ def _ensure_inception_cached():
         dst = os.path.join(hub_dir, inception_file)
         if os.path.exists(dst):
             return  # Already cached
-        # Search in shared HF cache (bind-mounted) first, then container-local
-        for search_dir in ['/home/user/shared/hf_cache/torch/hub', '/tmp/torch_hub/hub']:
+        # Search in workspace downloads first, then container-local cache.
+        for search_dir in ['/home/user/data/downloads', '/home/user/data/downloads/torch_hub', '/tmp/torch_hub/hub']:
             src_checkpoints = os.path.join(search_dir, 'checkpoints', inception_file)
             src_root = os.path.join(search_dir, inception_file)
             for src in [src_checkpoints, src_root]:
@@ -160,9 +160,6 @@ def _load_inception_v3():
         # Environment variables (may be empty if --cleanenv stripped them)
         os.environ.get('TORCH_HUB_DIR', ''),
         os.environ.get('TORCH_HOME', ''),
-        # Shared HF cache (bind-mounted; may be empty dir on compute nodes)
-        '/home/user/shared/hf_cache/torch/hub',
-        '/home/user/shared/hf_cache/torch',
         '/tmp/torch_hub/hub',
         '/tmp',
     ]
