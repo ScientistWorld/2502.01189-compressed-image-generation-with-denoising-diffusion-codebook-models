@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "FID: diagonal covariance always (full cov produces near-zero for small datasets). InceptionV3 299x299 resize. Load from /home/user/data/downloads (0cc3c7bd)"
+notes: "FID: torch-fidelity → PCA full-cov FID (n_comp=767) → diagonal fallback. InceptionV3 299x299 resize. Load from /home/user/data/downloads (0cc3c7bd)"
