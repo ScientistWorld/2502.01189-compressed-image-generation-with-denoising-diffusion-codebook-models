@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "FID: removed torchmetrics import; use custom compute_fid_patches with cached InceptionV3 weights (no network)"
+notes: "FID: try exact InceptionV3 filename (9658852f) before version-specific hash; glob fallback"
