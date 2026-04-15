@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "FID: try exact InceptionV3 filename (9658852f) before version-specific hash; glob fallback"
+notes: "FID: search workspace /home/user/data/downloads first (GPFS bind mount), then env vars, then shared HF cache. Hash 0cc3c7bd (torchvision 0.20.1)"
