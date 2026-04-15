@@ -13,12 +13,9 @@ from typing import Dict, List, Optional, Tuple, Any
 from PIL import Image
 import torchvision.transforms as transforms
 
-# Try importing optional packages, fail gracefully
-try:
-    from torchmetrics.image.fid import FrechetInceptionDistance
-    HAS_TORCHMETRICS = True
-except ImportError:
-    HAS_TORCHMETRICS = False
+# torchmetrics is NOT used — FrechetInceptionDistance attempts network download.
+# Instead, _load_inception_v3() loads InceptionV3 weights from the local torch hub cache.
+HAS_TORCHMETRICS = False
 
 try:
     import lpips
@@ -141,39 +138,36 @@ def _load_inception_v3():
     import os
     import hashlib
 
-    # Build model without pretrained weights
+    # Build model WITHOUT pretrained weights
     model = models.inception_v3(weights=None)
     model.fc = nn.Identity()
     model.aux_logits = False
     model.eval()
 
-    # Load weights from local cache (pre-downloaded to shared HF cache)
-    try:
-        # Get the URL and compute hash to find cached file
-        w = models.Inception_V3_Weights.DEFAULT
-        url = w.url
-        url_hash = hashlib.sha1(url.encode()).hexdigest()
-        short_hash = url_hash[:8]
+    # Get the URL and compute hash to find cached file
+    w = models.Inception_V3_Weights.DEFAULT
+    url = w.url
+    url_hash = hashlib.sha1(url.encode()).hexdigest()
+    short_hash = url_hash[:8]
 
-        # Search for cached weights in known locations
-        for base in [
-            os.environ.get('TORCH_HUB_DIR', ''),
-            os.environ.get('TORCH_HOME', ''),
-            '/home/user/shared/hf_cache/torch/hub',
-            '/tmp/torch_hub/hub',
-        ]:
-            if not base:
-                continue
-            cached = os.path.join(base, f'inception_v3_google-{short_hash}.pth')
-            if os.path.exists(cached):
-                state_dict = torch.load(cached, map_location='cpu', weights_only=True)
-                model.load_state_dict(state_dict, strict=False)
-                return model
-    except Exception as e:
-        pass
+    # Search for cached weights in known locations
+    for base in [
+        os.environ.get('TORCH_HUB_DIR', ''),
+        os.environ.get('TORCH_HOME', ''),
+        '/home/user/shared/hf_cache/torch/hub',
+        '/home/user/shared/hf_cache/torch',
+        '/tmp/torch_hub/hub',
+        '/tmp',
+    ]:
+        if not base:
+            continue
+        cached = os.path.join(base, f'inception_v3_google-{short_hash}.pth')
+        if os.path.exists(cached):
+            state_dict = torch.load(cached, map_location='cpu', weights_only=True)
+            model.load_state_dict(state_dict, strict=False)
+            return model
 
-    # Fallback: try to load with pretrained weights (may fail on compute nodes)
-    return models.inception_v3(weights=models.Inception_V3_Weights.DEFAULT)
+    raise RuntimeError(f"InceptionV3 weights not found in any cache location. Searched paths with hash {short_hash}.")
 
 
 def compute_fid(real_images: torch.Tensor, fake_images: torch.Tensor) -> float:
