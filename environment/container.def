@@ -117,19 +117,6 @@ else:
     print('CVE check pattern not found (may already be patched)')
 "
 
-    echo "=== Downloading Inception V3 weights for FID (offline compute nodes) ==="
-    mkdir -p /tmp/torch_hub/hub /tmp/torch_hub/hub/checkpoints
-    INCEPTION_URL="https://github.com/toshas/torch-fidelity/releases/download/v0.2.0/weights-inception-2015-12-05-6726825d.pth"
-    if [ ! -f /tmp/torch_hub/hub/weights-inception-2015-12-05-6726825d.pth ]; then
-        wget -q --timeout=60 "$INCEPTION_URL" -O /tmp/torch_hub/hub/weights-inception-2015-12-05-6726825d.pth \
-            && echo "  Downloaded Inception weights to /tmp/torch_hub/hub/" \
-            || echo "  WARNING: Could not download Inception weights (build has no internet)"
-    else
-        echo "  Inception weights already present"
-    fi
-    cp /tmp/torch_hub/hub/weights-inception-2015-12-05-6726825d.pth \
-       /tmp/torch_hub/hub/checkpoints/weights-inception-2015-12-05-6726825d.pth 2>/dev/null || true
-
     echo "=== Verifying environment ==="
     python3 --version
     python3 -c "import torch; print(f'PyTorch {torch.__version__}, CUDA: {torch.cuda.is_available()}')"
@@ -159,9 +146,9 @@ else:
 %environment
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
-    export HF_HOME=/home/user/data/shared/hf_cache
-    export TRANSFORMERS_CACHE=/home/user/data/shared/hf_cache
-    export TORCH_HOME=/home/user/data/shared/hf_cache/torch
-    export TORCH_HUB_DIR=/tmp/torch_hub/hub
+    export HF_HOME=/home/user/shared/hf_cache
+    export TRANSFORMERS_CACHE=/home/user/shared/hf_cache
+    export TORCH_HOME=/home/user/shared/hf_cache/torch
+    export TORCH_HUB_DIR=/home/user/shared/hf_cache/torch/hub
     export HF_HUB_OFFLINE=1
     export TRANSFORMERS_OFFLINE=1

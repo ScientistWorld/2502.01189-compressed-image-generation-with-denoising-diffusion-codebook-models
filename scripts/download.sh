@@ -166,18 +166,21 @@ python3 -c "import lpips; print('  lpips available')" 2>/dev/null || echo "  lpi
 python3 -c "import torchmetrics; print('  torchmetrics available')" 2>/dev/null || echo "  torchmetrics not installed"
 
 # ============================================================================
-# 6. Inception V3 weights for FID (torchmetrics needs these for offline FID)
-# Total: ~92 MB
+# 6. Inception V3 weights for FID (torchvision needs these for offline FID)
+# torchvision InceptionV3 downloads from download.pytorch.org
+# torch hub stores at: TORCH_HUB_DIR/inception_v3_google-{sha1_hash[:8]}.pth
+# Total: ~104 MB
 # ============================================================================
-echo "[6.5/6.5] Downloading Inception V3 weights for FID..."
-mkdir -p /home/user/shared/hf_cache/torch/hub/checkpoints
-INCEPTION_WEIGHT="weights-inception-2015-12-05-6726825d.pth"
-if [ -f "/home/user/shared/hf_cache/torch/hub/checkpoints/$INCEPTION_WEIGHT" ]; then
-    echo "  Inception weights already present"
+echo "[6/6] Downloading Inception V3 weights for FID..."
+mkdir -p /home/user/shared/hf_cache/torch/hub
+INCEPTION_URL="https://download.pytorch.org/models/inception_v3_google-0cc3c7bd.pth"
+INCEPTION_HASH_URL="9658852f"
+INCEPTION_FILE="inception_v3_google-${INCEPTION_HASH_URL}.pth"
+if [ -f "/home/user/shared/hf_cache/torch/hub/$INCEPTION_FILE" ]; then
+    echo "  Inception V3 weights already present"
 else
-    wget -nc -q "https://github.com/toshas/torch-fidelity/releases/download/v0.2.0/$INCEPTION_WEIGHT" \
-        -O "/home/user/shared/hf_cache/torch/hub/checkpoints/$INCEPTION_WEIGHT"
-    echo "  Inception weights downloaded"
+    wget -nc -q "$INCEPTION_URL" -O "/home/user/shared/hf_cache/torch/hub/$INCEPTION_FILE"
+    echo "  Inception V3 weights downloaded"
 fi
 
 echo ""
