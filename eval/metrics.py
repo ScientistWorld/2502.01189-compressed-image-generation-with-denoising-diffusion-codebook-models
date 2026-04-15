@@ -134,19 +134,55 @@ def _ensure_inception_cached():
         pass
 
 
+def _load_inception_v3():
+    """Load InceptionV3 model with pretrained weights from local cache (no internet)."""
+    import torchvision.models as models
+    import torch.nn as nn
+    import os
+    import hashlib
+
+    # Build model without pretrained weights
+    model = models.inception_v3(weights=None)
+    model.fc = nn.Identity()
+    model.aux_logits = False
+    model.eval()
+
+    # Load weights from local cache (pre-downloaded to shared HF cache)
+    try:
+        # Get the URL and compute hash to find cached file
+        w = models.Inception_V3_Weights.DEFAULT
+        url = w.url
+        url_hash = hashlib.sha1(url.encode()).hexdigest()
+        short_hash = url_hash[:8]
+
+        # Search for cached weights in known locations
+        for base in [
+            os.environ.get('TORCH_HUB_DIR', ''),
+            os.environ.get('TORCH_HOME', ''),
+            '/home/user/shared/hf_cache/torch/hub',
+            '/tmp/torch_hub/hub',
+        ]:
+            if not base:
+                continue
+            cached = os.path.join(base, f'inception_v3_google-{short_hash}.pth')
+            if os.path.exists(cached):
+                state_dict = torch.load(cached, map_location='cpu', weights_only=True)
+                model.load_state_dict(state_dict, strict=False)
+                return model
+    except Exception as e:
+        pass
+
+    # Fallback: try to load with pretrained weights (may fail on compute nodes)
+    return models.inception_v3(weights=models.Inception_V3_Weights.DEFAULT)
+
+
 def compute_fid(real_images: torch.Tensor, fake_images: torch.Tensor) -> float:
     """
-    Compute FID using torchvision InceptionV3 (pretrained weights, no internet).
+    Compute FID using torchvision InceptionV3 (pretrained weights from local cache).
     Uses batched feature extraction to avoid OOM on large patch counts.
     """
     try:
-        import torchvision.models as models
-        import torch.nn as nn
-        # Use InceptionV3 with pretrained weights (bundled with torchvision)
-        inception = models.inception_v3(weights=models.Inception_V3_Weights.DEFAULT)
-        inception.fc = nn.Identity()
-        inception.aux_logits = False
-        inception = inception.eval()
+        inception = _load_inception_v3()
         device = real_images.device
         if device.type == 'cuda':
             inception = inception.cuda()
@@ -163,11 +199,9 @@ def compute_fid(real_images: torch.Tensor, fake_images: torch.Tensor) -> float:
                 feats_list.append(f.cpu())
             return torch.cat(feats_list, dim=0)
 
-        # Extract features for real and fake images
         real_feats = get_features_batched(real_images, batch_size=32)
         fake_feats = get_features_batched(fake_images, batch_size=32)
 
-        # FID formula
         mu_real = real_feats.mean(dim=0)
         mu_fake = fake_feats.mean(dim=0)
         sigma_real = torch.cov(real_feats.T)
