@@ -36,8 +36,18 @@ if [ "$NUM_DECOMP" -lt 24 ]; then
 fi
 
 python3 << 'PYEOF'
-import sys, os, json, glob, torch, numpy as np
+import sys, os, json, glob, shutil, torch, numpy as np
 sys.path.insert(0, '/home/user')
+
+# Pre-cache Inception weights for FID (compute nodes have no internet)
+hub_dir = '/home/user/shared/hf_cache/torch/hub'
+inception_file = 'weights-inception-2015-12-05-6726825d.pth'
+inception_src = os.path.join(hub_dir, 'checkpoints', inception_file)
+inception_dst = os.path.join(hub_dir, inception_file)
+if os.path.exists(inception_src) and not os.path.exists(inception_dst):
+    os.makedirs(hub_dir, exist_ok=True)
+    shutil.copy2(inception_src, inception_dst)
+    print(f"  Pre-cached Inception weights: {inception_dst}")
 
 KODAK_DIR = '/home/user/data/shared/datasets/kodak24'
 OUTPUT_DIR = '/home/user/data/compressed/kodak24_K256_T1000/T=1000_in999-0_K=256_M=1_C=1_model=models--Manojb--stable-diffusion-2-1-base'
@@ -102,7 +112,7 @@ try:
 except Exception as e:
     print(f"LPIPS error: {e}")
 
-# FID - try torchmetrics Inception first, fall back to simplified
+# FID - try torchmetrics Inception first (pre-cached weights), fall back to simplified
 fid = -1.0
 try:
     from torchmetrics.image.fid import FrechetInceptionDistance
@@ -119,10 +129,11 @@ try:
     print(f"FID (Inception, 64x64 patches): {fid:.3f}")
 except Exception as e:
     print(f"FID Inception error: {e}")
+    # Simplified FID using mean/std comparison (no Inception needed)
     try:
-        from eval.metrics import compute_fid_patches
-        fid = float(compute_fid_patches(orig_batch.cpu(), decomp_batch.cpu(), 64))
-        print(f"FID (simplified, 64x64 patches): {fid:.3f}")
+        from eval.metrics import compute_fid_simple
+        fid = float(compute_fid_simple(orig_batch.cpu(), decomp_batch.cpu()))
+        print(f"FID (simplified mean/std): {fid:.3f}")
     except Exception as e2:
         print(f"FID simplified error: {e2}")
 
