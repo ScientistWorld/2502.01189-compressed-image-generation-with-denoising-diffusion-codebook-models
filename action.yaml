@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "DDCM compress+decompress+evaluate on Kodak24 (K=256, T=1000, BPP=0.030). Container rebuilt with torch-fidelity for proper Inception-based FID. Previous run validated PSNR=22.257 and LPIPS=0.2261 locally; this job validates on GPU with real FID."
+notes: "Decompress + evaluate only (skip compression, files exist). Previous GPU job OOMed. This job runs ~25 min: decompress 48 files (~22 min) + metrics (~3 min). Uses simplified FID to avoid OOM."
