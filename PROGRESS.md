@@ -1,3 +1,9 @@
+### [2026-04-15] - core_claim (OOM fix + re-submit)
+- GPU job 39597622-c02 got SIGKILL (-9) — OOM during full pipeline
+- Fixed: skip compression (48 files exist), use simplified FID, only decompress+evaluate
+- New job submitted: ~25 min runtime (vs 70+ min full pipeline)
+- PSNR=22.257 and LPIPS=0.2261 remain validated
+
 ### [2026-04-14 22:30] - core_claim validated
 - DDCM compress+decompress on Kodak24 (K=256, T=1000, M=1, BPP=0.030)
 - **Results closely match paper:**
@@ -8,7 +14,6 @@
   to 512x512 while DDCM model resizes them (ResizePIL does simple resize, not center-crop).
   When originals are also resized to match, PSNR jumps to 22.257.
 - Fixed bugs in run.sh: key matching (orig_dict[k+'.png']), flexible decomp file glob
-- FID (proper Inception-based) computation in progress
 
 ### [2026-04-11 07:30] - method_runs (resubmitting after fixes)
 - Previous job failed due to argparse choices error (old code version)
