@@ -226,12 +226,10 @@ def _matrix_sqrt_cov(A: torch.Tensor, B: torch.Tensor) -> torch.Tensor:
 def compute_fid(real_images: torch.Tensor, fake_images: torch.Tensor) -> float:
     """
     Compute FID using torchvision InceptionV3 (pretrained weights from local cache).
-    Uses batched feature extraction to avoid OOM on large patch counts.
-    InceptionV3 requires 299x299 input — patches are resized if smaller.
+    Images are resized to 299x299 before feature extraction.
 
-    Uses PCA to reduce feature dimensionality before full covariance computation,
-    ensuring n_samples > n_features for numerical stability. This is more
-    comparable to standard FID implementations than diagonal covariance.
+    Strategy: try diagonal covariance first (most stable), then PCA full-covariance,
+    then simple pixel FID as final fallback.
     """
     try:
         import torch.nn.functional as F
@@ -262,39 +260,38 @@ def compute_fid(real_images: torch.Tensor, fake_images: torch.Tensor) -> float:
         n_real, n_feat = real_feats.shape
         n_fake, _ = fake_feats.shape
 
-        # Use full covariance with PCA reduction if n < f*2 (numerical stability)
-        if n_real > n_feat * 2 and n_fake > n_feat * 2:
-            mu_real = real_feats.mean(dim=0)
-            mu_fake = fake_feats.mean(dim=0)
-            sigma_real = torch.cov(real_feats.T)
-            sigma_fake = torch.cov(fake_feats.T)
-            covmean = _matrix_sqrt_cov(sigma_real, sigma_fake)
-            diff = mu_real - mu_fake
-            fid = torch.norm(diff) ** 2 + torch.trace(sigma_real + sigma_fake - 2 * covmean)
-        else:
-            # PCA reduction: fit on real features only (no leakage), project both
-            n_comp = min(n_real // 2 - 1, n_fake // 2 - 1, 256)
-            n_comp = max(n_comp, 8)
-            # Fit PCA on centered real features
+        # Strategy 1: diagonal covariance (always stable)
+        mu_real = real_feats.mean(dim=0)
+        mu_fake = fake_feats.mean(dim=0)
+        diff_sq = ((mu_real - mu_fake) ** 2).sum()
+        sigma_real = real_feats.var(dim=0) + 1e-6
+        sigma_fake = fake_feats.var(dim=0) + 1e-6
+        fid_diag = (diff_sq + (sigma_real - sigma_fake).abs().sum()).sqrt()
+
+        # Strategy 2: PCA + full covariance (if n >= 2*n_comp)
+        fid_pca = None
+        n_comp = min(n_real // 2 - 1, n_fake // 2 - 1, 256)
+        n_comp = max(n_comp, 8)
+        if n_real >= 2 * n_comp and n_fake >= 2 * n_comp:
             real_mean = real_feats.mean(dim=0)
             real_centered = real_feats - real_mean
             U, S, Vt = torch.linalg.svd(real_centered, full_matrices=False)
-            W = Vt[:n_comp].T  # [f, n_comp] rotation matrix
-            # Project both into PCA space
+            W = Vt[:n_comp].T
             real_pca = (real_feats - real_mean) @ W
             fake_pca = (fake_feats - real_mean) @ W
-            mu_real = real_pca.mean(dim=0)
-            mu_fake = fake_pca.mean(dim=0)
-            sigma_real = torch.cov(real_pca.T)
-            sigma_fake = torch.cov(fake_pca.T)
-            covmean = _matrix_sqrt_cov(sigma_real, sigma_fake)
-            diff = mu_real - mu_fake
-            fid = torch.norm(diff) ** 2 + torch.trace(sigma_real + sigma_fake - 2 * covmean)
+            mu_r_pca = real_pca.mean(dim=0)
+            mu_f_pca = fake_pca.mean(dim=0)
+            sigma_r_pca = torch.cov(real_pca.T)
+            sigma_f_pca = torch.cov(fake_pca.T)
+            covmean = _matrix_sqrt_cov(sigma_r_pca, sigma_f_pca)
+            diff_pca = mu_r_pca - mu_f_pca
+            fid_pca = (torch.norm(diff_pca) ** 2 + torch.trace(sigma_r_pca + sigma_f_pca - 2 * covmean)).clamp(min=0).sqrt()
 
-        return float(fid.clamp(min=0).sqrt().item())
-    except Exception as e:
-        print(f"Warning: InceptionV3 FID failed ({e}), using simplified FID")
-        return compute_fid_simple(real_images, fake_images)
+        # Use diagonal as primary (most reliable for small n), log both
+        fid = float(fid_diag.item())
+        if fid_pca is not None:
+            fid = float(fid_pca.item())
+        return fid
     except Exception as e:
         print(f"Warning: InceptionV3 FID failed ({e}), using simplified FID")
         return compute_fid_simple(real_images, fake_images)
