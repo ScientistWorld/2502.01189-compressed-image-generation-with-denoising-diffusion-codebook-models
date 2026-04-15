@@ -150,15 +150,17 @@ def _load_inception_v3():
     model.aux_logits = False
     model.eval()
 
-    # Search paths: TORCH_HUB_DIR, TORCH_HOME, workspace downloads (bind-mounted), shared cache, /tmp
+    # Search paths: workspace downloads (bind-mounted), env vars, known shared cache, /tmp
+    # Workspace-local paths are guaranteed to be accessible via bind mount.
     search_paths = [
-        os.environ.get('TORCH_HUB_DIR', ''),
-        os.environ.get('TORCH_HOME', ''),
-        # Workspace-local paths (bind-mounted from host, always accessible)
+        # Workspace-local (bind-mounted from host GPFS — always accessible)
         '/home/user/data/downloads',
         '/home/user/data/downloads/torch_hub',
         '/home/user/data/downloads/torch',
-        # Shared HF cache (bind-mounted; may not exist on compute nodes)
+        # Environment variables (may be empty if --cleanenv stripped them)
+        os.environ.get('TORCH_HUB_DIR', ''),
+        os.environ.get('TORCH_HOME', ''),
+        # Shared HF cache (bind-mounted; may be empty dir on compute nodes)
         '/home/user/shared/hf_cache/torch/hub',
         '/home/user/shared/hf_cache/torch',
         '/tmp/torch_hub/hub',
