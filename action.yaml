@@ -1,4 +1,4 @@
-action: submit
+action: done
 gpus: 1
 test: false
 milestone: core_claim
