@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "InceptionV3 weights pre-downloaded to shared HF cache. Fixed HF_HOME/TORCH_HUB_DIR paths. Container env correct."
+notes: "FID: load InceptionV3 from cache via torch.load (no download). compute_fid_simple fallback ready."
