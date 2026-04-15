@@ -1,3 +1,8 @@
+### [2026-04-15 13:35] - container build fix
+- Scheduler rejected the job before submission because `environment/container.def` installed `uv` with pip inside `%post`.
+- Fixed `container.def` so `%post` only installs OS/apt packages.
+- Moved the optional `uv` bootstrap into `environment/setup.sh`, which is the allowed Python dependency installation phase.
+
 ### [2026-04-15 13:25] - audit found FID cache issue
 - Audited job `411a456a-19e`: the actual DDCM roundtrip ran successfully and reproduced the core distortion/rate metrics (BPP=0.030487, PSNR=22.257, LPIPS=0.2261).
 - The job did not compute paper-scale torch-fidelity FID because compute nodes have no internet and the library tried to download `weights-inception-2015-12-05-6726825d.pth`; the reported FID=2.554 came from the fallback metric and is not comparable to the paper's FID=32.031.

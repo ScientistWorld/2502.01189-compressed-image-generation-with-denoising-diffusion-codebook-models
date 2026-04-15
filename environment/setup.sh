@@ -5,6 +5,11 @@ set -euo pipefail
 
 export UV_SYSTEM_PYTHON=1
 export UV_BREAK_SYSTEM_PACKAGES=1
+export PATH="$HOME/.local/bin:$PATH"
+
+if ! command -v uv >/dev/null 2>&1; then
+    python3 -m pip install --user uv
+fi
 
 uv pip install --system \
     torch==2.5.1 \
