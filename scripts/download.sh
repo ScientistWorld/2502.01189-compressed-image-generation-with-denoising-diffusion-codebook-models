@@ -168,19 +168,24 @@ python3 -c "import torchmetrics; print('  torchmetrics available')" 2>/dev/null 
 # ============================================================================
 # 6. Inception V3 weights for FID (torchvision needs these for offline FID)
 # torchvision InceptionV3 downloads from download.pytorch.org
-# torch hub stores at: TORCH_HUB_DIR/inception_v3_google-{sha1_hash[:8]}.pth
+# We store in /home/user/data/downloads (workspace GPFS, bind-mounted in container)
+# so the weights are accessible inside the container.
 # Total: ~104 MB
 # ============================================================================
 echo "[6/6] Downloading Inception V3 weights for FID..."
-mkdir -p /home/user/shared/hf_cache/torch/hub
-INCEPTION_URL="https://download.pytorch.org/models/inception_v3_google-0cc3c7bd.pth"
-INCEPTION_HASH_URL="9658852f"
-INCEPTION_FILE="inception_v3_google-${INCEPTION_HASH_URL}.pth"
-if [ -f "/home/user/shared/hf_cache/torch/hub/$INCEPTION_FILE" ]; then
-    echo "  Inception V3 weights already present"
+mkdir -p /home/user/data/downloads
+# The filename uses the URL hash (first 8 chars of SHA1 of the download URL).
+# torchvision 0.20.1 uses URL with hash 9658852f.
+INCEPTION_URL="https://download.pytorch.org/models/inception_v3_google-9658852f.pth"
+INCEPTION_FILE="inception_v3_google-9658852f.pth"
+if [ -f "/home/user/data/downloads/$INCEPTION_FILE" ]; then
+    echo "  Inception V3 weights already present at /home/user/data/downloads/$INCEPTION_FILE"
+elif [ -f "/home/user/shared/hf_cache/torch/hub/$INCEPTION_FILE" ]; then
+    cp "/home/user/shared/hf_cache/torch/hub/$INCEPTION_FILE" "/home/user/data/downloads/$INCEPTION_FILE"
+    echo "  Copied Inception V3 weights from HF cache to workspace"
 else
-    wget -nc -q "$INCEPTION_URL" -O "/home/user/shared/hf_cache/torch/hub/$INCEPTION_FILE"
-    echo "  Inception V3 weights downloaded"
+    wget -nc -q "$INCEPTION_URL" -O "/home/user/data/downloads/$INCEPTION_FILE"
+    echo "  Inception V3 weights downloaded to /home/user/data/downloads/$INCEPTION_FILE"
 fi
 
 echo ""
