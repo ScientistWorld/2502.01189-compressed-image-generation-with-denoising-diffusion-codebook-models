@@ -112,11 +112,32 @@ def compute_lpips_batch(orig_images: torch.Tensor, rec_images: torch.Tensor,
     return float(dist.mean().item())
 
 
+def _ensure_inception_cached():
+    """Copy Inception weights to torch hub cache if not already present."""
+    try:
+        import shutil, os
+        hub_dir = os.environ.get('TORCH_HUB_DIR',
+                                os.path.join(os.environ.get('TORCH_HOME', ''), 'hub'))
+        if not hub_dir or hub_dir == '/home/user/shared/hf_cache/torch/hub':
+            hub_dir = '/home/user/shared/hf_cache/torch/hub'
+        inception_file = 'weights-inception-2015-12-05-6726825d.pth'
+        src = os.path.join(hub_dir, 'checkpoints', inception_file)
+        dst = os.path.join(hub_dir, inception_file)
+        if os.path.exists(src) and not os.path.exists(dst):
+            os.makedirs(hub_dir, exist_ok=True)
+            shutil.copy2(src, dst)
+    except Exception:
+        pass
+
+
 def compute_fid(real_images: torch.Tensor, fake_images: torch.Tensor) -> float:
     """Compute FID between real and fake image distributions."""
     if not HAS_TORCHMETRICS:
         print("Warning: torchmetrics not installed, computing simplified FID")
         return compute_fid_simple(real_images, fake_images)
+
+    # Pre-cache Inception weights (compute nodes have no internet)
+    _ensure_inception_cached()
 
     # Normalize from [-1, 1] to [0, 1]
     real_norm = (real_images + 1) / 2
@@ -133,26 +154,43 @@ def compute_fid(real_images: torch.Tensor, fake_images: torch.Tensor) -> float:
 
 
 def compute_fid_simple(real_images: torch.Tensor, fake_images: torch.Tensor,
-                       feature_dim: int = 128) -> float:
+                       patch_size: int = 64) -> float:
     """
-    Simplified FID computation using random projections as feature extractor.
-    This is a fallback when proper FID libraries aren't available.
+    Simplified FID computation using pixel-space mean/std on patches.
+    Memory-efficient fallback when proper FID libraries aren't available.
     """
-    # Flatten and normalize
-    real_flat = real_images.view(real_images.shape[0], -1).float()
-    fake_flat = fake_images.view(fake_images.shape[0], -1).float()
+    # Extract patches to reduce dimensionality
+    all_real_patches = []
+    all_fake_patches = []
 
-    # Simple mean/std comparison
+    for img in real_images:
+        patches = extract_patches(img.unsqueeze(0), patch_size)
+        all_real_patches.extend(patches)
+
+    for img in fake_images:
+        patches = extract_patches(img.unsqueeze(0), patch_size)
+        all_fake_patches.extend(patches)
+
+    real_batch = torch.cat(all_real_patches, dim=0).float()
+    fake_batch = torch.cat(all_fake_patches, dim=0).float()
+
+    # Flatten each patch to a vector
+    real_flat = real_batch.reshape(real_batch.shape[0], -1)
+    fake_flat = fake_batch.reshape(fake_batch.shape[0], -1)
+
+    # Compute mean and covariance (diagonal only for memory efficiency)
     mu_real = real_flat.mean(dim=0)
     mu_fake = fake_flat.mean(dim=0)
-    sigma_real = torch.cov(real_flat.T)
-    sigma_fake = torch.cov(fake_flat.T)
+    # Use diagonal covariance (variance per dimension) to avoid OOM
+    sigma_real = real_flat.var(dim=0) + 1e-6
+    sigma_fake = fake_flat.var(dim=0) + 1e-6
 
-    diff = mu_real - mu_fake
-    covmean = torch.sqrt(sigma_real @ sigma_fake + 1e-6 * torch.eye(diff.shape[0], device=diff.device))
+    # Simplified FID: ||mu_r - mu_f||^2 + |sigma_r - sigma_f|_1
+    diff_sq = ((mu_real - mu_fake) ** 2).sum()
+    var_diff = (sigma_real - sigma_fake).abs().sum()
 
-    fid = torch.norm(diff) ** 2 + torch.trace(sigma_real + sigma_fake - 2 * covmean)
-    return float(fid.clamp(min=0).sqrt().item())
+    fid = (diff_sq + var_diff).sqrt().item()
+    return float(fid)
 
 
 def compute_fid_patches(real_images: torch.Tensor, fake_images: torch.Tensor,
@@ -160,7 +198,7 @@ def compute_fid_patches(real_images: torch.Tensor, fake_images: torch.Tensor,
     """
     Compute FID on image patches (used for Kodak and other small datasets).
     For Kodak24 512x512, uses 64x64 patches as per paper protocol.
-    Falls back to simplified pixel-space FID if Inception is unavailable.
+    Pre-caches Inception weights; falls back to simplified FID if unavailable.
     """
     all_real_patches = []
     all_fake_patches = []
