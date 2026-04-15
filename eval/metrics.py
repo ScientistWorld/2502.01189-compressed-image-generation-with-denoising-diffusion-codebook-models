@@ -116,18 +116,20 @@ def _ensure_inception_cached():
     """Copy Inception weights to torch hub cache if not already present."""
     try:
         import shutil, os
-        hub_dir = os.environ.get('TORCH_HUB_DIR',
-                                os.path.join(os.environ.get('TORCH_HOME', ''), 'hub'))
-        if not hub_dir or hub_dir == '/home/user/shared/hf_cache/torch/hub':
-            hub_dir = '/home/user/shared/hf_cache/torch/hub'
+        hub_dir = os.environ.get('TORCH_HUB_DIR', '/tmp/torch_hub/hub')
         inception_file = 'weights-inception-2015-12-05-6726825d.pth'
-        for search_dir in [hub_dir, '/tmp/torch_hub/hub', '/home/user/shared/hf_cache/torch/hub']:
-            src = os.path.join(search_dir, 'checkpoints', inception_file)
-            dst = os.path.join(hub_dir, inception_file)
-            if os.path.exists(src) and not os.path.exists(dst):
-                os.makedirs(hub_dir, exist_ok=True)
-                shutil.copy2(src, dst)
-                break
+        dst = os.path.join(hub_dir, inception_file)
+        if os.path.exists(dst):
+            return  # Already cached
+        # Search in container-local paths, then shared HF cache
+        for search_dir in ['/tmp/torch_hub/hub', '/home/user/shared/hf_cache/torch/hub']:
+            src_checkpoints = os.path.join(search_dir, 'checkpoints', inception_file)
+            src_root = os.path.join(search_dir, inception_file)
+            for src in [src_checkpoints, src_root]:
+                if os.path.exists(src) and not os.path.exists(dst):
+                    os.makedirs(hub_dir, exist_ok=True)
+                    shutil.copy2(src, dst)
+                    return
     except Exception:
         pass
 

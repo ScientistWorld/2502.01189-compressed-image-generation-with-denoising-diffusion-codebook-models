@@ -1,10 +1,6 @@
 Bootstrap: docker
 From: nvidia/cuda:12.1.1-runtime-ubuntu22.04
 
-%files
-    /home/user/tmp/torch_cache/hub/weights-inception-2015-12-05-6726825d.pth /tmp/weights-inception-2015-12-05-6726825d.pth
-    /home/user/tmp/torch_cache/hub/checkpoints/weights-inception-2015-12-05-6726825d.pth /tmp/weights-inception-checkpoints-2015-12-05-6726825d.pth
-
 %post
     set -e
     export DEBIAN_FRONTEND=noninteractive
@@ -12,7 +8,7 @@ From: nvidia/cuda:12.1.1-runtime-ubuntu22.04
     echo "=== Installing Python 3.10 and build tools ==="
     apt-get update
     apt-get install -y --no-install-recommends \
-        python3.10 python3.10-dev python3-pip curl git
+        python3.10 python3.10-dev python3-pip curl git wget
 
     update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.10 2 || true
 
@@ -104,10 +100,9 @@ with open(filepath, 'r') as f:
 old = '''def check_torch_load_is_safe() -> None:
     if not is_torch_greater_or_equal(\"2.6\"):
         raise ValueError(
-            \"Due to a serious vulnerability issue in \`torch.load\`, even with \`weights_only=True\`, we now require users \"
-            \"to upgrade torch to at least v2.6 in order to use the function. This version restriction does not apply \"
-            \"when loading files with safetensors.\"
-            \"\\\\nSee the vulnerability report here https://nvd.nist.gov/vuln/detail/CVE-2025-32434\"
+            \"Due to a serious vulnerability issue in \`torch.load\`, even with \`weights_only=True\`, which uses the default pickle module implicitly. \"
+            \"It is possible to construct malicious pickle data which will execute arbitrary code during unpickling. \"
+            \"See the vulnerability report here https://nvd.nist.gov/vuln/detail/CVE-2025-32434\"
         )'''
 new = '''def check_torch_load_is_safe() -> None:
     # Patched: safetensors is not affected by CVE-2025-32434
@@ -121,21 +116,25 @@ else:
     print('CVE check pattern not found (may already be patched)')
 "
 
-    echo "=== Pre-caching Inception V3 weights for FID ==="
+    echo "=== Downloading Inception V3 weights for FID (offline compute nodes) ==="
     mkdir -p /tmp/torch_hub/hub /tmp/torch_hub/hub/checkpoints
-    cp /tmp/weights-inception-2015-12-05-6726825d.pth /tmp/torch_hub/hub/ 2>/dev/null || true
-    cp /tmp/weights-inception-checkpoints-2015-12-05-6726825d.pth /tmp/torch_hub/hub/checkpoints/ 2>/dev/null || true
-    echo "Inception weights cached"
+    INCEPTION_URL="https://github.com/toshas/torch-fidelity/releases/download/v0.2.0/weights-inception-2015-12-05-6726825d.pth"
+    if [ ! -f /tmp/torch_hub/hub/weights-inception-2015-12-05-6726825d.pth ]; then
+        wget -q --timeout=60 "$INCEPTION_URL" -O /tmp/torch_hub/hub/weights-inception-2015-12-05-6726825d.pth \
+            && echo "  Downloaded Inception weights to /tmp/torch_hub/hub/" \
+            || echo "  WARNING: Could not download Inception weights (build has no internet)"
+    else
+        echo "  Inception weights already present"
+    fi
+    cp /tmp/torch_hub/hub/weights-inception-2015-12-05-6726825d.pth \
+       /tmp/torch_hub/hub/checkpoints/weights-inception-2015-12-05-6726825d.pth 2>/dev/null || true
 
     echo "=== Verifying environment ==="
     python3 --version
     python3 -c "import torch; print(f'PyTorch {torch.__version__}, CUDA: {torch.cuda.is_available()}')"
     python3 -c "import safetensors; print(f'safetensors: {safetensors.__version__}')"
     echo "torch and safetensors: OK"
-    # Skip diffusers/lpips/torchmetrics import in build verification
-    # (sympy/diffusers can cause transport endpoint errors during build)
     echo "=== Environment ready ==="
-
 
     # --- Merged from setup.sh ---
     pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
@@ -143,17 +142,16 @@ else:
     # Setup script - runs in overlay on compute nodes.
     # All Python packages are pre-installed in the container via container.def %post.
     # setup.sh only sets environment variables and does a quick verification.
-    
+
     set -e
-    
+
     export HF_HUB_OFFLINE=1
     export TRANSFORMERS_OFFLINE=1
-    
+
     echo "=== Setup: Verifying environment ==="
     python3 --version
     python3 -c "import torch; print(f'PyTorch {torch.__version__}, CUDA: {torch.cuda.is_available()}')" || { echo "torch import failed"; exit 1; }
     python3 -c "import safetensors; print(f'safetensors: {safetensors.__version__}')" || { echo "safetensors import failed"; exit 1; }
-    # Skip diffusers/sympy import in verification - can cause filesystem transport errors
     echo "torch and safetensors: OK"
     echo "=== Environment ready ==="
 
