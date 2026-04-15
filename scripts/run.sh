@@ -137,7 +137,7 @@ except Exception as e:
     # Fall back to custom InceptionV3 implementation
     try:
         fid = float(compute_fid_patches(orig_batch.cpu(), decomp_batch.cpu(), patch_size=64))
-        print(f"FID (InceptionV3, 64x64 patches): {fid:.3f}")
+        print(f"FID (InceptionV3, full images 512->299, PCA full-cov): {fid:.3f}")
     except Exception as e2:
         print(f"FID Inception error: {e2}")
         try:
