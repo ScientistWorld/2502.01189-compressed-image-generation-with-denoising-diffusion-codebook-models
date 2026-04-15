@@ -132,11 +132,17 @@ def _ensure_inception_cached():
 
 
 def _load_inception_v3():
-    """Load InceptionV3 model with pretrained weights from local cache (no internet)."""
+    """Load InceptionV3 model with pretrained weights from local cache (no internet).
+
+    The weights file is pre-downloaded to the shared HF cache by download.sh.
+    We search by known filename pattern, but also handle hash-based filenames
+    for compatibility across torchvision versions.
+    """
     import torchvision.models as models
     import torch.nn as nn
     import os
     import hashlib
+    import glob as glob_module
 
     # Build model WITHOUT pretrained weights
     model = models.inception_v3(weights=None)
@@ -144,21 +150,31 @@ def _load_inception_v3():
     model.aux_logits = False
     model.eval()
 
-    # Get the URL and compute hash to find cached file
-    w = models.Inception_V3_Weights.DEFAULT
-    url = w.url
-    url_hash = hashlib.sha1(url.encode()).hexdigest()
-    short_hash = url_hash[:8]
-
-    # Search for cached weights in known locations
-    for base in [
+    # Search paths: TORCH_HUB_DIR, TORCH_HOME, known shared cache, /tmp
+    search_paths = [
         os.environ.get('TORCH_HUB_DIR', ''),
         os.environ.get('TORCH_HOME', ''),
         '/home/user/shared/hf_cache/torch/hub',
         '/home/user/shared/hf_cache/torch',
         '/tmp/torch_hub/hub',
         '/tmp',
-    ]:
+    ]
+
+    # First: try exact known filename (pre-downloaded by download.sh)
+    for base in search_paths:
+        if not base:
+            continue
+        exact = os.path.join(base, 'inception_v3_google-9658852f.pth')
+        if os.path.exists(exact):
+            state_dict = torch.load(exact, map_location='cpu', weights_only=True)
+            model.load_state_dict(state_dict, strict=False)
+            return model
+
+    # Second: try hash-based filename from current torchvision version
+    w = models.Inception_V3_Weights.DEFAULT
+    url_hash = hashlib.sha1(w.url.encode()).hexdigest()
+    short_hash = url_hash[:8]
+    for base in search_paths:
         if not base:
             continue
         cached = os.path.join(base, f'inception_v3_google-{short_hash}.pth')
@@ -167,7 +183,24 @@ def _load_inception_v3():
             model.load_state_dict(state_dict, strict=False)
             return model
 
-    raise RuntimeError(f"InceptionV3 weights not found in any cache location. Searched paths with hash {short_hash}.")
+    # Third: glob for any inception_v3_google-*.pth in search paths
+    for base in search_paths:
+        if not base:
+            continue
+        pattern = os.path.join(base, 'inception_v3_google-*.pth')
+        matches = glob_module.glob(pattern)
+        for cached in matches:
+            try:
+                state_dict = torch.load(cached, map_location='cpu', weights_only=True)
+                model.load_state_dict(state_dict, strict=False)
+                return model
+            except Exception:
+                continue
+
+    raise RuntimeError(
+        f"InceptionV3 weights not found. Searched paths: {search_paths} "
+        f"with hash {short_hash} and glob pattern 'inception_v3_google-*.pth'"
+    )
 
 
 def compute_fid(real_images: torch.Tensor, fake_images: torch.Tensor) -> float:
