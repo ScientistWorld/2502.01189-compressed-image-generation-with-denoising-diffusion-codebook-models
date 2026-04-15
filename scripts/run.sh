@@ -102,24 +102,14 @@ try:
 except Exception as e:
     print(f"LPIPS error: {e}")
 
-# FID - try torchmetrics Inception first (pre-cached weights), fall back to simplified
-fid = -1.0
+# FID - use custom InceptionV3 from local cache (no torchmetrics download)
+from eval.metrics import compute_fid_patches
 try:
-    from torchmetrics.image.fid import FrechetInceptionDistance
-    fid_metric = FrechetInceptionDistance(feature=2048)
-    orig_uint8 = ((orig_batch.cpu() + 1) / 2 * 255).clamp(0, 255).to(torch.uint8)
-    decomp_uint8 = ((decomp_batch.cpu() + 1) / 2 * 255).clamp(0, 255).to(torch.uint8)
-    # Patch-based FID for small datasets
-    for i in range(len(matched)):
-        for r in range(0, imsize-64+1, 64):
-            for c in range(0, imsize-64+1, 64):
-                fid_metric.update(orig_uint8[i:i+1, :, r:r+64, c:c+64], real=True)
-                fid_metric.update(decomp_uint8[i:i+1, :, r:r+64, c:c+64], real=False)
-    fid = float(fid_metric.compute())
-    print(f"FID (Inception, 64x64 patches): {fid:.3f}")
+    fid = float(compute_fid_patches(orig_batch.cpu(), decomp_batch.cpu(), patch_size=64))
+    print(f"FID (InceptionV3, 64x64 patches): {fid:.3f}")
 except Exception as e:
     print(f"FID Inception error: {e}")
-    # Simplified FID using mean/std comparison (no Inception needed)
+    # Simplified fallback
     try:
         from eval.metrics import compute_fid_simple
         fid = float(compute_fid_simple(orig_batch.cpu(), decomp_batch.cpu()))
