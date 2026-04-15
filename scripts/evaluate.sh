@@ -14,6 +14,7 @@ export TORCH_HOME=/home/user/data/downloads/torch
 export TORCH_HUB_DIR=/home/user/data/downloads/torch_hub
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
+export TORCH_FIDELITY_WEIGHTS=/home/user/data/downloads/torch/hub/checkpoints/weights-inception-2015-12-05-6726825d.pth
 
 EXPERIMENT="${1:-kodak24_compression}"
 ORIG_DIR="${2:-/home/user/data/downloads/kodak24}"
@@ -85,7 +86,19 @@ fid = None
 try:
     from torch_fidelity import calculate_metrics
     import torchvision.utils as vutils
+    import shutil
     from eval.metrics import extract_patches
+
+    torch_hub_dir = Path("/home/user/data/downloads/torch/hub")
+    torch_hub_ckpt = torch_hub_dir / "checkpoints"
+    torch_hub_ckpt.mkdir(parents=True, exist_ok=True)
+    torch.hub.set_dir(str(torch_hub_dir))
+    fidelity_weight = Path(os.environ["TORCH_FIDELITY_WEIGHTS"])
+    fidelity_cache = torch_hub_ckpt / fidelity_weight.name
+    if not fidelity_cache.exists() and fidelity_weight.exists():
+        shutil.copy2(fidelity_weight, fidelity_cache)
+    if not fidelity_cache.exists():
+        raise RuntimeError(f"Missing offline torch-fidelity weights: {fidelity_cache}")
 
     with tempfile.TemporaryDirectory() as tmpdir:
         real_dir = Path(tmpdir) / "real"

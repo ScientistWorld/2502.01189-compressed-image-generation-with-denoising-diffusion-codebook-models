@@ -1,3 +1,10 @@
+### [2026-04-15 13:25] - audit found FID cache issue
+- Audited job `411a456a-19e`: the actual DDCM roundtrip ran successfully and reproduced the core distortion/rate metrics (BPP=0.030487, PSNR=22.257, LPIPS=0.2261).
+- The job did not compute paper-scale torch-fidelity FID because compute nodes have no internet and the library tried to download `weights-inception-2015-12-05-6726825d.pth`; the reported FID=2.554 came from the fallback metric and is not comparable to the paper's FID=32.031.
+- Fixed the evaluator to force `torch.hub` to `/home/user/data/downloads/torch/hub` and pre-seed the verified torch-fidelity Inception weights there.
+- Updated `scripts/download.sh` so a fresh clone fetches the same torch-fidelity weights before compute submission.
+- Current milestone is held at `method_runs` pending a corrected evaluation job; expected outcome is restoration to `core_claim` if FID is now computed by torch-fidelity and the PSNR/LPIPS/BPP remain stable.
+
 ### [2026-04-15] - core_claim (OOM fix + re-submit)
 - GPU job 39597622-c02 got SIGKILL (-9) — OOM during full pipeline
 - Fixed: skip compression (48 files exist), use simplified FID, only decompress+evaluate
