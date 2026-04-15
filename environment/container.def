@@ -1,6 +1,10 @@
 Bootstrap: docker
 From: nvidia/cuda:12.1.1-runtime-ubuntu22.04
 
+%files
+    /home/user/tmp/torch_cache/hub/weights-inception-2015-12-05-6726825d.pth /tmp/weights-inception-2015-12-05-6726825d.pth
+    /home/user/tmp/torch_cache/hub/checkpoints/weights-inception-2015-12-05-6726825d.pth /tmp/weights-inception-checkpoints-2015-12-05-6726825d.pth
+
 %post
     set -e
     export DEBIAN_FRONTEND=noninteractive
@@ -117,6 +121,12 @@ else:
     print('CVE check pattern not found (may already be patched)')
 "
 
+    echo "=== Pre-caching Inception V3 weights for FID ==="
+    mkdir -p /tmp/torch_hub/hub /tmp/torch_hub/hub/checkpoints
+    cp /tmp/weights-inception-2015-12-05-6726825d.pth /tmp/torch_hub/hub/ 2>/dev/null || true
+    cp /tmp/weights-inception-checkpoints-2015-12-05-6726825d.pth /tmp/torch_hub/hub/checkpoints/ 2>/dev/null || true
+    echo "Inception weights cached"
+
     echo "=== Verifying environment ==="
     python3 --version
     python3 -c "import torch; print(f'PyTorch {torch.__version__}, CUDA: {torch.cuda.is_available()}')"
@@ -152,5 +162,7 @@ else:
     export PYTHONUNBUFFERED=1
     export HF_HOME=/home/user/data/shared/hf_cache
     export TRANSFORMERS_CACHE=/home/user/data/shared/hf_cache
+    export TORCH_HOME=/home/user/data/shared/hf_cache/torch
+    export TORCH_HUB_DIR=/tmp/torch_hub/hub
     export HF_HUB_OFFLINE=1
     export TRANSFORMERS_OFFLINE=1

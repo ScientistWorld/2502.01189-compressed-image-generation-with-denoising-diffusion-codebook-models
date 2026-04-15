@@ -121,11 +121,13 @@ def _ensure_inception_cached():
         if not hub_dir or hub_dir == '/home/user/shared/hf_cache/torch/hub':
             hub_dir = '/home/user/shared/hf_cache/torch/hub'
         inception_file = 'weights-inception-2015-12-05-6726825d.pth'
-        src = os.path.join(hub_dir, 'checkpoints', inception_file)
-        dst = os.path.join(hub_dir, inception_file)
-        if os.path.exists(src) and not os.path.exists(dst):
-            os.makedirs(hub_dir, exist_ok=True)
-            shutil.copy2(src, dst)
+        for search_dir in [hub_dir, '/tmp/torch_hub/hub', '/home/user/shared/hf_cache/torch/hub']:
+            src = os.path.join(search_dir, 'checkpoints', inception_file)
+            dst = os.path.join(hub_dir, inception_file)
+            if os.path.exists(src) and not os.path.exists(dst):
+                os.makedirs(hub_dir, exist_ok=True)
+                shutil.copy2(src, dst)
+                break
     except Exception:
         pass
 
