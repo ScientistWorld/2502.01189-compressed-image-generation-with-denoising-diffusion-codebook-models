@@ -1,5 +1,6 @@
 Bootstrap: docker
 From: nvidia/cuda:12.1.1-runtime-ubuntu22.04
+# Build timestamp: 2026-04-15 (rebuild to pick up latest eval/metrics.py)
 
 %post
     set -e
