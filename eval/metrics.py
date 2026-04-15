@@ -217,8 +217,10 @@ def compute_fid(real_images: torch.Tensor, fake_images: torch.Tensor) -> float:
     """
     Compute FID using torchvision InceptionV3 (pretrained weights from local cache).
     Uses batched feature extraction to avoid OOM on large patch counts.
+    InceptionV3 requires 299x299 input — patches are resized if smaller.
     """
     try:
+        import torch.nn.functional as F
         inception = _load_inception_v3()
         device = real_images.device
         if device.type == 'cuda':
@@ -230,6 +232,11 @@ def compute_fid(real_images: torch.Tensor, fake_images: torch.Tensor) -> float:
             feats_list = []
             for i in range(0, batch.size(0), batch_size):
                 chunk = batch[i:i+batch_size]
+                # Resize to 299x299 if needed (InceptionV3 requires 299x299)
+                _, _, h, w = chunk.shape
+                if h != 299 or w != 299:
+                    chunk = F.interpolate(chunk, size=(299, 299),
+                                         mode='bilinear', align_corners=False)
                 chunk_norm = ((chunk + 1) / 2 - mean) / std
                 with torch.no_grad():
                     f = inception(chunk_norm).reshape(chunk.size(0), -1)
