@@ -167,28 +167,31 @@ def _load_inception_v3():
         '/tmp',
     ]
 
-    # First: try exact known filename (pre-downloaded by download.sh)
-    for base in search_paths:
-        if not base:
-            continue
-        exact = os.path.join(base, 'inception_v3_google-9658852f.pth')
-        if os.path.exists(exact):
-            state_dict = torch.load(exact, map_location='cpu', weights_only=True)
-            model.load_state_dict(state_dict, strict=False)
-            return model
-
-    # Second: try hash-based filename from current torchvision version
+    # First: try exact known filename from current torchvision version
     w = models.Inception_V3_Weights.DEFAULT
     url_hash = hashlib.sha1(w.url.encode()).hexdigest()
     short_hash = url_hash[:8]
     for base in search_paths:
         if not base:
             continue
-        cached = os.path.join(base, f'inception_v3_google-{short_hash}.pth')
-        if os.path.exists(cached):
-            state_dict = torch.load(cached, map_location='cpu', weights_only=True)
+        exact = os.path.join(base, f'inception_v3_google-{short_hash}.pth')
+        if os.path.exists(exact):
+            state_dict = torch.load(exact, map_location='cpu', weights_only=True)
             model.load_state_dict(state_dict, strict=False)
             return model
+
+    # Second: try other known filenames (from older torchvision versions)
+    for base in search_paths:
+        if not base:
+            continue
+        for known_hash in ['9658852f']:
+            if known_hash == short_hash:
+                continue
+            exact = os.path.join(base, f'inception_v3_google-{known_hash}.pth')
+            if os.path.exists(exact):
+                state_dict = torch.load(exact, map_location='cpu', weights_only=True)
+                model.load_state_dict(state_dict, strict=False)
+                return model
 
     # Third: glob for any inception_v3_google-*.pth in search paths
     for base in search_paths:

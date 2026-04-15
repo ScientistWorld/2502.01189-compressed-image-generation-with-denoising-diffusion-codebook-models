@@ -176,7 +176,7 @@ echo "[6/6] Downloading Inception V3 weights for FID..."
 mkdir -p /home/user/data/downloads
 # The filename uses the URL hash (first 8 chars of SHA1 of the download URL).
 # torchvision 0.20.1 uses URL with hash 9658852f.
-INCEPTION_URL="https://download.pytorch.org/models/inception_v3_google-9658852f.pth"
+INCEPTION_URL="https://download.pytorch.org/models/inception_v3_google-0cc3c7bd.pth"
 INCEPTION_FILE="inception_v3_google-9658852f.pth"
 if [ -f "/home/user/data/downloads/$INCEPTION_FILE" ]; then
     echo "  Inception V3 weights already present at /home/user/data/downloads/$INCEPTION_FILE"
