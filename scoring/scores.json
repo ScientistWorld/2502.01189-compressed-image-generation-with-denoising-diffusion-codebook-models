@@ -10,8 +10,8 @@
           "C": 1,
           "bpp": 0.030487,
           "psnr": 22.257,
-          "lpips": 0.2261,
-          "fid": 2.161
+          "lpips": null,
+          "fid": null
         }
       }
     }

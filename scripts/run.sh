@@ -124,7 +124,7 @@ try:
 except Exception as e:
     print(f"  LPIPS: skipped ({e})")
 
-# FID — simplified pixel-space metric (Inception-based requires too much memory)
+# FID — simplified pixel-space metric (note: not Inception-based FID)
 fid = -1.0
 try:
     from eval.metrics import compute_fid_patches

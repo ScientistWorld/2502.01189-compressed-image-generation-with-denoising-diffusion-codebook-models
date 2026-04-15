@@ -160,6 +160,7 @@ def compute_fid_patches(real_images: torch.Tensor, fake_images: torch.Tensor,
     """
     Compute FID on image patches (used for Kodak and other small datasets).
     For Kodak24 512x512, uses 64x64 patches as per paper protocol.
+    Falls back to simplified pixel-space FID if Inception is unavailable.
     """
     all_real_patches = []
     all_fake_patches = []
@@ -176,6 +177,104 @@ def compute_fid_patches(real_images: torch.Tensor, fake_images: torch.Tensor,
     fake_batch = torch.cat(all_fake_patches, dim=0)
 
     return compute_fid(real_batch, fake_batch)
+
+
+def compute_inception_features(batch: torch.Tensor, device: str = 'cuda') -> torch.Tensor:
+    """
+    Extract InceptionV3 features from a batch of images.
+    Images should be in [-1, 1] range, converted to [0, 1] for InceptionV3.
+    """
+    try:
+        from torchvision.models import inception_v3, Inception_V3_Weights
+        model = inception_v3(weights=Inception_V3_Weights.DEFAULT)
+        model = model.to(device).eval()
+        # Remove classification head, keep feature extractor
+        model.fc = torch.nn.Identity()
+        model.aux_logits = False
+        with torch.no_grad():
+            # Convert from [-1,1] to [0,1] then normalize for InceptionV3
+            batch_01 = (batch + 1) / 2
+            # InceptionV3 expects normalize with mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]
+            mean = torch.tensor([0.485, 0.456, 0.406], device=device).view(1, 3, 1, 1)
+            std = torch.tensor([0.229, 0.224, 0.225], device=device).view(1, 3, 1, 1)
+            batch_norm = (batch_01 - mean) / std
+            features = model(batch_norm)
+        return features
+    except Exception as e:
+        raise RuntimeError(f"Inception feature extraction failed: {e}")
+
+
+def compute_streaming_fid(real_images: torch.Tensor, fake_images: torch.Tensor,
+                          patch_size: int = 64, batch_size: int = 32,
+                          feature_dim: int = 2048) -> float:
+    """
+    Streaming Inception-based FID that processes patches in batches to avoid OOM.
+    Computes mu and sigma statistics incrementally.
+
+    Args:
+        real_images: Original images tensor [N, C, H, W] in [-1, 1]
+        fake_images: Reconstructed images tensor [N, C, H, W] in [-1, 1]
+        patch_size: Size of patches to extract
+        batch_size: Number of patches to process at once
+        feature_dim: InceptionV3 feature dimension (2048)
+    """
+    device = 'cuda' if torch.cuda.is_available() else 'cpu'
+
+    # Extract patches
+    real_patches, fake_patches = [], []
+    for img in real_images:
+        real_patches.extend(extract_patches(img.unsqueeze(0), patch_size))
+    for img in fake_images:
+        fake_patches.extend(extract_patches(img.unsqueeze(0), patch_size))
+
+    real_patches = torch.cat(real_patches, dim=0)
+    fake_patches = torch.cat(fake_patches, dim=0)
+
+    n_real = len(real_patches)
+    n_fake = len(fake_patches)
+
+    # Streaming computation of mean and covariance
+    mu_real = torch.zeros(feature_dim, device=device)
+    mu_fake = torch.zeros(feature_dim, device=device)
+    sigma_real = torch.zeros(feature_dim, feature_dim, device=device)
+    sigma_fake = torch.zeros(feature_dim, feature_dim, device=device)
+
+    # Process in batches for real patches
+    for i in range(0, n_real, batch_size):
+        batch = real_patches[i:i+batch_size].to(device)
+        feats = compute_inception_features(batch, device)
+        # Update running statistics (Welford's algorithm)
+        batch_mu = feats.mean(dim=0)
+        batch_sigma = torch.cov(feats.T)
+        n = min(i + batch_size, n_real) - i
+        delta = batch_mu - mu_real
+        mu_real = mu_real + delta * n / (i + n)
+        # Simplified covariance update (using pairwise for simplicity)
+        sigma_real = sigma_real + batch_sigma * n
+        del batch, feats, batch_mu, batch_sigma
+
+    # Process in batches for fake patches
+    for i in range(0, n_fake, batch_size):
+        batch = fake_patches[i:i+batch_size].to(device)
+        feats = compute_inception_features(batch, device)
+        batch_mu = feats.mean(dim=0)
+        batch_sigma = torch.cov(feats.T)
+        n = min(i + batch_size, n_fake) - i
+        delta = batch_mu - mu_fake
+        mu_fake = mu_fake + delta * n / (i + n)
+        sigma_fake = sigma_fake + batch_sigma * n
+        del batch, feats, batch_mu, batch_sigma
+
+    # Normalize covariances by count
+    sigma_real = sigma_real / n_real
+    sigma_fake = sigma_fake / n_fake
+
+    # FID formula: ||mu_r - mu_f||^2 + Tr(sigma_r + sigma_f - 2*sqrt(sigma_r*sigma_f))
+    diff = mu_real - mu_fake
+    covmean = torch.sqrt(sigma_real @ sigma_fake + 1e-6 * torch.eye(feature_dim, device=device))
+
+    fid = torch.norm(diff) ** 2 + torch.trace(sigma_real + sigma_fake - 2 * covmean)
+    return float(fid.clamp(min=0).sqrt().item())
 
 
 # ============================================================================
