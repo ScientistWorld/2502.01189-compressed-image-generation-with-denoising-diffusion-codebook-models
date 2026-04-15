@@ -11,6 +11,8 @@ echo "Hostname: $(hostname)"
 
 export HF_HOME=/home/user/data/shared/hf_cache
 export TRANSFORMERS_CACHE=$HF_HOME
+export TORCH_HOME=/home/user/shared/hf_cache/torch
+export TORCH_HUB_DIR=/home/user/shared/hf_cache/torch/hub
 export PYTHONUNBUFFERED=1
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1

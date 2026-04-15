@@ -165,5 +165,20 @@ python3 -c "import timm; print('  timm available')" 2>/dev/null || echo "  timm 
 python3 -c "import lpips; print('  lpips available')" 2>/dev/null || echo "  lpips not installed"
 python3 -c "import torchmetrics; print('  torchmetrics available')" 2>/dev/null || echo "  torchmetrics not installed"
 
+# ============================================================================
+# 6. Inception V3 weights for FID (torchmetrics needs these for offline FID)
+# Total: ~92 MB
+# ============================================================================
+echo "[6.5/6.5] Downloading Inception V3 weights for FID..."
+mkdir -p /home/user/shared/hf_cache/torch/hub/checkpoints
+INCEPTION_WEIGHT="weights-inception-2015-12-05-6726825d.pth"
+if [ -f "/home/user/shared/hf_cache/torch/hub/checkpoints/$INCEPTION_WEIGHT" ]; then
+    echo "  Inception weights already present"
+else
+    wget -nc -q "https://github.com/toshas/torch-fidelity/releases/download/v0.2.0/$INCEPTION_WEIGHT" \
+        -O "/home/user/shared/hf_cache/torch/hub/checkpoints/$INCEPTION_WEIGHT"
+    echo "  Inception weights downloaded"
+fi
+
 echo ""
 echo "=== Download Complete ==="

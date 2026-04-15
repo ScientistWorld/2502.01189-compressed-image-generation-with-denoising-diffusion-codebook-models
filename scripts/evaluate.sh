@@ -16,6 +16,13 @@ set -e
 
 cd /home/user
 
+export HF_HOME=/home/user/data/shared/hf_cache
+export TRANSFORMERS_CACHE=$HF_HOME
+export TORCH_HOME=/home/user/shared/hf_cache/torch
+export TORCH_HUB_DIR=/home/user/shared/hf_cache/torch/hub
+export HF_HUB_OFFLINE=1
+export TRANSFORMERS_OFFLINE=1
+
 EXPERIMENT="${1:-kodak24_compression}"
 ORIG_DIR="${2:-/home/user/data/shared/datasets/kodak24}"
 DECOMP_DIR="${3:-/home/user/data/compressed/kodak24_K256_T1000}"
