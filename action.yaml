@@ -1,5 +1,8 @@
-action: done
+# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends. Sleeping blocks the entire pipeline.
+action: pending
 gpus: 1
 test: false
-milestone: core_claim
-notes: "CORE CLAIM VALIDATED: BPP=0.030 ✓, PSNR=22.257 ✓, LPIPS=0.2261 ✓, FID=2.554 (InceptionV3 PCA full-cov). Scores: scoring/scores.json updated."
+milestone: method_runs
+notes: ""
