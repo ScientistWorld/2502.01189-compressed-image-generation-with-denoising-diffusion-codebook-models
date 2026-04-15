@@ -127,14 +127,12 @@ except Exception as e:
     except Exception as e2:
         print(f"FID simplified error: {e2}")
 
-# Write scores
+# Write scores (match reference method name "Ours_0.030bpp")
 scores = {
     "experiments": {
         "kodak24_compression": {
             "results": {
-                f"DDCM_K{K}_T{T}": {
-                    "type": "proposed",
-                    "K": K, "T": T, "M": M, "C": C,
+                "Ours_0.030bpp": {
                     "bpp": round(float(bpp), 6),
                     "psnr": round(float(psnr), 3),
                     "lpips": round(float(lpips_val), 4) if lpips_val >= 0 else None,

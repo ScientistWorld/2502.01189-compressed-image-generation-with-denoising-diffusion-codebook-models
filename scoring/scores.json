@@ -2,7 +2,7 @@
   "experiments": {
     "kodak24_compression": {
       "results": {
-        "DDCM_K256_T1000": {
+        "Ours_0.030bpp": {
           "bpp": 0.030487,
           "psnr": 22.257,
           "lpips": 0.2261,
