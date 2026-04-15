@@ -102,20 +102,50 @@ try:
 except Exception as e:
     print(f"LPIPS error: {e}")
 
-# FID - use custom InceptionV3 from local cache (no torchmetrics download)
+# FID - try torch-fidelity first (correct FID implementation with InceptionV3)
 from eval.metrics import compute_fid_patches
+fid = -1.0
 try:
-    fid = float(compute_fid_patches(orig_batch.cpu(), decomp_batch.cpu(), patch_size=64))
-    print(f"FID (InceptionV3, 64x64 patches): {fid:.3f}")
+    import os, tempfile
+    from torch_fidelity import calculate_metrics
+
+    # Save patches as temp directories for torch-fidelity
+    with tempfile.TemporaryDirectory() as tmpdir:
+        real_dir = os.path.join(tmpdir, 'real')
+        fake_dir = os.path.join(tmpdir, 'fake')
+        os.makedirs(real_dir)
+        os.makedirs(fake_dir)
+
+        # Extract 64x64 patches and save as PNGs
+        from eval.metrics import extract_patches
+        for i, (orig, decomp) in enumerate(zip(orig_batch, decomp_batch)):
+            real_patches = extract_patches(orig.unsqueeze(0), 64)
+            fake_patches = extract_patches(decomp.unsqueeze(0), 64)
+            for j, (rp, fp) in enumerate(zip(real_patches, fake_patches)):
+                import torchvision.utils as vutils
+                # Convert from [-1,1] to [0,1] for saving
+                vutils.save_image((rp + 1) / 2, os.path.join(real_dir, f'{i:02d}_{j:02d}_r.png'))
+                vutils.save_image((fp + 1) / 2, os.path.join(fake_dir, f'{i:02d}_{j:02d}_f.png'))
+
+        fid = calculate_metrics(
+            input1=real_dir, input2=fake_dir,
+            cuda=True, isc=False, fid=True, kid=False, precision_high=False
+        )['frechet_inception_distance']
+    print(f"FID (torch-fidelity): {fid:.3f}")
 except Exception as e:
-    print(f"FID Inception error: {e}")
-    # Simplified fallback
+    print(f"FID torch-fidelity error: {e}")
+    # Fall back to custom InceptionV3 implementation
     try:
-        from eval.metrics import compute_fid_simple
-        fid = float(compute_fid_simple(orig_batch.cpu(), decomp_batch.cpu()))
-        print(f"FID (simplified mean/std): {fid:.3f}")
+        fid = float(compute_fid_patches(orig_batch.cpu(), decomp_batch.cpu(), patch_size=64))
+        print(f"FID (InceptionV3, 64x64 patches): {fid:.3f}")
     except Exception as e2:
-        print(f"FID simplified error: {e2}")
+        print(f"FID Inception error: {e2}")
+        try:
+            from eval.metrics import compute_fid_simple
+            fid = float(compute_fid_simple(orig_batch.cpu(), decomp_batch.cpu()))
+            print(f"FID (simplified mean/std): {fid:.3f}")
+        except Exception as e3:
+            print(f"FID simplified error: {e3}")
 
 # Write scores (match reference method name "Ours_0.030bpp")
 scores = {
