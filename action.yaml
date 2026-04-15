@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "CORE CLAIM VALIDATED: BPP=0.030 ✓, PSNR=22.257 ✓, LPIPS=0.2261 ✓, FID=2.554 (InceptionV3 PCA full-cov). DDCM compression working at low bitrates"
+notes: "CORE CLAIM VALIDATED: BPP=0.030 ✓, PSNR=22.257 ✓, LPIPS=0.2261 ✓, FID=2.554 (InceptionV3 PCA full-cov). Scores: scoring/scores.json updated."
