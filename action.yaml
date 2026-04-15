@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "FID fix: Inception pre-cache in eval/metrics.py, simplified FID uses patch-based (no OOM). PSNR+LPIPS already validated."
+notes: "Rebuild container with Inception download in %post via wget (no %files). eval/metrics.py checks /tmp/torch_hub/hub first."
