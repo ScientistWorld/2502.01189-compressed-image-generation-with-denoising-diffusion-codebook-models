@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
-test: true
+test: false
 milestone: core_claim
-notes: "FID: use torchvision InceptionV3 pretrained weights (no download). Batched feature extraction avoids OOM. PSNR+LPIPS validated."
+notes: "InceptionV3 weights pre-downloaded to shared HF cache. Fixed HF_HOME/TORCH_HUB_DIR paths. Container env correct."
