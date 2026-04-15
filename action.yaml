@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Decompress + evaluate only (skip compression, files exist). Previous GPU job OOMed. This job runs ~25 min: decompress 48 files (~22 min) + metrics (~3 min). Uses simplified FID to avoid OOM."
+notes: "Decompress+evaluate GPU job. Skip compression (files exist), simplified FID. ~25 min runtime."
