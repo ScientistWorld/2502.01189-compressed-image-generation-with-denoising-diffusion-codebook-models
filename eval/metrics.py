@@ -121,12 +121,12 @@ def _ensure_inception_cached():
         dst = os.path.join(hub_dir, inception_file)
         if os.path.exists(dst):
             return  # Already cached
-        # Search in container-local paths, then shared HF cache
-        for search_dir in ['/tmp/torch_hub/hub', '/home/user/shared/hf_cache/torch/hub']:
+        # Search in shared HF cache (bind-mounted) first, then container-local
+        for search_dir in ['/home/user/shared/hf_cache/torch/hub', '/tmp/torch_hub/hub']:
             src_checkpoints = os.path.join(search_dir, 'checkpoints', inception_file)
             src_root = os.path.join(search_dir, inception_file)
             for src in [src_checkpoints, src_root]:
-                if os.path.exists(src) and not os.path.exists(dst):
+                if os.path.exists(src):
                     os.makedirs(hub_dir, exist_ok=True)
                     shutil.copy2(src, dst)
                     return
@@ -135,26 +135,50 @@ def _ensure_inception_cached():
 
 
 def compute_fid(real_images: torch.Tensor, fake_images: torch.Tensor) -> float:
-    """Compute FID between real and fake image distributions."""
-    if not HAS_TORCHMETRICS:
-        print("Warning: torchmetrics not installed, computing simplified FID")
+    """
+    Compute FID using torchvision InceptionV3 (pretrained weights, no internet).
+    Uses batched feature extraction to avoid OOM on large patch counts.
+    """
+    try:
+        import torchvision.models as models
+        import torch.nn as nn
+        # Use InceptionV3 with pretrained weights (bundled with torchvision)
+        inception = models.inception_v3(weights=models.Inception_V3_Weights.DEFAULT)
+        inception.fc = nn.Identity()
+        inception.aux_logits = False
+        inception = inception.eval()
+        device = real_images.device
+        if device.type == 'cuda':
+            inception = inception.cuda()
+        mean = torch.tensor([0.485, 0.456, 0.406], device=device).view(1, 3, 1, 1)
+        std = torch.tensor([0.229, 0.224, 0.225], device=device).view(1, 3, 1, 1)
+
+        def get_features_batched(batch, batch_size=32):
+            feats_list = []
+            for i in range(0, batch.size(0), batch_size):
+                chunk = batch[i:i+batch_size]
+                chunk_norm = ((chunk + 1) / 2 - mean) / std
+                with torch.no_grad():
+                    f = inception(chunk_norm).reshape(chunk.size(0), -1)
+                feats_list.append(f.cpu())
+            return torch.cat(feats_list, dim=0)
+
+        # Extract features for real and fake images
+        real_feats = get_features_batched(real_images, batch_size=32)
+        fake_feats = get_features_batched(fake_images, batch_size=32)
+
+        # FID formula
+        mu_real = real_feats.mean(dim=0)
+        mu_fake = fake_feats.mean(dim=0)
+        sigma_real = torch.cov(real_feats.T)
+        sigma_fake = torch.cov(fake_feats.T)
+        diff = mu_real - mu_fake
+        covmean = torch.sqrt(sigma_real @ sigma_fake + 1e-6 * torch.eye(diff.size(0)))
+        fid = torch.norm(diff) ** 2 + torch.trace(sigma_real + sigma_fake - 2 * covmean)
+        return float(fid.clamp(min=0).sqrt().item())
+    except Exception as e:
+        print(f"Warning: InceptionV3 FID failed ({e}), using simplified FID")
         return compute_fid_simple(real_images, fake_images)
-
-    # Pre-cache Inception weights (compute nodes have no internet)
-    _ensure_inception_cached()
-
-    # Normalize from [-1, 1] to [0, 1]
-    real_norm = (real_images + 1) / 2
-    fake_norm = (fake_images + 1) / 2
-
-    # Convert to uint8
-    real_uint8 = (real_norm.clamp(0, 1) * 255).to(torch.uint8)
-    fake_uint8 = (fake_norm.clamp(0, 1) * 255).to(torch.uint8)
-
-    fid = FrechetInceptionDistance(feature=2048)
-    fid.update(real_uint8, real=True)
-    fid.update(fake_uint8, real=False)
-    return float(fid.compute().item())
 
 
 def compute_fid_simple(real_images: torch.Tensor, fake_images: torch.Tensor,
