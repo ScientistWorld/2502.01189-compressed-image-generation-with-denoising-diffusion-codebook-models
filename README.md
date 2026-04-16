@@ -22,25 +22,40 @@ This paper introduces Denoising Diffusion Codebook Models (DDCM), which modify t
 
 ## Research Question
 
-How can we produce high-quality image samples from a generative diffusion model along with their **losslessly compressed bitstream representations**, without requiring additional training or fine-tuning of the diffusion model itself?
+How can natural images be represented at extremely low bitrates while preserving both perceptual realism and recognizable fidelity to the original image?
 
-Specifically, standard Denoising Diffusion Probabilistic Models (DDPMs) use continuous Gaussian noise during their reverse sampling process, which yields an unbounded representation space — every generated image has a unique noise vector that cannot be efficiently compressed or stored. The research question is: can we restrict the sampling process to choose noise from a **finite, discrete codebook** while maintaining generation quality? And if so, can this discrete sampling enable **compressed image generation** where every output image comes with a compact bitstream?
+This gym treats the task as image compression. A method receives RGB input images and must produce:
+
+1. A compact representation containing all information needed for decoding.
+2. A reconstructed RGB image decoded from that representation.
+
+The method may use learned models, generative priors, classical codecs, or other compression strategies. Success is measured only by the shared evaluation protocol, not by any particular implementation style.
 
 ## Why It Matters
 
-- **Image compression**: Producing compressed representations alongside generated images enables efficient storage and transmission, especially for generative-model-based codecs.
-- **Compressed conditional generation**: Many downstream tasks (restoration, editing, synthesis) require both high-quality outputs and compact representations — a unified framework would be valuable.
-- **Representational efficiency**: Understanding whether the continuous Gaussian space is redundant could lead to more efficient generative models.
+At very low bitrates, conventional distortion-focused compression can remove structure and texture that matter perceptually, while purely realistic generation can ignore the source image. Useful perceptual compression must balance all three sides of the rate-perception-distortion tradeoff:
+
+- **Rate**: the compressed representation must stay small.
+- **Perception**: reconstructions should look like natural images from the same distribution.
+- **Distortion**: reconstructions should remain faithful to their source images.
+
+## Inputs and Outputs
+
+- **Input**: natural RGB images from the benchmark dataset.
+- **Compressed output**: a bitstream or equivalent metadata sufficient to reproduce the reconstruction without access to the original image.
+- **Decoded output**: reconstructed RGB images saved in the format expected by the evaluation scripts.
+
+Any side information needed by the decoder must be counted in the reported bitrate unless it is an explicitly fixed public resource available to all methods before seeing the test images.
 
 ## Success Criteria
 
 A successful solution should:
 
-1. **Maintain sample quality**: The compressed sampling process should produce images whose perceptual quality (measured by FID) is comparable to standard DDPM sampling on the same pre-trained model.
-2. **Produce compact bitstreams**: The compressed representation should have a bits-per-pixel (BPP) rate competitive with or better than existing perceptual compression methods.
-3. **Support reconstruction**: The compressed bitstream should allow lossless reconstruction of the generated image (or near-lossless for lossy compression settings).
-4. **Work with pre-trained models**: The approach should be applicable to any pre-trained DDPM without requiring fine-tuning.
-5. **Scale to real images**: Beyond generation, the method should compress real input images effectively, achieving good rate-perception-distortion tradeoffs.
+1. Achieve low perceptual distance from the benchmark image distribution.
+2. Preserve enough source-image fidelity to avoid realistic but unrelated reconstructions.
+3. Keep the bitrate at or below the target operating point.
+4. Decode deterministically from the compressed representation and fixed public resources.
+5. Work on the standard natural-image benchmark without using private data, paid APIs, or hidden side channels.
 
 ---
 
@@ -101,60 +116,49 @@ To achieve higher bitrates, refine each noise vector as a convex combination of 
 
 # Evaluation
 
-How success is measured for image compression and compressed image generation.
+This environment evaluates low-bitrate image compression on natural images. The protocol is method-agnostic: any approach can be scored if it writes reconstructed images and reports a comparable compressed size.
+
+## Primary Benchmark
+
+The active reproduced benchmark is Kodak24 at 512x512 resolution. The evaluation uses the original images as references and reconstructed images produced by the candidate method.
+
+The expected reconstruction naming convention is:
+
+```text
+<image_id>_decomp.png
+```
+
+For example, `kodim01_decomp.png` is the reconstruction for `kodim01.png`.
 
 ## Metrics
 
-### Perceptual Quality
-- **FID (Fréchet Inception Distance)**: Lower is better. Measures the distance between distributions of real and generated images in Inception-v3 feature space. Standard metric for evaluating generative model quality.
-- **NIQE (Natural Image Quality Evaluator)**: Lower is better. No-reference perceptual quality metric.
-
-### Distortion
-- **PSNR (Peak Signal-to-Noise Ratio)**: Higher is better. Measures pixel-level fidelity to the original image.
-- **LPIPS (Learned Perceptual Image Patch Similarity)**: Lower is better. Perceptual similarity using deep feature distances.
-
 ### Compression Efficiency
-- **BPP (Bits Per Pixel)**: Lower is better for compression. The number of bits required to represent each pixel of the compressed image.
-  - Computed as: `(T - 1) * log2(K) / (H * W)` for the standard scheme
-  - Where T = number of diffusion timesteps, K = codebook size, H,W = image dimensions
 
-### Rate-Perception-Distortion Tradeoff
-- The key tradeoff in perceptual compression: at a given bitrate (BPP), better perceptual quality (lower FID) and lower distortion (higher PSNR, lower LPIPS) are both desirable.
-- Methods should dominate competitors on this tradeoff — achieving both better perception and better distortion at the same bitrate.
+- **BPP (bits per pixel)**: lower is better. This must include all per-image information required to decode the reconstruction. If a method uses a fixed public decoder or model, those fixed resources do not count toward per-image BPP, but any image-specific metadata does.
 
-## Baselines and Targets
+### Perceptual Quality
 
-**Target (from published results)**:
-- At ~0.03 BPP on Kodak24: FID ~29, PSNR ~22.5, LPIPS ~0.19
-- At ~0.05 BPP on Kodak24: FID ~25.6, PSNR ~23, LPIPS ~0.16
-- At ~0.1 BPP on Kodak24: FID ~24.2, PSNR ~23.6, LPIPS ~0.14
+- **FID (Frechet Inception Distance)**: lower is better. For Kodak24 this gym uses patch-based FID so the small 24-image benchmark still yields a usable distributional comparison.
 
-**Reference baselines** (should be competitive):
-- BPG: Traditional codec, struggles on perceptual quality
-- HiFiC: GAN-based compression, strong perceptual quality but larger models
-- PSC (Posterior Sampling Codec): DDM-based, shares pretrained model approach
-- PerCo (SD): Fine-tuned Stable Diffusion for compression
-- ILLM: Diffusion-based with implicit likelihood models
+### Reconstruction Fidelity
 
-## Evaluation Protocol
+- **PSNR (Peak Signal-to-Noise Ratio)**: higher is better. Measures pixel-level fidelity to the source image.
+- **LPIPS (Learned Perceptual Image Patch Similarity)**: lower is better. Measures perceptual similarity between each source image and reconstruction.
 
-### Core Compression Experiment
-1. **Dataset**: Kodak24 (24 images, 512×512) as the primary benchmark. Additional evaluation on DIV2K (512×512 crops) and CLIC2020.
-2. **Reference**: Use the entire dataset as reference for FID computation.
-3. **Evaluation**: For each test image:
-   - Compress the image to a bitstream at a target BPP
-   - Decompress to produce the reconstructed image
-   - Measure: BPP (actual), FID (against original), PSNR, LPIPS
-4. **BPP control**: Vary BPP by adjusting K (codebook size) and T (timesteps used)
-5. **FID computation**: Use the full dataset as reference distribution for patch-based FID
+## Active Evaluation Flow
 
-### Comparison
-- Compare against published baselines at similar BPP levels
-- The key comparison is the rate-perception-distortion curve: at each BPP level, which method achieves better perceptual quality (FID) and distortion (PSNR/LPIPS)?
+1. Ensure the benchmark images are available under `data/downloads/`.
+2. Run a candidate method to produce reconstructed PNG files.
+3. Run `scripts/evaluate.sh`, which calls only code under `eval/`.
+4. Read `scoring/scores.json` for the reproduced metrics.
 
-### Notes
-- For patch-based FID (used for Kodak, DIV2K patches), extract patches from each image and compare against reference patches from the same dataset
-- Results should be reported as tables or curves showing BPP vs FID, BPP vs PSNR, BPP vs LPIPS
+The evaluation script can also score precomputed reconstructions by passing explicit original and reconstructed directories. This keeps the scorer reusable for future methods that do not share the paper implementation.
+
+## Scoring Interpretation
+
+The active scored experiment is `kodak24_compression`. The primary metric is FID, with PSNR and LPIPS acting as fidelity checks and BPP acting as the compression constraint. A genuine improvement should improve perceptual quality or fidelity without hiding extra information in the compressed representation or increasing the bitrate outside the target operating point.
+
+Reference-only entries in `scoring/reference.json` document additional paper results for context. They are not part of the active gym score until a future run adds corresponding reproduced results to `scoring/scores.json`.
 
 ---
 
@@ -1142,6 +1146,108 @@ How success is measured for image compression and compressed image generation.
 
 <details>
 <summary>Progress Log</summary>
+
+### [2026-04-16 05:05] - core_claim_plus
+- Job `1c24317a-07f` completed the resumed K=1024 Kodak24 DDCM run and evaluated all 24 images.
+- Additional setting result: BPP 0.038109, PSNR 22.653, LPIPS 0.1949, FID 39.948. This improves PSNR, LPIPS, and FID over the verified K=256 result while using a higher bitrate, matching the expected DDCM rate-quality trend.
+- Kept `scoring/scores.json` limited to paper-reference method keys so `validate.py --compare` passes; stored the non-reference K=1024 sweep in `scoring/exploratory_scores.json`.
+
+### [2026-04-16 04:42] - core_claim
+- Job `180b9ba5-755` timed out after partially completing the K=1024 Kodak24 expansion: 21 of 24 compressed bitstreams exist, but no K=1024 evaluation score was produced.
+- Added resumability to compression and decompression so the next job skips completed files and finishes the incomplete K=1024 setting.
+- Current verified milestone remains `core_claim`; the follow-up job is a continuation toward `core_claim_plus`.
+
+### [2026-04-16 03:36] - core_claim
+- Audited the existing workspace after the milestone reset and confirmed the reproduced K=256 Kodak24 result still passes `validate.py --compare`.
+- Fixed the evaluation script so reproduced BPP and method keys are computed from the actual K/T/M/C settings instead of hardcoded to the minimum K=256 run.
+- Prepared a follow-up K=1024 Kodak24 DDCM job to add another compression setting; current verified milestone remains `core_claim` until that job finishes.
+
+### [2026-04-16 03:55] - core_claim
+- Confirmed the corrected offline Kodak24 evaluation job completed successfully on compute nodes.
+- Reproduced the DDCM low-rate Kodak24 setting with BPP 0.030487, PSNR 22.197, LPIPS 0.2219, and FID 41.537.
+- PSNR and LPIPS match the paper's 0.030 BPP result closely; FID remains worse than the paper's 32.031 but is on the same patch-FID evaluation path and remains in the range of low-rate perceptual baselines.
+- Made the single-entry initial codebook for x_T explicit in the implementation so compression/decompression follows the paper's K=1 C_{T+1} convention.
+
+### [2026-04-15 13:25] - method_runs
+- Audited the prior `core_claim` run and confirmed the DDCM method executed end-to-end on Kodak24 with BPP 0.030487, PSNR 22.257, and LPIPS 0.2261.
+- Found the FID score was produced by a fallback after `torch-fidelity` attempted a compute-node download, so the paper-scale FID evidence still needs a corrected offline rerun.
+- Cached the verified torch-fidelity Inception weights and patched `scripts/evaluate.sh` plus `scripts/download.sh` to use them offline.
+- Fixed the container build by removing pip installation from `container.def`; Python package setup now stays in `environment/setup.sh`.
+
+### [2026-04-15 13:20] - core_claim
+- Existing DDCM Kodak24 low-rate run produced BPP 0.030487, PSNR 22.257, LPIPS 0.2261.
+- Portable scripts now rerun the same K=256, T=1000, M=1 setting from `data/downloads`.
+
+</details>
+
+### Iteration 6: gpt-5.4 (verifier)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 13m | **GPU**: 0.0h
+- **Jobs**: 73 total (27 completed, 25 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-16 05:39] - core_claim_plus
+- Final verification kept the milestone at `core_claim_plus`.
+- Fixed from-scratch-facing documentation so `briefing/problem.md`, `briefing/evaluation.md`, and `scoring/EXPERIMENTS.md` describe the task and metrics without leaking the paper method.
+- Rechecked URL accessibility, split independence, import separation, shared-path portability, and `python3 validate.py --compare`; all checks pass.
+
+### [2026-04-16 05:05] - core_claim_plus
+- Job `1c24317a-07f` completed the resumed K=1024 Kodak24 DDCM run and evaluated all 24 images.
+- Additional setting result: BPP 0.038109, PSNR 22.653, LPIPS 0.1949, FID 39.948. This improves PSNR, LPIPS, and FID over the verified K=256 result while using a higher bitrate, matching the expected DDCM rate-quality trend.
+- Kept `scoring/scores.json` limited to paper-reference method keys so `validate.py --compare` passes; stored the non-reference K=1024 sweep in `scoring/exploratory_scores.json`.
+
+### [2026-04-16 04:42] - core_claim
+- Job `180b9ba5-755` timed out after partially completing the K=1024 Kodak24 expansion: 21 of 24 compressed bitstreams exist, but no K=1024 evaluation score was produced.
+- Added resumability to compression and decompression so the next job skips completed files and finishes the incomplete K=1024 setting.
+- Current verified milestone remains `core_claim`; the follow-up job is a continuation toward `core_claim_plus`.
+
+### [2026-04-16 03:36] - core_claim
+- Audited the existing workspace after the milestone reset and confirmed the reproduced K=256 Kodak24 result still passes `validate.py --compare`.
+- Fixed the evaluation script so reproduced BPP and method keys are computed from the actual K/T/M/C settings instead of hardcoded to the minimum K=256 run.
+- Prepared a follow-up K=1024 Kodak24 DDCM job to add another compression setting; current verified milestone remains `core_claim` until that job finishes.
+
+### [2026-04-16 03:55] - core_claim
+- Confirmed the corrected offline Kodak24 evaluation job completed successfully on compute nodes.
+- Reproduced the DDCM low-rate Kodak24 setting with BPP 0.030487, PSNR 22.197, LPIPS 0.2219, and FID 41.537.
+- PSNR and LPIPS match the paper's 0.030 BPP result closely; FID remains worse than the paper's 32.031 but is on the same patch-FID evaluation path and remains in the range of low-rate perceptual baselines.
+- Made the single-entry initial codebook for x_T explicit in the implementation so compression/decompression follows the paper's K=1 C_{T+1} convention.
+
+### [2026-04-15 13:25] - method_runs
+- Audited the prior `core_claim` run and confirmed the DDCM method executed end-to-end on Kodak24 with BPP 0.030487, PSNR 22.257, and LPIPS 0.2261.
+- Found the FID score was produced by a fallback after `torch-fidelity` attempted a compute-node download, so the paper-scale FID evidence still needs a corrected offline rerun.
+- Cached the verified torch-fidelity Inception weights and patched `scripts/evaluate.sh` plus `scripts/download.sh` to use them offline.
+- Fixed the container build by removing pip installation from `container.def`; Python package setup now stays in `environment/setup.sh`.
+
+### [2026-04-15 13:20] - core_claim
+- Existing DDCM Kodak24 low-rate run produced BPP 0.030487, PSNR 22.257, LPIPS 0.2261.
+- Portable scripts now rerun the same K=256, T=1000, M=1 setting from `data/downloads`.
+
+</details>
+
+### Iteration 6: gpt-5.4 (verifier)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 9m | **GPU**: 0.0h
+- **Jobs**: 73 total (27 completed, 25 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-16 07:46] - core_claim_plus
+- Completed final verification without changing the milestone.
+- Confirmed the active gym contract is the Kodak24 low-rate compression experiment in `scoring/scores.json`, with a higher-bitrate Kodak24 sweep documented as exploratory evidence.
+- Revalidated scoring structure, train/test files, import separation, split independence, and shared-path checks with `python3 validate.py --compare`.
+
+### [2026-04-16 07:43] - core_claim_plus
+- Audited the current implementation and previous results with a subagent; the core DDCM compression reproduction remains valid at `core_claim_plus`.
+- Refactored evaluation so the reusable evaluator lives in `eval/compression_eval.py` and `scripts/evaluate.sh` is only a wrapper.
+- Prepared a CPU test job to verify the refactored evaluator and train/test scoring inside the managed environment.
+
+### [2026-04-16 05:39] - core_claim_plus
+- Final verification kept the milestone at `core_claim_plus`.
+- Fixed from-scratch-facing documentation so `briefing/problem.md`, `briefing/evaluation.md`, and `scoring/EXPERIMENTS.md` describe the task and metrics without leaking the paper method.
+- Rechecked URL accessibility, split independence, import separation, shared-path portability, and `python3 validate.py --compare`; all checks pass.
 
 ### [2026-04-16 05:05] - core_claim_plus
 - Job `1c24317a-07f` completed the resumed K=1024 Kodak24 DDCM run and evaluated all 24 images.
