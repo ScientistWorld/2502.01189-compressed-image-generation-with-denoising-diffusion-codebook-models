@@ -68,13 +68,15 @@ class DDCMWrapper:
             requires_safety_checker=False,
         ).to(self.device)
 
-        # Replace scheduler with DDIM
+        # Use the same stochastic DDIM-style scheduler wrapper as the runnable
+        # reproduction path under method/ddcm_work. With eta=1 the codebook
+        # entry replaces the Gaussian variance noise in each reverse step.
         self.pipeline.scheduler = DDIMScheduler.from_pretrained(
             model_id,
             subfolder="scheduler",
             torch_dtype=dtype,
             token=hf_token,
-            timestep_spacing="l.linspace",
+            timestep_spacing="linspace",
         )
 
         self.pipeline.scheduler.set_timesteps(timesteps, device=self.device)
@@ -93,20 +95,24 @@ class DDCMWrapper:
         return self.pipeline.unet.dtype
 
     @property
-    def vae_scale_factor(self) -> int:
+    def vae_scaling_factor(self) -> float:
         return getattr(self.pipeline.vae.config, "scaling_factor", 0.18215)
+
+    @property
+    def latent_downsample_factor(self) -> int:
+        return getattr(self.pipeline, "vae_scale_factor", 8)
 
     def get_image_size(self) -> int:
         """Get the native image size of the model."""
-        return self.pipeline.unet.config.sample_size * self.pipeline.vae_scale_factor
+        return self.pipeline.unet.config.sample_size * self.latent_downsample_factor
 
     def encode_image(self, x: torch.Tensor) -> torch.Tensor:
         """Encode image to latent space."""
-        return self.pipeline.vae.encode(x).latent_dist.mode() * self.vae_scale_factor
+        return self.pipeline.vae.encode(x).latent_dist.mode() * self.vae_scaling_factor
 
     def decode_image(self, x: torch.Tensor) -> torch.Tensor:
         """Decode latent to image space."""
-        x = x / self.vae_scale_factor
+        x = x / self.vae_scaling_factor
         return self.pipeline.vae.decode(x).sample.clamp(-1, 1)
 
     def get_latent_shape(self, image_size: int) -> Tuple[int, ...]:
@@ -265,7 +271,6 @@ def ddcm_compress(
     latent_size = enc.shape[-1]
 
     image_size = image.shape[-1]
-    im_size = model.get_image_size()
 
     # Number of timesteps to optimize
     timesteps_to_optimize = len([t for t in model.timesteps if t_range[0] >= t >= t_range[1]])
@@ -273,9 +278,9 @@ def ddcm_compress(
 
     # Calculate BPP
     if M == 1:
-        bpp = (timesteps_to_optimize - 1) * bits_per_index / (latent_size ** 2)
+        bpp = (timesteps_to_optimize - 1) * bits_per_index / (image_size ** 2)
     else:
-        bpp = (timesteps_to_optimize - 1) * (M * bits_per_index + (M - 1) * C_bits) / (latent_size ** 2)
+        bpp = (timesteps_to_optimize - 1) * (M * bits_per_index + (M - 1) * C_bits) / (image_size ** 2)
 
     # Initialize latent
     set_seed(100000)

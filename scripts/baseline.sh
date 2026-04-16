@@ -16,19 +16,9 @@ esac
 OUTPUT_DIR="/home/user/data/baseline/jpeg_q${QUALITY}/${DATASET}"
 mkdir -p "$OUTPUT_DIR"
 
-DATA_DIR="$DATA_DIR" OUTPUT_DIR="$OUTPUT_DIR" QUALITY="$QUALITY" python3 - <<'PYEOF'
-import os
-from pathlib import Path
-from PIL import Image
-
-data_dir = Path(os.environ["DATA_DIR"])
-output_dir = Path(os.environ["OUTPUT_DIR"])
-quality = int(os.environ["QUALITY"])
-
-for path in sorted(data_dir.glob("*.png")):
-    img = Image.open(path).convert("RGB")
-    img.save(output_dir / f"{path.stem}_decomp.png", "PNG")
-    img.save(output_dir / f"{path.stem}.jpg", "JPEG", quality=quality)
-PYEOF
+python3 /home/user/baseline/jpeg.py \
+    --input-dir "$DATA_DIR" \
+    --output-dir "$OUTPUT_DIR" \
+    --quality "$QUALITY"
 
 bash /home/user/scripts/evaluate.sh "${DATASET}_jpeg_baseline" "$DATA_DIR" "$OUTPUT_DIR" "/home/user/scoring/scores.json" 512

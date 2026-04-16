@@ -4,4 +4,5 @@
 action: done
 gpus: 0
 test: false
+milestone: core_claim_plus
 notes: "Packaging audit: download.sh now populates torchvision's offline cache path and validation passes."

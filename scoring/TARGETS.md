@@ -1,33 +1,24 @@
 # Evaluation Targets
 
-This document describes what a scientist could optimize and how to measure it for DDCM compressed image generation.
+This gym currently scores the paper's image-compression claim. Every target below is represented by metrics in `scoring/reference.json` and by the reproduced Kodak24 entry in `scoring/scores.json`.
 
-## Primary: perceptual_quality
-**Achieve high perceptual quality at low bitrates on standard compression benchmarks.**
-- **Metric**: FID (Fréchet Inception Distance) — lower is better
-- **Evaluation**: Compute FID between decompressed images and original images on Kodak24/DIV2K/CLIC2020
-- **Note**: Lower FID = better perceptual quality matching the original image distribution
+## Primary: perceptual quality at low bitrate
+**Goal:** minimize FID for decompressed natural images at a fixed low bitrate.
+- **Scored experiment:** `kodak24_compression`
+- **Metric:** FID, lower is better
+- **Reference:** Kodak24 Table 3 low-rate DDCM point, `Ours_0.030bpp`
 
-## Primary: compression_efficiency
-**Achieve low bits-per-pixel (BPP) while maintaining quality.**
-- **Metric**: BPP — lower is better (for a given quality level)
-- **Evaluation**: BPP = total_bits / (H × W), computed from bitstream size or from K,T parameters
-- **Note**: BPP should be computed from the actual compressed bitstream file, or theoretically as (T-1) × log₂(K) / (H × W) for M=1
+## Benefit: reconstruction fidelity
+**Goal:** keep decompressed images faithful to their originals while optimizing perceptual quality.
+- **Scored experiment:** `kodak24_compression`
+- **Metrics:** PSNR higher is better, LPIPS lower is better
+- **Purpose:** this prevents trivial improvements that only produce realistic but unrelated images.
 
-## Constraint: distortion_control
-**Maintain reasonable distortion levels (PSNR/LPIPS) at target bitrates.**
-- **Metric**: PSNR — higher is better; LPIPS — lower is better
-- **Evaluation**: Compute PSNR and LPIPS between original and decompressed images
-- **Note**: Very low PSNR or very high LPIPS indicates unacceptable distortion
+## Constraint: compression efficiency
+**Goal:** maintain the reported bit budget while improving image quality.
+- **Scored experiment:** `kodak24_compression`
+- **Metric:** BPP, lower is better
+- **Definition:** `(T - 1) * ceil(log2(K)) / (H * W)` for the scored `M=1` setting, matching the bitstream index length.
 
-## Ablation: codebook_size_impact
-**Smaller codebooks should still produce reasonable quality (proving redundancy of continuous space).**
-- **Metric**: FID at different K values (K=64, K=256, K=1024, K=4096, K=8192)
-- **Evaluation**: Run compression at each K value and measure FID
-- **Note**: DDCM with K=64 should be competitive with DDPM (K=∞), demonstrating the method works
-
-## Secondary: reconstruction_exactness
-**Compressed bitstream should allow exact reconstruction of the generated image.**
-- **Metric**: BPP vs FID curve — lower BPP at a given FID is better
-- **Evaluation**: Plot rate-distortion and rate-perception curves
-- **Note**: This is about demonstrating the tradeoff between bitrate and quality
+## Expansion Targets
+The reference file also documents CLIC2020, DIV2K, ImageNet compression, and DDPM-vs-DDCM generation results from the paper. These are valid future expansion targets, but they are not included in `scores.json` until actually run by a compute job.

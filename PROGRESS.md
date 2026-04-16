@@ -1,3 +1,9 @@
+### [2026-04-16 05:24] - packaging audit
+- Validated the current scored contract with `python3 validate.py --compare`; `reference.json`, `scores.json`, train/test score files, import separation, and offline path checks all pass.
+- Moved the JPEG sanity baseline implementation into `baseline/jpeg.py` so method, evaluation, and baseline code remain separated.
+- Tightened `scoring/TARGETS.md` to describe only targets represented by the current scored contract, while leaving unrun paper experiments as documented expansion targets.
+- Fixed `action.yaml` to include the required exact milestone field: `core_claim_plus`.
+
 ### [2026-04-16 05:05] - core_claim_plus
 - Job `1c24317a-07f` finished the resumed K=1024 Kodak24 run. The earlier timeout left 21 compressed bitstreams; the resumable runner completed the remaining files, decompressed all 24 images, and evaluated them.
 - K=1024 result: BPP=0.038109, PSNR=22.653, LPIPS=0.1949, FID=39.948.
