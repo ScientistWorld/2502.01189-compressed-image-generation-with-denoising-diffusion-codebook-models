@@ -3,6 +3,6 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
 gpus: 1
-test: false
-milestone: method_runs
-notes: "Retry after fixing container.def to keep pip installs out of %post. Re-run Kodak24 K=256/T=1000 evaluation with pre-cached torch-fidelity Inception weights to restore core_claim if paper-scale FID computes successfully."
+test: true
+milestone: core_claim
+notes: "Run an evaluation-only Kodak24 validation over existing DDCM K=256/T=1000 outputs after making the K=1 initial codebook explicit. Expect scores.json and validate.py --compare to remain clean."

@@ -126,8 +126,13 @@ def compress(model: PipelineWrapper,
     dst_kwargs = src_kwargs if not edit else model.get_pre_kwargs(height=im_shape[-2], width=im_shape[-1],
                                                                   prompt_embeds=dst_prompt_embeds)
 
+    # Paper Sec. 5 sets the initial codebook C_{T+1} to K=1 for
+    # compression, so x_T is a fixed, reproducible Gaussian codebook entry
+    # and contributes zero transmitted bits.  Use the same seeded draw during
+    # compression and decompression.
     set_seed(100000)
-    xt = torch.randn(1, *gen_shape, device=device, dtype=dtype)
+    initial_codebook = torch.randn(1, *gen_shape, device=device, dtype=dtype)
+    xt = initial_codebook[0:1]
 
     noise_indices = []
     coeffs_indices = []

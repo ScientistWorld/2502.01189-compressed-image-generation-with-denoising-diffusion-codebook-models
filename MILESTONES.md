@@ -1,8 +1,14 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
+
+### [2026-04-16 03:55] - core_claim
+- Confirmed the corrected offline Kodak24 evaluation job completed successfully on compute nodes.
+- Reproduced the DDCM low-rate Kodak24 setting with BPP 0.030487, PSNR 22.197, LPIPS 0.2219, and FID 41.537.
+- PSNR and LPIPS match the paper's 0.030 BPP result closely; FID remains worse than the paper's 32.031 but is on the same patch-FID evaluation path and remains in the range of low-rate perceptual baselines.
+- Made the single-entry initial codebook for x_T explicit in the implementation so compression/decompression follows the paper's K=1 C_{T+1} convention.
 
 ### [2026-04-15 13:25] - method_runs
 - Audited the prior `core_claim` run and confirmed the DDCM method executed end-to-end on Kodak24 with BPP 0.030487, PSNR 22.257, and LPIPS 0.2261.

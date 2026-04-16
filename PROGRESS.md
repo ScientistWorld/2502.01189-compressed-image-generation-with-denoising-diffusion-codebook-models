@@ -1,3 +1,9 @@
+### [2026-04-16 03:55] - core_claim restored
+- Job `b414233e-984` completed the corrected offline Kodak24 evaluation on compute nodes and `validate.py --compare` passed.
+- Current reproduced metrics for `Ours_0.030bpp`: BPP=0.030487, PSNR=22.197, LPIPS=0.2219, FID=41.537.
+- The distortion metrics match the paper's low-rate Kodak24 result (PSNR=22.066, LPIPS=0.222). FID is worse than the paper's 32.031, so higher-rate or multi-K reproduction remains useful future work, but the method demonstrates DDCM compression at the target bitrate.
+- Clarified the implementation of the initial x_T draw as the paper's K=1 initial codebook entry.
+
 ### [2026-04-15 13:35] - container build fix
 - Scheduler rejected the job before submission because `environment/container.def` installed `uv` with pip inside `%post`.
 - Fixed `container.def` so `%post` only installs OS/apt packages.
