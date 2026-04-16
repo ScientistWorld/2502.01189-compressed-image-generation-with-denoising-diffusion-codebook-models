@@ -1,12 +1,12 @@
 #!/bin/bash
-# Compute-node job script: score train/test evaluation slices from existing
-# pre-generated Kodak24 decompressions.
+# Compute-node job script: verify the reusable evaluator on existing
+# pre-generated Kodak24 decompressions, then score train/test slices.
 
 set -euo pipefail
 
 cd /home/user
 
-echo "=== DDCM train/test slice evaluation job ==="
+echo "=== DDCM evaluation verification job ==="
 date
 hostname
 
@@ -22,6 +22,13 @@ if [ ! -d "$DECOMP_DIR" ]; then
     echo "Pre-generated decompressions are missing at $DECOMP_DIR." >&2
     exit 1
 fi
+
+bash /home/user/scripts/evaluate.sh \
+    kodak24_compression \
+    "$ORIG_DIR" \
+    "$DECOMP_DIR" \
+    /home/user/scoring/scores.json \
+    512 256 1000 1 1
 
 bash /home/user/scripts/evaluate_train.sh \
     kodak24_compression \

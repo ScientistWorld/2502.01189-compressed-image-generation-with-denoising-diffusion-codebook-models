@@ -1,3 +1,8 @@
+### [2026-04-16 07:43] - evaluator refactor pending verification
+- Audited the existing DDCM reproduction with a subagent. The implementation still matches the paper's core latent DDCM compression computation: per-step Gaussian codebooks, residual dot-product selection, deterministic bitstream replay, and SD 2.1 VAE latent compression.
+- Moved the active image-compression evaluator out of the shell heredoc and into `eval/compression_eval.py`, keeping `scripts/evaluate.sh` as a thin method-agnostic wrapper. This fixes the stale evaluator's decompressed-name matching and BPP calculation path.
+- Local execution cannot verify metrics because the login-node Python lacks container dependencies such as NumPy; syntax compilation passed. Submitting a CPU test job to run `scripts/evaluate.sh`, train/test slice evaluation, and `validate.py --compare` inside the managed environment.
+
 ### [2026-04-16 05:39] - final verification
 - Verified the workspace at claimed milestone `core_claim_plus`.
 - Fixed method leakage in from-scratch-facing documentation: `briefing/problem.md`, `briefing/evaluation.md`, and `scoring/EXPERIMENTS.md` now describe only the task, output contract, and metrics.

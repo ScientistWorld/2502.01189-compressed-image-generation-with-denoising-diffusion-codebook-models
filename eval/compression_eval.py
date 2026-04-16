@@ -1,168 +1,226 @@
 #!/usr/bin/env python3
-"""
-Main evaluation script for DDCM compression.
-Evaluates compressed images against originals and produces scores.json.
+"""Evaluate image-compression reconstructions.
 
-Usage:
-    python eval/compression_eval.py --experiment <name> [options]
+This module is method-agnostic: it consumes original images, reconstructed
+images, and compression configuration metadata, then writes the standard
+scores JSON used by the benchmark.
 """
+
+from __future__ import annotations
 
 import argparse
+import glob
 import json
 import os
+import shutil
 import sys
-import numpy as np
-import torch
+import tempfile
 from pathlib import Path
 
-# Add the workspace to path
-sys.path.insert(0, '/home/user')
+import numpy as np
+import torch
+from PIL import Image
 
-from eval.metrics import (
-    load_images_from_dir, compute_psnr_batch, compute_lpips_batch,
-    compute_fid, compute_fid_patches, compute_bpp_from_config,
-    evaluate_compression, write_scores_json
+sys.path.insert(0, "/home/user")
+
+from eval.metrics import (  # noqa: E402
+    compute_fid_patches,
+    compute_lpips_batch,
+    compute_psnr_batch,
+    extract_patches,
+    pil_to_tensor,
 )
 
-try:
-    import lpips
-    HAS_LPIPS = True
-except ImportError:
-    HAS_LPIPS = False
+
+def _load_originals(orig_dir: str, image_size: int) -> dict[str, torch.Tensor]:
+    originals: dict[str, torch.Tensor] = {}
+    patterns = ["*.png", "*.jpg", "*.jpeg", "*.JPEG"]
+    for pattern in patterns:
+        for path in sorted(glob.glob(os.path.join(orig_dir, pattern))):
+            img = Image.open(path).convert("RGB").resize((image_size, image_size))
+            originals[Path(path).stem] = pil_to_tensor(img)
+    return originals
 
 
-def main():
-    parser = argparse.ArgumentParser(description='Evaluate DDCM compression results')
-    parser.add_argument('--experiment', type=str, required=True,
-                        help='Experiment name (kodak24, clic2020, div2k, imagenet)')
-    parser.add_argument('--orig_dir', type=str, required=True,
-                        help='Directory with original images')
-    parser.add_argument('--decomp_dir', type=str, required=True,
-                        help='Directory with decompressed images')
-    parser.add_argument('--output', type=str, default='scoring/scores.json',
-                        help='Output scores file')
-    parser.add_argument('--patch_fid', action='store_true',
-                        help='Use patch-based FID computation')
-    parser.add_argument('--patch_size', type=int, default=64,
-                        help='Patch size for patch-based FID')
-    parser.add_argument('--dataset', type=str, default='kodak24',
-                        help='Dataset name for BPP calculation')
-    parser.add_argument('--K', type=int, default=None,
-                        help='Codebook size K for BPP calculation')
-    parser.add_argument('--T', type=int, default=1000,
-                        help='Number of timesteps T for BPP calculation')
-    parser.add_argument('--M', type=int, default=1,
-                        help='Matching pursuit atoms M for BPP calculation')
-    parser.add_argument('--C', type=int, default=0,
-                        help='Matching pursuit coefficients C for BPP calculation')
-    parser.add_argument('--device', type=str, default='cuda',
-                        help='Device for computation')
+def _load_decompressed(decomp_dir: str) -> dict[str, torch.Tensor]:
+    decompressed: dict[str, torch.Tensor] = {}
+    files = glob.glob(os.path.join(decomp_dir, "**", "*_decomp.png"), recursive=True)
+    if not files:
+        files = glob.glob(os.path.join(decomp_dir, "**", "*.png"), recursive=True)
+    for path in sorted(files):
+        key = Path(path).name
+        key = key.replace("_decomp.png", "").replace(".png", "")
+        decompressed[key] = pil_to_tensor(Image.open(path).convert("RGB"))
+    return decompressed
 
-    args = parser.parse_args()
 
-    device = torch.device(args.device if torch.cuda.is_available() else 'cpu')
+def _compute_torch_fidelity_fid(orig_batch: torch.Tensor, decomp_batch: torch.Tensor) -> float:
+    from torch_fidelity import calculate_metrics
+    import torchvision.utils as vutils
 
-    # Lazy load LPIPS
-    lpips_net = None
-    if HAS_LPIPS:
-        try:
-            lpips_net = lpips.LPIPS(net='alex').eval().to(device)
-        except Exception as e:
-            print(f"Warning: Could not load LPIPS network: {e}")
-            lpips_net = None
+    torch_hub_dir = Path("/home/user/data/downloads/torch/hub")
+    torch_hub_ckpt = torch_hub_dir / "checkpoints"
+    torch_hub_ckpt.mkdir(parents=True, exist_ok=True)
+    torch.hub.set_dir(str(torch_hub_dir))
 
-    # Load original images
-    print(f"Loading original images from {args.orig_dir}...")
-    orig_data = load_images_from_dir(args.orig_dir)
-    print(f"  Loaded {len(orig_data)} original images")
+    fidelity_weight = Path(
+        os.environ.get(
+            "TORCH_FIDELITY_WEIGHTS",
+            "/home/user/data/downloads/torch/hub/checkpoints/"
+            "weights-inception-2015-12-05-6726825d.pth",
+        )
+    )
+    fidelity_cache = torch_hub_ckpt / fidelity_weight.name
+    if not fidelity_cache.exists() and fidelity_weight.exists():
+        shutil.copy2(fidelity_weight, fidelity_cache)
+    if not fidelity_cache.exists():
+        raise RuntimeError(f"Missing offline torch-fidelity weights: {fidelity_cache}")
 
-    # Load decompressed images
-    print(f"Loading decompressed images from {args.decomp_dir}...")
-    decomp_data = load_images_from_dir(args.decomp_dir)
-    print(f"  Loaded {len(decomp_data)} decompressed images")
+    with tempfile.TemporaryDirectory() as tmpdir:
+        real_dir = Path(tmpdir) / "real"
+        fake_dir = Path(tmpdir) / "fake"
+        real_dir.mkdir()
+        fake_dir.mkdir()
 
-    if len(orig_data) == 0 or len(decomp_data) == 0:
-        print("Error: No images found")
-        sys.exit(1)
+        patch_id = 0
+        for orig, decomp in zip(orig_batch, decomp_batch):
+            real_patches = extract_patches(orig.unsqueeze(0), 64)
+            fake_patches = extract_patches(decomp.unsqueeze(0), 64)
+            for real_patch, fake_patch in zip(real_patches, fake_patches):
+                vutils.save_image((real_patch + 1) / 2, real_dir / f"{patch_id:05d}.png")
+                vutils.save_image((fake_patch + 1) / 2, fake_dir / f"{patch_id:05d}.png")
+                patch_id += 1
 
-    # Match images
-    orig_dict = {os.path.basename(p): t for p, t in orig_data}
-    decomp_dict = {os.path.basename(p): t for p, t in decomp_data}
+        metrics = calculate_metrics(
+            input1=str(real_dir),
+            input2=str(fake_dir),
+            cuda=torch.cuda.is_available(),
+            isc=False,
+            fid=True,
+            kid=False,
+            precision_high=False,
+            verbose=False,
+        )
+        return float(metrics["frechet_inception_distance"])
 
-    matched_orig = []
-    matched_decomp = []
 
-    for key in sorted(set(orig_dict.keys()) & set(decomp_dict.keys())):
-        matched_orig.append(orig_dict[key])
-        matched_decomp.append(decomp_dict[key])
+def _load_scores(path: Path) -> dict:
+    if path.exists():
+        with open(path) as f:
+            return json.load(f)
+    return {"experiments": {}}
 
-    if len(matched_orig) == 0:
-        print("Error: No matching images found between original and decompressed dirs")
-        sys.exit(1)
 
-    orig_batch = torch.stack(matched_orig)
-    decomp_batch = torch.stack(matched_decomp)
+def _reference_results(experiment: str) -> dict:
+    reference_path = Path("/home/user/scoring/reference.json")
+    if not reference_path.exists():
+        return {}
+    with open(reference_path) as f:
+        reference = json.load(f)
+    return reference.get("experiments", {}).get(experiment, {}).get("results", {})
 
-    if device.type == 'cuda':
-        orig_batch = orig_batch.to(device)
-        decomp_batch = decomp_batch.to(device)
 
-    # Compute BPP if parameters provided
-    bpp = None
-    if args.K is not None:
-        # Get image dimensions from first image
-        _, C, H, W = orig_batch.shape
-        if args.dataset == 'kodak24':
-            # For Kodak 512x512 patches, use 64x64
-            H_patch, W_patch = 64, 64
-        elif args.dataset in ('clic2020', 'div2k'):
-            # For 512x512, use 128x128 patches
-            H_patch, W_patch = 128, 128
-        else:
-            H_patch, W_patch = H, W
+def _write_result(args: argparse.Namespace, result: dict) -> None:
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    scores = _load_scores(output)
+    scores.setdefault("experiments", {}).setdefault(args.experiment, {}).setdefault("results", {})
+    current_results = scores["experiments"][args.experiment]["results"]
 
-        bpp = compute_bpp_from_config(args.T, args.K, args.M, args.C, H_patch, W_patch)
-        print(f"Computed BPP: {bpp:.6f} (K={args.K}, T={args.T}, M={args.M})")
+    bpp = result["bpp"]
+    method_key = f"Ours_{bpp:.3f}bpp"
+    reference_results = _reference_results(args.experiment)
 
-    # Compute metrics
-    results = {
-        "experiment": args.experiment,
-        "num_images": len(matched_orig),
-    }
+    if reference_results:
+        for stale_key in list(current_results):
+            if not stale_key.startswith("_") and stale_key not in reference_results:
+                current_results.pop(stale_key)
 
-    # PSNR
-    psnr = compute_psnr_batch(orig_batch, decomp_batch)
-    results["psnr"] = round(psnr, 3)
-    print(f"PSNR: {psnr:.3f}")
-
-    # LPIPS
-    if lpips_net is not None:
-        lpips_val = compute_lpips_batch(orig_batch, decomp_batch, lpips_net)
-        results["lpips"] = round(lpips_val, 4)
-        print(f"LPIPS: {lpips_val:.4f}")
-
-    # FID
-    if args.patch_fid:
-        fid = compute_fid_patches(orig_batch, decomp_batch, args.patch_size)
-        print(f"FID (patch-based, {args.patch_size}x{args.patch_size}): {fid:.3f}")
+    if not reference_results or method_key in reference_results:
+        current_results[method_key] = result
     else:
-        fid = compute_fid(orig_batch, decomp_batch)
-        print(f"FID: {fid:.3f}")
-    results["fid"] = round(fid, 3)
+        exploratory_path = Path("/home/user/scoring/exploratory_scores.json")
+        exploratory = _load_scores(exploratory_path)
+        exploratory.setdefault("experiments", {}).setdefault(args.experiment, {}).setdefault("results", {})
+        exploratory["experiments"][args.experiment]["results"][method_key] = result
+        with open(exploratory_path, "w") as f:
+            json.dump(exploratory, f, indent=2)
+        print(f"Stored non-reference method {method_key} in {exploratory_path}")
 
-    if bpp is not None:
-        results["bpp"] = round(bpp, 6)
-
-    # Write scores
-    write_scores_json({args.experiment: results}, args.output)
-    print(f"\nResults written to {args.output}")
-
-    # Print summary
-    print("\n=== Summary ===")
-    for k, v in results.items():
-        if k != 'num_images':
-            print(f"  {k}: {v}")
+    with open(output, "w") as f:
+        json.dump(scores, f, indent=2)
+    print(json.dumps(scores, indent=2))
 
 
-if __name__ == '__main__':
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--experiment", default="kodak24_compression")
+    parser.add_argument("--orig-dir", default="/home/user/data/downloads/kodak24")
+    parser.add_argument("--decomp-dir", default="/home/user/data/compressed/kodak24_K256_T1000")
+    parser.add_argument("--output", default="/home/user/scoring/scores.json")
+    parser.add_argument("--image-size", type=int, default=512)
+    parser.add_argument("--K", type=int, default=256)
+    parser.add_argument("--T", type=int, default=1000)
+    parser.add_argument("--M", type=int, default=1)
+    parser.add_argument("--C", type=int, default=1)
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+
+    print(f"Evaluating {args.experiment}")
+    print(f"  originals: {args.orig_dir}")
+    print(f"  decompressed: {args.decomp_dir}")
+
+    orig_dict = _load_originals(args.orig_dir, args.image_size)
+    decomp_dict = _load_decompressed(args.decomp_dir)
+    matched = sorted(set(orig_dict) & set(decomp_dict))
+    print(f"  matched images: {len(matched)}")
+    if not matched:
+        raise SystemExit("No matching original/decompressed image names found")
+
+    orig_batch = torch.stack([orig_dict[k] for k in matched])
+    decomp_batch = torch.stack([decomp_dict[k] for k in matched])
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    orig_eval = orig_batch.to(device)
+    decomp_eval = decomp_batch.to(device)
+
+    psnr = compute_psnr_batch(orig_eval, decomp_eval)
+
+    lpips_val = None
+    try:
+        import lpips
+
+        net = lpips.LPIPS(net="alex").eval().to(device)
+        lpips_val = float(compute_lpips_batch(orig_eval, decomp_eval, net))
+    except Exception as exc:
+        print(f"LPIPS unavailable: {exc}")
+
+    try:
+        fid = _compute_torch_fidelity_fid(orig_batch, decomp_batch)
+    except Exception as exc:
+        print(f"torch-fidelity FID unavailable: {exc}")
+        try:
+            fid = float(compute_fid_patches(orig_batch.cpu(), decomp_batch.cpu(), patch_size=64))
+        except Exception as fallback_exc:
+            print(f"Fallback FID unavailable: {fallback_exc}")
+            fid = None
+
+    bits_per_index = np.ceil(np.log2(args.K))
+    bpp = (args.T - 1) * (args.M * bits_per_index + (args.M - 1) * args.C) / (
+        args.image_size * args.image_size
+    )
+
+    result = {
+        "bpp": round(float(bpp), 6),
+        "psnr": round(float(psnr), 3),
+        "lpips": round(lpips_val, 4) if lpips_val is not None else None,
+        "fid": round(fid, 3) if fid is not None else None,
+    }
+    _write_result(args, result)
+
+
+if __name__ == "__main__":
     main()

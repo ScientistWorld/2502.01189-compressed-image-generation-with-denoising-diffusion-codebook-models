@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-16 07:43] - core_claim_plus
+- Audited the current implementation and previous results with a subagent; the core DDCM compression reproduction remains valid at `core_claim_plus`.
+- Refactored evaluation so the reusable evaluator lives in `eval/compression_eval.py` and `scripts/evaluate.sh` is only a wrapper.
+- Prepared a CPU test job to verify the refactored evaluator and train/test scoring inside the managed environment.
+
 ### [2026-04-16 05:39] - core_claim_plus
 - Final verification kept the milestone at `core_claim_plus`.
 - Fixed from-scratch-facing documentation so `briefing/problem.md`, `briefing/evaluation.md`, and `scoring/EXPERIMENTS.md` describe the task and metrics without leaking the paper method.
