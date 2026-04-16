@@ -1,3 +1,10 @@
+### [2026-04-16 13:24] - validation resubmission prep
+- Re-audited the existing DDCM compression reproduction with two subagents and a local structural validation pass.
+- Confirmed the implemented method still matches the paper's DDCM compression algorithm: fixed per-timestep Gaussian codebooks, residual dot-product index selection, bitstream replay, and SD 2.1 latent-domain encoding/decoding for Kodak24.
+- Local `python3 validate.py --compare` passes for `reference.json`, active `scores.json`, train/test score files, import separation, split independence, and shared-path portability.
+- Removed generated `data/compressed/` Kodak outputs from git tracking with `git rm --cached`; the working copies remain on disk for the validation job, while future clones rely on `scripts/reproduce.sh` or `scripts/method.sh` to regenerate outputs.
+- Submitting a CPU test job to rerun `scripts/evaluate.sh`, `scripts/evaluate_train.sh`, `scripts/evaluate_test.sh`, and split score validation inside the managed container.
+
 ### [2026-04-16 07:46] - final verification complete
 - Kept milestone at `core_claim_plus`.
 - Rechecked method-agnostic briefing files, active scoring documentation, train/test score files, import separation, and shared-path portability.

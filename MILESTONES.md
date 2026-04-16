@@ -4,6 +4,12 @@
 
 ## Progress Log
 
+### [2026-04-16 13:24] - core_claim_plus
+- Re-audited the implementation against the paper's DDCM algorithm and kept the current milestone unchanged.
+- `python3 validate.py --compare` passes locally after checking scoring, train/test split files, import separation, and shared-path portability.
+- Untracked generated `data/compressed/` image outputs from git while preserving working copies for the next compute-side validation job.
+- Submitting a CPU test job to verify the reusable evaluator and train/test scoring scripts in the managed container.
+
 ### [2026-04-16 07:46] - core_claim_plus
 - Completed final verification without changing the milestone.
 - Confirmed the active gym contract is the Kodak24 low-rate compression experiment in `scoring/scores.json`, with a higher-bitrate Kodak24 sweep documented as exploratory evidence.
