@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Core claim plus already reproduced. Final packaging audit fixed action milestone, baseline separation, target docs, and legacy helper issues; validation passes."
+notes: "Final verification kept core_claim_plus; fixed method-agnostic docs and scoring coefficients; validation passes."

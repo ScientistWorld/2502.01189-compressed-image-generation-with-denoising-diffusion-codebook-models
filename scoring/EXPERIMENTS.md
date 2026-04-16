@@ -1,16 +1,13 @@
 # Experiment Overview
 
 ## kodak24_compression
-Tests the core image compression capability on a standard benchmark of 24 natural images. Evaluates perceptual quality (FID), distortion (PSNR, LPIPS), and compression efficiency (BPP) across different bitrate levels. This is the primary evaluation of the method.
 
-## clic2020_compression
-Tests image compression on the CLIC2020 professional photography dataset. Evaluates the same metrics at similar bitrates as Kodak24, providing a second benchmark for compression quality.
+This experiment measures low-bitrate image compression on the Kodak24 natural-image benchmark. A method must produce one reconstructed image for each source image and report the bitrate needed to decode those reconstructions.
 
-## div2k_compression
-Tests image compression on the DIV2K high-quality image dataset (validation set). Evaluates the method across a different dataset with higher resolution images.
+The experiment is intended to establish whether a method improves the rate-perception-distortion tradeoff:
 
-## imagenet_compression
-Tests image compression using a pixel-space generative model (instead of a latent-space model) on ImageNet validation images. Evaluates the method's generality across different model architectures.
+- **Rate**: BPP should remain at the low target operating point.
+- **Perception**: FID should be low, indicating natural-looking reconstructions.
+- **Distortion**: PSNR and LPIPS should confirm that reconstructions remain tied to the input images rather than only looking plausible.
 
-## ddpm_vs_ddcm_generation
-Tests whether restricting the generative process to a small discrete set of noise choices (instead of continuous Gaussian) maintains sample quality. Uses FID to compare against the continuous baseline.
+This is the only experiment currently present in `scoring/scores.json`, so it is the active gym score. Other paper-reported benchmarks remain in `scoring/reference.json` as context until they are reproduced and added to the scores file.

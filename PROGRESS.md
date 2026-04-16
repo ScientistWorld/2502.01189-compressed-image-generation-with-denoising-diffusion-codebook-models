@@ -1,3 +1,10 @@
+### [2026-04-16 05:39] - final verification
+- Verified the workspace at claimed milestone `core_claim_plus`.
+- Fixed method leakage in from-scratch-facing documentation: `briefing/problem.md`, `briefing/evaluation.md`, and `scoring/EXPERIMENTS.md` now describe only the task, output contract, and metrics.
+- Rewrote `scoring/CONSTRAINTS.md`, `scoring/DIRECTION.md`, and `scoring/TARGETS.md` to keep guidance high-level and method-safe.
+- Corrected the LPIPS coefficient in `scoring/reference.json` from a constraint sign to a positive benefit weight with `higher_is_better: false`.
+- Verified all download URLs used by `scripts/download.sh` resolve with HTTP 200, no committed code references `shared/`, train/test splits are disjoint, and `python3 validate.py --compare` passes.
+
 ### [2026-04-16 05:24] - packaging audit
 - Validated the current scored contract with `python3 validate.py --compare`; `reference.json`, `scores.json`, train/test score files, import separation, and offline path checks all pass.
 - Moved the JPEG sanity baseline implementation into `baseline/jpeg.py` so method, evaluation, and baseline code remain separated.

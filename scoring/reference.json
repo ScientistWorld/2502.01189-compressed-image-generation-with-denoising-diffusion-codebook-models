@@ -8,7 +8,7 @@
         "bpp": {"higher_is_better": false, "coefficient": -0.3},
         "fid": {"higher_is_better": false, "coefficient": 1.0},
         "psnr": {"higher_is_better": true, "coefficient": 0.5},
-        "lpips": {"higher_is_better": false, "coefficient": -0.5}
+        "lpips": {"higher_is_better": false, "coefficient": 0.5}
       },
       "results": {
         "BPG_0.167bpp": {"type": "baseline", "bpp": 0.167, "fid": 92.423, "psnr": 28.346, "lpips": 0.307},
@@ -30,7 +30,7 @@
         "bpp": {"higher_is_better": false, "coefficient": -0.3},
         "fid": {"higher_is_better": false, "coefficient": 1.0},
         "psnr": {"higher_is_better": true, "coefficient": 0.5},
-        "lpips": {"higher_is_better": false, "coefficient": -0.5}
+        "lpips": {"higher_is_better": false, "coefficient": 0.5}
       },
       "results": {
         "HiFiC_0.173bpp": {"type": "baseline", "bpp": 0.173, "fid": 14.000, "psnr": 28.878, "lpips": 0.053},
@@ -52,7 +52,7 @@
         "bpp": {"higher_is_better": false, "coefficient": -0.3},
         "fid": {"higher_is_better": false, "coefficient": 1.0},
         "psnr": {"higher_is_better": true, "coefficient": 0.5},
-        "lpips": {"higher_is_better": false, "coefficient": -0.5}
+        "lpips": {"higher_is_better": false, "coefficient": 0.5}
       },
       "results": {
         "HiFiC_0.226bpp": {"type": "baseline", "bpp": 0.226, "fid": 39.832, "psnr": 26.138, "lpips": 0.066},
@@ -73,7 +73,7 @@
         "bpp": {"higher_is_better": false, "coefficient": -0.3},
         "fid": {"higher_is_better": false, "coefficient": 1.0},
         "psnr": {"higher_is_better": true, "coefficient": 0.5},
-        "lpips": {"higher_is_better": false, "coefficient": -0.5}
+        "lpips": {"higher_is_better": false, "coefficient": 0.5}
       },
       "results": {
         "HiFiC_0.220bpp": {"type": "baseline", "bpp": 0.220, "fid": 42.610, "psnr": 27.713, "lpips": 0.055},

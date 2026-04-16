@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-16 05:39] - core_claim_plus
+- Final verification kept the milestone at `core_claim_plus`.
+- Fixed from-scratch-facing documentation so `briefing/problem.md`, `briefing/evaluation.md`, and `scoring/EXPERIMENTS.md` describe the task and metrics without leaking the paper method.
+- Rechecked URL accessibility, split independence, import separation, shared-path portability, and `python3 validate.py --compare`; all checks pass.
+
 ### [2026-04-16 05:05] - core_claim_plus
 - Job `1c24317a-07f` completed the resumed K=1024 Kodak24 DDCM run and evaluated all 24 images.
 - Additional setting result: BPP 0.038109, PSNR 22.653, LPIPS 0.1949, FID 39.948. This improves PSNR, LPIPS, and FID over the verified K=256 result while using a higher bitrate, matching the expected DDCM rate-quality trend.

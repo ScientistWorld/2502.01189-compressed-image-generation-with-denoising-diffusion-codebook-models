@@ -1,5 +1,5 @@
 #!/bin/bash
-# Held-out test-slice evaluation entrypoint for DDCM compression outputs.
+# Held-out test-slice evaluation entrypoint for image-compression outputs.
 #
 # Usage:
 #   bash scripts/evaluate_test.sh [experiment] [orig_dir] [decomp_dir] [output_json] [image_size] [K] [T] [M] [C]

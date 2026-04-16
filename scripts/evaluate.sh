@@ -1,5 +1,5 @@
 #!/bin/bash
-# Standard evaluation entrypoint for DDCM compression outputs.
+# Standard evaluation entrypoint for image-compression outputs.
 #
 # Usage:
 #   bash scripts/evaluate.sh [experiment] [orig_dir] [decomp_dir] [output_json] [image_size] [K] [T] [M] [C]

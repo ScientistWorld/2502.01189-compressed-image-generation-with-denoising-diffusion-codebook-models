@@ -2,22 +2,37 @@
 
 ## Research Question
 
-How can we produce high-quality image samples from a generative diffusion model along with their **losslessly compressed bitstream representations**, without requiring additional training or fine-tuning of the diffusion model itself?
+How can natural images be represented at extremely low bitrates while preserving both perceptual realism and recognizable fidelity to the original image?
 
-Specifically, standard Denoising Diffusion Probabilistic Models (DDPMs) use continuous Gaussian noise during their reverse sampling process, which yields an unbounded representation space — every generated image has a unique noise vector that cannot be efficiently compressed or stored. The research question is: can we restrict the sampling process to choose noise from a **finite, discrete codebook** while maintaining generation quality? And if so, can this discrete sampling enable **compressed image generation** where every output image comes with a compact bitstream?
+This gym treats the task as image compression. A method receives RGB input images and must produce:
+
+1. A compact representation containing all information needed for decoding.
+2. A reconstructed RGB image decoded from that representation.
+
+The method may use learned models, generative priors, classical codecs, or other compression strategies. Success is measured only by the shared evaluation protocol, not by any particular implementation style.
 
 ## Why It Matters
 
-- **Image compression**: Producing compressed representations alongside generated images enables efficient storage and transmission, especially for generative-model-based codecs.
-- **Compressed conditional generation**: Many downstream tasks (restoration, editing, synthesis) require both high-quality outputs and compact representations — a unified framework would be valuable.
-- **Representational efficiency**: Understanding whether the continuous Gaussian space is redundant could lead to more efficient generative models.
+At very low bitrates, conventional distortion-focused compression can remove structure and texture that matter perceptually, while purely realistic generation can ignore the source image. Useful perceptual compression must balance all three sides of the rate-perception-distortion tradeoff:
+
+- **Rate**: the compressed representation must stay small.
+- **Perception**: reconstructions should look like natural images from the same distribution.
+- **Distortion**: reconstructions should remain faithful to their source images.
+
+## Inputs and Outputs
+
+- **Input**: natural RGB images from the benchmark dataset.
+- **Compressed output**: a bitstream or equivalent metadata sufficient to reproduce the reconstruction without access to the original image.
+- **Decoded output**: reconstructed RGB images saved in the format expected by the evaluation scripts.
+
+Any side information needed by the decoder must be counted in the reported bitrate unless it is an explicitly fixed public resource available to all methods before seeing the test images.
 
 ## Success Criteria
 
 A successful solution should:
 
-1. **Maintain sample quality**: The compressed sampling process should produce images whose perceptual quality (measured by FID) is comparable to standard DDPM sampling on the same pre-trained model.
-2. **Produce compact bitstreams**: The compressed representation should have a bits-per-pixel (BPP) rate competitive with or better than existing perceptual compression methods.
-3. **Support reconstruction**: The compressed bitstream should allow lossless reconstruction of the generated image (or near-lossless for lossy compression settings).
-4. **Work with pre-trained models**: The approach should be applicable to any pre-trained DDPM without requiring fine-tuning.
-5. **Scale to real images**: Beyond generation, the method should compress real input images effectively, achieving good rate-perception-distortion tradeoffs.
+1. Achieve low perceptual distance from the benchmark image distribution.
+2. Preserve enough source-image fidelity to avoid realistic but unrelated reconstructions.
+3. Keep the bitrate at or below the target operating point.
+4. Decode deterministically from the compressed representation and fixed public resources.
+5. Work on the standard natural-image benchmark without using private data, paid APIs, or hidden side channels.

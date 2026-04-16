@@ -1,24 +1,31 @@
 # Evaluation Targets
 
-This gym currently scores the paper's image-compression claim. Every target below is represented by metrics in `scoring/reference.json` and by the reproduced Kodak24 entry in `scoring/scores.json`.
+This gym currently scores the low-bitrate image-compression claim represented by `kodak24_compression`. Every target below is represented in `scoring/reference.json` and in the reproduced `scoring/scores.json` entry.
 
-## Primary: perceptual quality at low bitrate
-**Goal:** minimize FID for decompressed natural images at a fixed low bitrate.
+## Primary: Perceptual Quality at Low Bitrate
+
+**Goal:** minimize FID for decompressed natural images while staying at the target bitrate.
+
 - **Scored experiment:** `kodak24_compression`
 - **Metric:** FID, lower is better
-- **Reference:** Kodak24 Table 3 low-rate DDCM point, `Ours_0.030bpp`
+- **Why it matters:** low FID indicates that reconstructions remain plausible natural images rather than visibly degraded low-rate outputs.
 
-## Benefit: reconstruction fidelity
+## Benefit: Reconstruction Fidelity
+
 **Goal:** keep decompressed images faithful to their originals while optimizing perceptual quality.
-- **Scored experiment:** `kodak24_compression`
-- **Metrics:** PSNR higher is better, LPIPS lower is better
-- **Purpose:** this prevents trivial improvements that only produce realistic but unrelated images.
 
-## Constraint: compression efficiency
-**Goal:** maintain the reported bit budget while improving image quality.
+- **Scored experiment:** `kodak24_compression`
+- **Metrics:** PSNR higher is better; LPIPS lower is better
+- **Why it matters:** these metrics prevent trivial improvements that produce realistic but unrelated images.
+
+## Constraint: Compression Efficiency
+
+**Goal:** maintain the reported low bit budget while improving image quality.
+
 - **Scored experiment:** `kodak24_compression`
 - **Metric:** BPP, lower is better
-- **Definition:** `(T - 1) * ceil(log2(K)) / (H * W)` for the scored `M=1` setting, matching the bitstream index length.
+- **Requirement:** BPP must include all image-specific information required by the decoder.
 
 ## Expansion Targets
-The reference file also documents CLIC2020, DIV2K, ImageNet compression, and DDPM-vs-DDCM generation results from the paper. These are valid future expansion targets, but they are not included in `scores.json` until actually run by a compute job.
+
+`scoring/reference.json` also records additional paper-reported benchmarks for broader context. They are valid future expansion targets, but they are not active scoring targets until a compute run produces corresponding entries in `scoring/scores.json`.

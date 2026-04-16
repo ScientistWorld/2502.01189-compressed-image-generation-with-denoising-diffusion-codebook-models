@@ -1,5 +1,5 @@
 #!/bin/bash
-# Train-slice evaluation entrypoint for DDCM compression outputs.
+# Train-slice evaluation entrypoint for image-compression outputs.
 #
 # Usage:
 #   bash scripts/evaluate_train.sh [experiment] [orig_dir] [decomp_dir] [output_json] [image_size] [K] [T] [M] [C]
