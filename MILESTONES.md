@@ -36,4 +36,4 @@
 - Portable scripts now rerun the same K=256, T=1000, M=1 setting from `data/downloads`.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`: the core Kodak24 paper-reference result is valid, and an additional K=1024 setting was run and documented.
+- Completed at milestone `core_claim_plus`.
