@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Final verification kept core_claim_plus; fixed method-agnostic docs and scoring coefficients; validation passes."
+notes: "Final verification complete: core_claim_plus reproduction is gym-ready for the active Kodak24 low-rate compression benchmark, with broader paper coverage documented as future work."

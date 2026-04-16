@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-16 07:46] - core_claim_plus
+- Completed final verification without changing the milestone.
+- Confirmed the active gym contract is the Kodak24 low-rate compression experiment in `scoring/scores.json`, with a higher-bitrate Kodak24 sweep documented as exploratory evidence.
+- Revalidated scoring structure, train/test files, import separation, split independence, and shared-path checks with `python3 validate.py --compare`.
+
 ### [2026-04-16 07:43] - core_claim_plus
 - Audited the current implementation and previous results with a subagent; the core DDCM compression reproduction remains valid at `core_claim_plus`.
 - Refactored evaluation so the reusable evaluator lives in `eval/compression_eval.py` and `scripts/evaluate.sh` is only a wrapper.

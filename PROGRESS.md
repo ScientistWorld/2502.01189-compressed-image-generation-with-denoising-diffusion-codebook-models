@@ -1,3 +1,9 @@
+### [2026-04-16 07:46] - final verification complete
+- Kept milestone at `core_claim_plus`.
+- Rechecked method-agnostic briefing files, active scoring documentation, train/test score files, import separation, and shared-path portability.
+- `python3 validate.py --compare` passes after the evaluator refactor; no additional heavy experiments were rerun during final verification.
+- Final limitation remains breadth: `scores.json` actively scores the Kodak24 low-rate setting, while the higher-bitrate Kodak24 sweep is recorded as exploratory evidence and broader paper tables remain future expansion targets.
+
 ### [2026-04-16 07:43] - evaluator refactor pending verification
 - Audited the existing DDCM reproduction with a subagent. The implementation still matches the paper's core latent DDCM compression computation: per-step Gaussian codebooks, residual dot-product selection, deterministic bitstream replay, and SD 2.1 VAE latent compression.
 - Moved the active image-compression evaluator out of the shell heredoc and into `eval/compression_eval.py`, keeping `scripts/evaluate.sh` as a thin method-agnostic wrapper. This fixes the stale evaluator's decompressed-name matching and BPP calculation path.
