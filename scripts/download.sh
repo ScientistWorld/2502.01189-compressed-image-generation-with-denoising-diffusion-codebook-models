@@ -14,7 +14,7 @@ mkdir -p data/downloads data/downloads/hf_cache
 
 echo "=== DDCM downloads ==="
 
-echo "[1/3] Kodak24 dataset"
+echo "[1/4] Kodak24 dataset"
 KODAK_DIR="/home/user/data/downloads/kodak24"
 if [ "$(find "$KODAK_DIR" -maxdepth 1 -name 'kodim*.png' 2>/dev/null | wc -l)" -ge 24 ]; then
     echo "  Kodak24 already present at $KODAK_DIR"
@@ -28,7 +28,7 @@ else
     done
 fi
 
-echo "[2/3] Stable Diffusion 2.1-base weights"
+echo "[2/4] Stable Diffusion 2.1-base weights"
 SD_DIR="/home/user/data/downloads/sd21-base"
 if [ -f "$SD_DIR/model_index.json" ] && [ -d "$SD_DIR/unet" ] && [ -d "$SD_DIR/vae" ]; then
     echo "  SD 2.1-base already present at $SD_DIR"
@@ -64,12 +64,16 @@ fi
 
 echo "[3/4] Torchvision InceptionV3 weights for fallback offline FID"
 INCEPTION_FILE="/home/user/data/downloads/inception_v3_google-0cc3c7bd.pth"
+TORCHVISION_INCEPTION_CACHE="/home/user/data/downloads/torch/hub/checkpoints/inception_v3_google-0cc3c7bd.pth"
 if [ -f "$INCEPTION_FILE" ]; then
     echo "  InceptionV3 weights already present"
 else
     # Verified 2026-04-15: download.pytorch.org returns HTTP 200.
     curl -fL "https://download.pytorch.org/models/inception_v3_google-0cc3c7bd.pth" \
         -o "$INCEPTION_FILE"
+fi
+if [ ! -f "$TORCHVISION_INCEPTION_CACHE" ]; then
+    install -Dm644 "$INCEPTION_FILE" "$TORCHVISION_INCEPTION_CACHE"
 fi
 
 echo "[4/4] torch-fidelity Inception weights for paper-scale offline FID"
