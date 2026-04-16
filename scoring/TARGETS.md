@@ -26,6 +26,15 @@ This gym currently scores the low-bitrate image-compression claim represented by
 - **Metric:** BPP, lower is better
 - **Requirement:** BPP must include all image-specific information required by the decoder.
 
+## Scoring Rubric
+
+For the active gym, `kodak24_compression` is the only experiment in `scoring/scores.json`, so its reference weight is renormalized to 100% at comparison time. The metric coefficients are intentionally asymmetric:
+
+- **FID coefficient 1.0:** primary perceptual-quality target.
+- **PSNR coefficient 0.5:** fidelity benefit, weighted enough to penalize realistic but unrelated reconstructions.
+- **LPIPS coefficient 0.5:** perceptual fidelity benefit, complementary to PSNR.
+- **BPP coefficient -0.3:** compression constraint. It discourages bitrate inflation without letting tiny bitrate changes dominate the quality metrics.
+
 ## Expansion Targets
 
 `scoring/reference.json` also records additional paper-reported benchmarks for broader context. They are valid future expansion targets, but they are not active scoring targets until a compute run produces corresponding entries in `scoring/scores.json`.

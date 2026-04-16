@@ -4,6 +4,12 @@
 
 ## Progress Log
 
+### [2026-04-16 13:40] - core_claim_plus
+- Completed final verification and kept the milestone at `core_claim_plus`.
+- Fixed the Kodak24 download source after URL checks found six 404s in the previous mirror.
+- Removed generated scheduler logs from git tracking and documented the remaining active gym limitation: scoring is focused on Kodak24 low-rate compression.
+- `python3 validate.py --compare` and shell syntax checks pass.
+
 ### [2026-04-16 13:24] - core_claim_plus
 - Re-audited the implementation against the paper's DDCM algorithm and kept the current milestone unchanged.
 - `python3 validate.py --compare` passes locally after checking scoring, train/test split files, import separation, and shared-path portability.

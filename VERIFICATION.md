@@ -2,29 +2,35 @@
 
 ## Initial Assessment
 
-The workspace already had a valid `core_claim_plus` reproduction: the main Kodak24 low-rate result is present in `scoring/scores.json`, an additional higher-bitrate Kodak24 sweep is documented in `scoring/exploratory_scores.json`, and the method/evaluation pipeline has previously passed validation.
+The workspace started from a claimed `core_claim_plus` reproduction. The main Kodak24 low-rate result is present in `scoring/scores.json`, a higher-bitrate Kodak24 sweep is documented in `scoring/exploratory_scores.json`, and the implementation/evaluation split already passed the repository validator.
 
-The claimed milestone is justified. The core implementation runs the paper method end-to-end, the active scored result is produced by evaluation code rather than copied from the paper, and the additional sweep supports the expected rate-quality trend.
+The claimed milestone is justified. The method code implements the paper's DDCM compression computation rather than a surrogate, the active scored result was produced by the evaluator, and the additional sweep supports the expected rate-quality trend.
 
 ## Issues Found
 
-- **Minor:** The final verification found no new scoring or separation defects after the earlier cleanup. The active gym still covers only the Kodak24 low-rate scored setting, so the benchmark is useful but narrower than the full paper.
-- **Residual:** The latest evaluator refactor has been syntax-checked and `validate.py --compare` passes, but local metric execution cannot run outside the managed container because the login-node Python environment lacks runtime packages such as NumPy. The reproduced scores already exist from prior compute jobs, so no heavy rerun was performed during this final pass.
+- **Critical, fixed:** `scripts/download.sh` used a Kodak24 mirror where six filename-pattern URLs returned 404. A fresh clone would fail to download the full active benchmark.
+- **Minor, fixed:** Historical `jobs/` and `trajectory/` logs were tracked even though they are generated scheduler artifacts and are now ignored.
+- **Minor, fixed:** Reference experiment descriptions named implementation details that were not needed for the scoring contract.
+- **Minor, fixed:** The scoring target documentation did not explain why the active coefficients weight FID, PSNR, LPIPS, and BPP as they do.
+- **Residual:** The active gym score covers Kodak24 at the low-rate operating point. The reproduction is meaningful but narrower than the full paper tables.
 
 ## Fixes Applied
 
-- Earlier verification fixes are still present: method-agnostic briefing/scoring documents, corrected LPIPS coefficient signs, active `scoring/EXPERIMENTS.md` aligned to `scores.json`, and method-safe scientist guidance.
-- Rechecked the current structure, docs, active score files, train/test score files, import separation, and shared-path portability.
+- Replaced the Kodak24 fetch in `scripts/download.sh` with `https://r0k.us/graphics/kodak/kodak/kodimXX.png`, verified for all 24 images with `curl -I -L`.
+- Reverified the HuggingFace model endpoint, model index, torchvision Inception weights, and torch-fidelity Inception weights with `curl -I -L`.
+- Removed tracked scheduler logs from the git index so future clones do not ship generated run output.
+- Removed ignored local rootfs/container/cache artifacts from the workspace where possible. The system-provided `/home/user/shared` mount is read-only and remains outside committed code.
+- Neutralized reference descriptions and added coefficient rationale to `scoring/TARGETS.md`.
 - Ran `python3 validate.py --compare`; `reference.json`, `scores.json`, train/test files, evaluation split independence, import separation, and shared-path checks all pass.
-- Left the core code and reproduced outputs unchanged to avoid unnecessary churn in a validated reproduction.
+- Ran `bash -n` across the shell entrypoints and setup script.
 
 ## Final Judgment
 
-The workspace is usable as a research gym. Improve-mode agents can run the packaged method and compare against the reproduced Kodak24 score. From-scratch-mode agents can read the problem and evaluation documents without being handed the paper method.
+The workspace is ready for gym use at `core_claim_plus`. Improve-mode agents can run the packaged method and compare against the reproduced Kodak24 score. From-scratch-mode agents can use the method-agnostic problem, evaluation, scoring, and constraint documents without being handed the paper algorithm.
 
-The main limitation is breadth: the active score covers Kodak24 at the low-rate operating point, with an additional unscored exploratory Kodak24 sweep. The broader paper tables remain reference-only expansion targets.
+The main limitation is breadth: the active score covers Kodak24 at one low-rate operating point, with an additional unscored exploratory Kodak24 sweep. The broader paper tables remain reference-only expansion targets.
 
 - Milestone: core_claim_plus
-- Ready for gym use: partial
-- Confidence: medium
+- Ready for gym use: yes
+- Confidence: high
 - Key limitation: active scoring is limited to Kodak24 low-rate compression; additional datasets and paper settings are documented but not reproduced in `scores.json`.

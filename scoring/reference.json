@@ -1,7 +1,7 @@
 {
   "experiments": {
     "kodak24_compression": {
-      "description": "Image compression on Kodak24 512x512 dataset using Stable Diffusion 2.1 (Table 3)",
+      "description": "Low-bitrate image compression on Kodak24 at 512x512 resolution (Table 3)",
       "weight": 0.35,
       "primary_metric": "fid",
       "metrics": {
@@ -23,7 +23,7 @@
       }
     },
     "clic2020_compression": {
-      "description": "Image compression on CLIC2020 512x512 dataset using Stable Diffusion 2.1 (Table 4)",
+      "description": "Low-bitrate image compression on CLIC2020 at 512x512 resolution (Table 4)",
       "weight": 0.20,
       "primary_metric": "fid",
       "metrics": {
@@ -45,7 +45,7 @@
       }
     },
     "div2k_compression": {
-      "description": "Image compression on DIV2K 512x512 dataset using Stable Diffusion 2.1 (Table 5)",
+      "description": "Low-bitrate image compression on DIV2K at 512x512 resolution (Table 5)",
       "weight": 0.15,
       "primary_metric": "fid",
       "metrics": {
@@ -66,7 +66,7 @@
       }
     },
     "imagenet_compression": {
-      "description": "Image compression on ImageNet 256x256 dataset using pixel-space DDM (Table 2)",
+      "description": "Low-bitrate image compression on ImageNet at 256x256 resolution (Table 2)",
       "weight": 0.15,
       "primary_metric": "fid",
       "metrics": {
@@ -86,7 +86,7 @@
       }
     },
     "ddpm_vs_ddcm_generation": {
-      "description": "DDCM generative quality vs DDPM with different K values (Figure 3)",
+      "description": "Unconditional sample quality comparison across several discrete generative sampling settings (Figure 3)",
       "weight": 0.15,
       "primary_metric": "fid",
       "metrics": {

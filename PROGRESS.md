@@ -1,3 +1,10 @@
+### [2026-04-16 13:40] - final verification
+- Kept the milestone at `core_claim_plus` after a final gym-quality audit.
+- Found and fixed a real portability bug in `scripts/download.sh`: the previous Kodak24 GitHub mirror returned 404 for six images. All 24 Kodak URLs now use the verified r0k.us source, and the model/metric-weight URLs were rechecked.
+- Removed generated scheduler logs from git tracking and cleaned ignored local rootfs/container/cache artifacts where possible.
+- Neutralized reference experiment descriptions and added an explicit metric-coefficient rationale in `scoring/TARGETS.md`.
+- `python3 validate.py --compare` and shell syntax checks pass. Active scoring remains Kodak24 low-rate compression, with broader paper settings left as documented expansion targets.
+
 ### [2026-04-16 13:24] - validation resubmission prep
 - Re-audited the existing DDCM compression reproduction with two subagents and a local structural validation pass.
 - Confirmed the implemented method still matches the paper's DDCM compression algorithm: fixed per-timestep Gaussian codebooks, residual dot-product index selection, bitstream replay, and SD 2.1 latent-domain encoding/decoding for Kodak24.

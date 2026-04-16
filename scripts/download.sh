@@ -21,9 +21,9 @@ if [ "$(find "$KODAK_DIR" -maxdepth 1 -name 'kodim*.png' 2>/dev/null | wc -l)" -
 else
     rm -rf "$KODAK_DIR"
     mkdir -p "$KODAK_DIR"
-    # Verified 2026-04-15: raw.githubusercontent.com returns HTTP 200 for kodim01.png.
+    # Verified 2026-04-16: r0k.us returns HTTP 200 for kodim01.png through kodim24.png.
     for i in $(seq -w 1 24); do
-        curl -fL "https://raw.githubusercontent.com/lemire/kodakimagecollection/master/kodim${i}.png" \
+        curl -fL "https://r0k.us/graphics/kodak/kodak/kodim${i}.png" \
             -o "$KODAK_DIR/kodim${i}.png"
     done
 fi

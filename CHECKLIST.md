@@ -31,8 +31,8 @@ Check off items as you complete them. Order doesn't matter — work however make
 - [x] `environment/container.def` + `environment/setup.sh`
 
 ## Data
-- [x] Dataset acquired (Kodak24 available under `/home/user/data/downloads/kodak24`)
-- [x] Pretrained model path configured (`/home/user/data/downloads/sd21-base`)
+- [x] Dataset download scripted and verified (Kodak24 repopulates under `/home/user/data/downloads/kodak24`)
+- [x] Pretrained model download scripted and method path configured (`/home/user/data/downloads/sd21-base`)
 
 ## Milestones
 - [x] `method_runs` — executes end-to-end without errors
