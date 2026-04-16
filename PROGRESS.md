@@ -1,3 +1,9 @@
+### [2026-04-16 04:42] - K=1024 resume fix
+- Job `180b9ba5-755` was killed with exit code -9 after the one-hour scheduler limit, not because of a method error. It completed the existing K=256 evaluation and partially compressed the K=1024 Kodak24 setting.
+- Partial outputs are useful: 21 of 24 K=1024 images have `*_noise_indices.bin` files, but no K=1024 decompressed images or scores were produced before timeout.
+- Added resume guards to `method/ddcm_work/latent_compression.py`: compression now skips images with both compressed preview and bitstream present, and decompression skips images whose `*_decomp.png` already exists.
+- Updated `scripts/run.sh` to resume the K=1024 run directly instead of spending time re-evaluating the already validated K=256 result.
+
 ### [2026-04-16 03:36] - audit and expansion prep
 - Audited the existing DDCM implementation and evaluation separation after the milestone reset. The method code implements the paper's latent DDCM compression loop, including per-step Gaussian codebooks, dot-product residual selection, matching-pursuit support for M>1, and deterministic decompression replay.
 - Re-ran `python3 validate.py --compare`; the current K=256 Kodak24 result remains structurally valid and numerically plausible against the paper's Table 3.

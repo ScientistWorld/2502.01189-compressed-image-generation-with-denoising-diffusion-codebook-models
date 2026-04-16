@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-16 04:42] - core_claim
+- Job `180b9ba5-755` timed out after partially completing the K=1024 Kodak24 expansion: 21 of 24 compressed bitstreams exist, but no K=1024 evaluation score was produced.
+- Added resumability to compression and decompression so the next job skips completed files and finishes the incomplete K=1024 setting.
+- Current verified milestone remains `core_claim`; the follow-up job is a continuation toward `core_claim_plus`.
+
 ### [2026-04-16 03:36] - core_claim
 - Audited the existing workspace after the milestone reset and confirmed the reproduced K=256 Kodak24 result still passes `validate.py --compare`.
 - Fixed the evaluation script so reproduced BPP and method keys are computed from the actual K/T/M/C settings instead of hardcoded to the minimum K=256 run.

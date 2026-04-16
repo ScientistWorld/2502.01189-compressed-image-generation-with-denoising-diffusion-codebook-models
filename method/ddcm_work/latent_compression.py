@@ -91,14 +91,20 @@ def main():
             respath = str(Path(args.output_dir) / out_prefix / subdir_str) if subdir_str else str(Path(args.output_dir) / out_prefix)
             os.makedirs(respath, exist_ok=True)
             fname = orig_p.stem
+            comp_path = os.path.join(respath, f'{fname}_comp.png')
+            indices_path = os.path.join(respath, f'{fname}_noise_indices.bin')
+
+            if os.path.exists(comp_path) and os.path.exists(indices_path):
+                print(f"Skipping existing compressed output for {fname}", flush=True)
+                continue
 
             orig_img = orig_img.to(device)
             with torch.no_grad():
                 compressed_im, noise_indices, coeff_indices = compress(model, orig_img, args.K, device, args.M, args.C, args.t_range)
-            plt.imsave(os.path.join(respath, f'{fname}_comp.png'), clear_color(compressed_im, normalize=False))
+            plt.imsave(comp_path, clear_color(compressed_im, normalize=False))
             save_as_binary_bitwise(noise_indices.numpy(), coeff_indices.numpy(),
                                    args.K, args.M, args.C,
-                                   os.path.join(respath, f'{fname}_noise_indices.bin'))
+                                   indices_path)
 
     if args.mode == 'roundtrip':
         args.input_dir = os.path.join(args.output_dir, out_prefix)
@@ -118,11 +124,16 @@ def main():
             respath = str(Path(args.output_dir) / subdir_str / 'decompressed') if subdir_str else str(Path(args.output_dir) / 'decompressed')
             os.makedirs(respath, exist_ok=True)
             fname = idx_path.name.split(os.extsep)[0].split('_noise_indices')[0]
+            decomp_path = os.path.join(respath, f'{fname}_decomp.png')
+
+            if os.path.exists(decomp_path):
+                print(f"Skipping existing decompressed output for {fname}", flush=True)
+                continue
 
             # Decompress
             with torch.no_grad():
                 decompressed_im, _, _ = compress(model, None, args.K, device, args.M, args.C, args.t_range, indices)
-            plt.imsave(os.path.join(respath, f'{fname}_decomp.png'), clear_color(decompressed_im, normalize=False))
+            plt.imsave(decomp_path, clear_color(decompressed_im, normalize=False))
 
 
 if __name__ == '__main__':
