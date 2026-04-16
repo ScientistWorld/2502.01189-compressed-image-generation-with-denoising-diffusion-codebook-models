@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-04-16 03:36] - core_claim
+- Audited the existing workspace after the milestone reset and confirmed the reproduced K=256 Kodak24 result still passes `validate.py --compare`.
+- Fixed the evaluation script so reproduced BPP and method keys are computed from the actual K/T/M/C settings instead of hardcoded to the minimum K=256 run.
+- Prepared a follow-up K=1024 Kodak24 DDCM job to add another compression setting; current verified milestone remains `core_claim` until that job finishes.
+
 ### [2026-04-16 03:55] - core_claim
 - Confirmed the corrected offline Kodak24 evaluation job completed successfully on compute nodes.
 - Reproduced the DDCM low-rate Kodak24 setting with BPP 0.030487, PSNR 22.197, LPIPS 0.2219, and FID 41.537.
@@ -21,4 +26,4 @@
 - Portable scripts now rerun the same K=256, T=1000, M=1 setting from `data/downloads`.
 
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Not stopping: submitting a K=1024 Kodak24 expansion job to test whether the reproduction can move beyond the minimum `core_claim`.

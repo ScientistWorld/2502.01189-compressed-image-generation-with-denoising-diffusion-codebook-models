@@ -1,3 +1,9 @@
+### [2026-04-16 03:36] - audit and expansion prep
+- Audited the existing DDCM implementation and evaluation separation after the milestone reset. The method code implements the paper's latent DDCM compression loop, including per-step Gaussian codebooks, dot-product residual selection, matching-pursuit support for M>1, and deterministic decompression replay.
+- Re-ran `python3 validate.py --compare`; the current K=256 Kodak24 result remains structurally valid and numerically plausible against the paper's Table 3.
+- Found and fixed an evaluation integrity issue: `scripts/evaluate.sh` previously hardcoded K=256, T=1000, M=1, C=1 and always wrote `Ours_0.030bpp`, even if the method was run with different compression parameters.
+- Parameterized evaluation with the actual K/T/M/C values, updated `scripts/method.sh` and `scripts/run_eval_only.sh` to pass them through, and prepared a K=1024 Kodak24 job to test DDCM beyond the minimum low-rate setting.
+
 ### [2026-04-16 03:55] - core_claim restored
 - Job `b414233e-984` completed the corrected offline Kodak24 evaluation on compute nodes and `validate.py --compare` passed.
 - Current reproduced metrics for `Ours_0.030bpp`: BPP=0.030487, PSNR=22.197, LPIPS=0.2219, FID=41.537.

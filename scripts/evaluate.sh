@@ -2,7 +2,7 @@
 # Standard evaluation entrypoint for DDCM compression outputs.
 #
 # Usage:
-#   bash scripts/evaluate.sh [experiment] [orig_dir] [decomp_dir] [output_json] [image_size]
+#   bash scripts/evaluate.sh [experiment] [orig_dir] [decomp_dir] [output_json] [image_size] [K] [T] [M] [C]
 
 set -euo pipefail
 
@@ -21,10 +21,14 @@ ORIG_DIR="${2:-/home/user/data/downloads/kodak24}"
 DECOMP_DIR="${3:-/home/user/data/compressed/kodak24_K256_T1000}"
 OUTPUT="${4:-/home/user/scoring/scores.json}"
 IMSIZE="${5:-512}"
+K_CFG="${6:-256}"
+T_CFG="${7:-1000}"
+M_CFG="${8:-1}"
+C_CFG="${9:-1}"
 
 mkdir -p "$(dirname "$OUTPUT")"
 
-EXPERIMENT="$EXPERIMENT" ORIG_DIR="$ORIG_DIR" DECOMP_DIR="$DECOMP_DIR" OUTPUT="$OUTPUT" IMSIZE="$IMSIZE" \
+EXPERIMENT="$EXPERIMENT" ORIG_DIR="$ORIG_DIR" DECOMP_DIR="$DECOMP_DIR" OUTPUT="$OUTPUT" IMSIZE="$IMSIZE" K_CFG="$K_CFG" T_CFG="$T_CFG" M_CFG="$M_CFG" C_CFG="$C_CFG" \
 python3 - <<'PYEOF'
 import glob
 import json
@@ -45,6 +49,10 @@ orig_dir = os.environ["ORIG_DIR"]
 decomp_dir = os.environ["DECOMP_DIR"]
 output = os.environ["OUTPUT"]
 imsize = int(os.environ["IMSIZE"])
+K = int(os.environ["K_CFG"])
+T = int(os.environ["T_CFG"])
+M = int(os.environ["M_CFG"])
+C = int(os.environ["C_CFG"])
 
 print(f"Evaluating {experiment}")
 print(f"  originals: {orig_dir}")
@@ -133,8 +141,8 @@ except Exception as exc:
     except Exception as fallback_exc:
         print(f"Fallback FID unavailable: {fallback_exc}")
 
-K, T, M, C = 256, 1000, 1, 1
-bpp = (T - 1) * np.ceil(np.log2(K)) / (imsize * imsize)
+bits_per_index = np.ceil(np.log2(K))
+bpp = (T - 1) * (M * bits_per_index + (M - 1) * C) / (imsize * imsize)
 
 result = {
     "bpp": round(float(bpp), 6),
@@ -143,15 +151,16 @@ result = {
     "fid": round(fid, 3) if fid is not None else None,
 }
 
-scores = {
-    "experiments": {
-        experiment: {
-            "results": {
-                "Ours_0.030bpp": result
-            }
-        }
-    }
-}
+method_key = f"Ours_{bpp:.3f}bpp"
+
+if os.path.exists(output):
+    with open(output) as f:
+        scores = json.load(f)
+else:
+    scores = {"experiments": {}}
+
+scores.setdefault("experiments", {}).setdefault(experiment, {}).setdefault("results", {})
+scores["experiments"][experiment]["results"][method_key] = result
 
 with open(output, "w") as f:
     json.dump(scores, f, indent=2)

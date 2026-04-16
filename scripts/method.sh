@@ -45,4 +45,4 @@ python3 /home/user/method/ddcm_work/latent_compression.py roundtrip \
     --float16 \
     --gpu 0
 
-bash /home/user/scripts/evaluate.sh "${DATASET}_compression" "$DATA_DIR" "$OUTPUT_DIR" "/home/user/scoring/scores.json" 512
+bash /home/user/scripts/evaluate.sh "${DATASET}_compression" "$DATA_DIR" "$OUTPUT_DIR" "/home/user/scoring/scores.json" 512 "$K" "$T" "$M" "$C"

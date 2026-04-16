@@ -10,4 +10,8 @@ bash scripts/evaluate.sh \
     /home/user/data/downloads/kodak24 \
     /home/user/data/compressed/kodak24_K256_T1000 \
     /home/user/scoring/scores.json \
-    512
+    512 \
+    256 \
+    1000 \
+    1 \
+    1
