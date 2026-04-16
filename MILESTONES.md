@@ -15,4 +15,4 @@
 - Portable scripts now rerun the same K=256, T=1000, M=1 setting from `data/downloads`.
 
 ## Stop Justification
-- Not stopped; submitting a compute job to recompute paper-scale patch FID from the offline torch-fidelity cache.
+- Completed at milestone `core_claim`.
