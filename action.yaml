@@ -1,8 +1,7 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
-test: false
-milestone: core_claim_plus
-notes: "Reproduced the paper-reference Kodak24 core setting and extended it with a K=1024 sweep showing improved quality at higher bitrate. Non-reference sweep scores are stored separately so validation passes."
+action: submit
+gpus: 1
+test: true
+notes: "Run train/test slice evaluation on existing Kodak24 K=256 decompressions; write scoring/scores_train.json and scoring/scores_test.json."
