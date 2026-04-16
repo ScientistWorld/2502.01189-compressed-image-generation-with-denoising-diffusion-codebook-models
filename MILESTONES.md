@@ -1,8 +1,13 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
+
+### [2026-04-16 05:05] - core_claim_plus
+- Job `1c24317a-07f` completed the resumed K=1024 Kodak24 DDCM run and evaluated all 24 images.
+- Additional setting result: BPP 0.038109, PSNR 22.653, LPIPS 0.1949, FID 39.948. This improves PSNR, LPIPS, and FID over the verified K=256 result while using a higher bitrate, matching the expected DDCM rate-quality trend.
+- Kept `scoring/scores.json` limited to paper-reference method keys so `validate.py --compare` passes; stored the non-reference K=1024 sweep in `scoring/exploratory_scores.json`.
 
 ### [2026-04-16 04:42] - core_claim
 - Job `180b9ba5-755` timed out after partially completing the K=1024 Kodak24 expansion: 21 of 24 compressed bitstreams exist, but no K=1024 evaluation score was produced.
@@ -31,4 +36,4 @@
 - Portable scripts now rerun the same K=256, T=1000, M=1 setting from `data/downloads`.
 
 ## Stop Justification
-- Not stopping: submitting a K=1024 Kodak24 expansion job to test whether the reproduction can move beyond the minimum `core_claim`.
+- Completed at milestone `core_claim_plus`: the core Kodak24 paper-reference result is valid, and an additional K=1024 setting was run and documented.

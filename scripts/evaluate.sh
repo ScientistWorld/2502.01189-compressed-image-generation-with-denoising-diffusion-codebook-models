@@ -159,8 +159,38 @@ if os.path.exists(output):
 else:
     scores = {"experiments": {}}
 
+reference_results = {}
+reference_path = Path("/home/user/scoring/reference.json")
+if reference_path.exists():
+    with open(reference_path) as f:
+        reference = json.load(f)
+    reference_results = reference.get("experiments", {}).get(experiment, {}).get("results", {})
+
 scores.setdefault("experiments", {}).setdefault(experiment, {}).setdefault("results", {})
-scores["experiments"][experiment]["results"][method_key] = result
+current_results = scores["experiments"][experiment]["results"]
+
+# The workspace validator only accepts methods present in reference.json. Keep
+# exploratory sweeps such as K=1024 in a sidecar file so scores.json remains the
+# reproducible paper-comparison contract.
+if reference_results:
+    for stale_key in list(current_results):
+        if not stale_key.startswith("_") and stale_key not in reference_results:
+            current_results.pop(stale_key)
+
+if not reference_results or method_key in reference_results:
+    current_results[method_key] = result
+else:
+    exploratory_path = Path("/home/user/scoring/exploratory_scores.json")
+    if exploratory_path.exists():
+        with open(exploratory_path) as f:
+            exploratory = json.load(f)
+    else:
+        exploratory = {"experiments": {}}
+    exploratory.setdefault("experiments", {}).setdefault(experiment, {}).setdefault("results", {})
+    exploratory["experiments"][experiment]["results"][method_key] = result
+    with open(exploratory_path, "w") as f:
+        json.dump(exploratory, f, indent=2)
+    print(f"Stored non-reference method {method_key} in {exploratory_path}")
 
 with open(output, "w") as f:
     json.dump(scores, f, indent=2)

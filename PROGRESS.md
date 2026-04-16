@@ -1,3 +1,10 @@
+### [2026-04-16 05:05] - core_claim_plus
+- Job `1c24317a-07f` finished the resumed K=1024 Kodak24 run. The earlier timeout left 21 compressed bitstreams; the resumable runner completed the remaining files, decompressed all 24 images, and evaluated them.
+- K=1024 result: BPP=0.038109, PSNR=22.653, LPIPS=0.1949, FID=39.948.
+- Compared with the verified K=256 result (BPP=0.030487, PSNR=22.197, LPIPS=0.2219, FID=41.537), the higher-codebook setting improves all quality metrics at a higher bitrate, supporting the paper's rate-quality behavior beyond the minimum core setting.
+- `validate.py --compare` initially failed because the validator only accepts method keys present in `reference.json`. Fixed `scripts/evaluate.sh` so non-reference exploratory sweeps are stored in `scoring/exploratory_scores.json`, while `scoring/scores.json` remains the paper-comparison contract.
+- Final local validation passes.
+
 ### [2026-04-16 04:42] - K=1024 resume fix
 - Job `180b9ba5-755` was killed with exit code -9 after the one-hour scheduler limit, not because of a method error. It completed the existing K=256 evaluation and partially compressed the K=1024 Kodak24 setting.
 - Partial outputs are useful: 21 of 24 K=1024 images have `*_noise_indices.bin` files, but no K=1024 decompressed images or scores were produced before timeout.
