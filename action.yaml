@@ -1,7 +1,7 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: true
-notes: "Rerun train/test slice evaluation after rebalancing Kodak24 IDs for comparable difficulty; overwrite scoring/scores_train.json and scoring/scores_test.json."
+action: done
+gpus: 0
+test: false
+notes: "Kodak24 12/12 fixed-ID split; train Ours_0.030bpp fid=65.177 psnr=22.139 lpips=0.2236, test fid=61.998 psnr=22.256 lpips=0.2201; validation passes."
