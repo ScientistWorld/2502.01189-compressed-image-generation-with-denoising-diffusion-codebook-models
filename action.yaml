@@ -4,4 +4,4 @@
 action: submit
 gpus: 1
 test: true
-notes: "Run train/test slice evaluation on existing Kodak24 K=256 decompressions; write scoring/scores_train.json and scoring/scores_test.json."
+notes: "Rerun train/test slice evaluation after rebalancing Kodak24 IDs for comparable difficulty; overwrite scoring/scores_train.json and scoring/scores_test.json."
