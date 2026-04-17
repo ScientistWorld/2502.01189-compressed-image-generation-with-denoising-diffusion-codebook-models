@@ -1,0 +1,67 @@
+Bootstrap: docker
+From: nvidia/cuda:12.1.1-runtime-ubuntu22.04
+
+%post
+    set -e
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y --no-install-recommends \
+        python3.10 \
+        python3.10-dev \
+        python3-pip \
+        curl \
+        git \
+        wget \
+        ca-certificates
+    update-alternatives --install /usr/bin/python3 python3 /usr/bin/python3.10 2 || true
+    apt-get clean
+    rm -rf /var/lib/apt/lists/*
+
+
+
+    # --- Frozen environment (31 packages) ---
+    # Sources: 0 both, 18 overlay-only, 13 setup-only
+    pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
+    export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
+    uv pip install --system \
+        '2' \  # setup
+        'accelerate==1.0.1' \  # setup
+        'autocommand==2.2.2' \  # overlay
+        'backports.tarfile==1.2.0' \  # overlay
+        'command' \  # setup
+        'diffusers==0.31.0' \  # setup
+        'export' \  # setup
+        'if' \  # setup
+        'importlib_metadata==8.0.0' \  # overlay
+        'inflect==7.3.1' \  # overlay
+        'jaraco.collections==5.1.0' \  # overlay
+        'jaraco.context==5.3.0' \  # overlay
+        'jaraco.functools==4.0.1' \  # overlay
+        'jaraco.text==3.12.1' \  # overlay
+        'more_itertools==10.3.0' \  # overlay
+        'packaging==24.2' \  # overlay
+        'path' \  # setup
+        'pip==26.0.1' \  # overlay
+        'platformdirs==4.2.2' \  # overlay
+        'setuptools==80.9.0' \  # overlay
+        'then' \  # setup
+        'tomli==2.0.1' \  # overlay
+        'torch==2.5.1' \  # setup
+        'torchvision==0.20.1' \  # setup
+        'transformers==4.46.3' \  # setup
+        'typeguard==4.3.0' \  # overlay
+        'typing_extensions==4.12.2' \  # overlay
+        'uv_break_system_packages' \  # setup
+        'uv_system_python' \  # setup
+        'wheel==0.45.1' \  # overlay
+        'zipp==3.19.2'  # overlay
+
+%environment
+    export HOME=/home/user
+    export PYTHONUNBUFFERED=1
+    export HF_HOME=/home/user/data/downloads/hf_cache
+    export TRANSFORMERS_CACHE=/home/user/data/downloads/hf_cache
+    export TORCH_HOME=/home/user/data/downloads/torch
+    export TORCH_HUB_DIR=/home/user/data/downloads/torch_hub
+    export HF_HUB_OFFLINE=1
+    export TRANSFORMERS_OFFLINE=1
