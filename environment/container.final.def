@@ -19,42 +19,45 @@ From: nvidia/cuda:12.1.1-runtime-ubuntu22.04
 
 
 
-    # --- Frozen environment (31 packages) ---
-    # Sources: 0 both, 18 overlay-only, 13 setup-only
+    # --- Frozen environment (34 packages) ---
+    # Sources: 0 both, 18 overlay-only, 16 setup-only
     pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
     export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
     uv pip install --system \
-        '2' \  # setup
-        'accelerate==1.0.1' \  # setup
-        'autocommand==2.2.2' \  # overlay
-        'backports.tarfile==1.2.0' \  # overlay
-        'command' \  # setup
-        'diffusers==0.31.0' \  # setup
-        'export' \  # setup
-        'if' \  # setup
-        'importlib_metadata==8.0.0' \  # overlay
-        'inflect==7.3.1' \  # overlay
-        'jaraco.collections==5.1.0' \  # overlay
-        'jaraco.context==5.3.0' \  # overlay
-        'jaraco.functools==4.0.1' \  # overlay
-        'jaraco.text==3.12.1' \  # overlay
-        'more_itertools==10.3.0' \  # overlay
-        'packaging==24.2' \  # overlay
-        'path' \  # setup
-        'pip==26.0.1' \  # overlay
-        'platformdirs==4.2.2' \  # overlay
-        'setuptools==80.9.0' \  # overlay
-        'then' \  # setup
-        'tomli==2.0.1' \  # overlay
-        'torch==2.5.1' \  # setup
-        'torchvision==0.20.1' \  # setup
-        'transformers==4.46.3' \  # setup
-        'typeguard==4.3.0' \  # overlay
-        'typing_extensions==4.12.2' \  # overlay
-        'uv_break_system_packages' \  # setup
-        'uv_system_python' \  # setup
-        'wheel==0.45.1' \  # overlay
-        'zipp==3.19.2'  # overlay
+        'accelerate==1.0.1' \
+        'autocommand==2.2.2' \
+        'backports.tarfile==1.2.0' \
+        'diffusers==0.31.0' \
+        'huggingface_hub' \
+        'importlib_metadata==8.0.0' \
+        'inflect==7.3.1' \
+        'jaraco.collections==5.1.0' \
+        'jaraco.context==5.3.0' \
+        'jaraco.functools==4.0.1' \
+        'jaraco.text==3.12.1' \
+        'lpips' \
+        'matplotlib' \
+        'more_itertools==10.3.0' \
+        'numpy' \
+        'opencv_python_headless' \
+        'packaging==24.2' \
+        'pillow' \
+        'pip==26.0.1' \
+        'platformdirs==4.2.2' \
+        'safetensors' \
+        'scipy' \
+        'setuptools==80.9.0' \
+        'timm' \
+        'tomli==2.0.1' \
+        'torch==2.5.1' \
+        'torch_fidelity' \
+        'torchvision==0.20.1' \
+        'tqdm' \
+        'transformers==4.46.3' \
+        'typeguard==4.3.0' \
+        'typing_extensions==4.12.2' \
+        'wheel==0.45.1' \
+        'zipp==3.19.2'
 
 %environment
     export HOME=/home/user
