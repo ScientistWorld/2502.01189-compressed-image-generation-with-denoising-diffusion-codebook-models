@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Retry CPU train/test evaluation after removing setup-time log redirection that caused an immediate wrapper failure; keep minimal CPU-only environment."
+notes: "Retry CPU evaluation after reverting to the last known-good CUDA runtime container that successfully entered setup; force a fresh rebuild and setup run."
