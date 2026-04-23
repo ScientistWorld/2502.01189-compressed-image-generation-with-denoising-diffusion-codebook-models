@@ -3,15 +3,6 @@
 
 set -eu
 
-LOG_DIR="/home/user/logs"
-LOG_FILE="$LOG_DIR/setup_debug.log"
-mkdir -p "$LOG_DIR"
-exec >>"$LOG_FILE" 2>&1
-
-echo "=== setup.sh start $(date -u +%Y-%m-%dT%H:%M:%SZ) ==="
-echo "python: $(command -v python3)"
-echo "uv: ${PATH}"
-
 export UV_SYSTEM_PYTHON=1
 export UV_BREAK_SYSTEM_PACKAGES=1
 export PATH="$HOME/.local/bin:$PATH"
@@ -38,4 +29,3 @@ uv pip install --system \
 
 unset TRANSFORMERS_CACHE
 python3 -c "import lpips, safetensors, torch, torch_fidelity, torchvision"
-echo "=== setup.sh done $(date -u +%Y-%m-%dT%H:%M:%SZ) ==="
