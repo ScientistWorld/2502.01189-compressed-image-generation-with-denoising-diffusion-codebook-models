@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Retry CPU evaluation after forcing a fresh container rebuild with a unique label to bypass the shared cached SIF that kept short-circuiting setup."
+notes: "Retry CPU evaluation with evaluator dependencies baked into container %post and setup reduced to a verification step, bypassing the broken setup-install phase."

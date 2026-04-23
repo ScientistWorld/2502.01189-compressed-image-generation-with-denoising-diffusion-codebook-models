@@ -1,38 +1,14 @@
 #!/bin/sh
-# Python dependency setup. The scheduler runs this in the writable overlay.
+# Runtime setup is intentionally minimal because the scheduler has been failing
+# before running setup installs. The evaluator dependencies are baked into the
+# container in %post, and setup only verifies that the image is ready.
 
 set -eu
 
-export UV_SYSTEM_PYTHON=1
-export UV_BREAK_SYSTEM_PACKAGES=1
-export PATH="$HOME/.local/bin:$PATH"
-
-if ! command -v uv >/dev/null 2>&1; then
-    python3 -m pip install --user uv
-fi
-
-uv pip install --system \
-    torch==2.5.1 \
-    torchvision==0.20.1 \
-    numpy \
-    scipy \
-    pillow \
-    matplotlib \
-    tqdm \
-    diffusers==0.31.0 \
-    transformers==4.46.3 \
-    accelerate==1.0.1 \
-    safetensors \
-    huggingface_hub \
-    lpips \
-    torch-fidelity \
-    timm \
-    opencv-python-headless
-
 python3 - <<'PY'
-import torch, diffusers, transformers, safetensors
+import lpips, numpy, PIL, safetensors, scipy, torch, torch_fidelity, torchvision
 print("torch", torch.__version__, "cuda", torch.cuda.is_available())
-print("diffusers", diffusers.__version__)
-print("transformers", transformers.__version__)
+print("torchvision", torchvision.__version__)
+print("lpips", lpips.__version__ if hasattr(lpips, "__version__") else "ok")
 print("safetensors", safetensors.__version__)
 PY
