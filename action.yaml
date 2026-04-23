@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Final verification passed: fixed Kodak24 download source, cleaned generated logs, and validated the core_claim_plus gym."
+notes: "Final verification complete: all URLs verified, validate.py passes, import separation confirmed, train/test clean, no paper-deviation metrics."
