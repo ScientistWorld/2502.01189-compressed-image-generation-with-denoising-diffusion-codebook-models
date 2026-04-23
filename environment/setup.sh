@@ -1,7 +1,7 @@
-#!/bin/bash
+#!/bin/sh
 # Python dependency setup. The scheduler runs this in the writable overlay.
 
-set -euo pipefail
+set -eu
 
 export UV_SYSTEM_PYTHON=1
 export UV_BREAK_SYSTEM_PACKAGES=1
