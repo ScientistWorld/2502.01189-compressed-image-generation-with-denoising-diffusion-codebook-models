@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Resubmit CPU train/test evaluation job; latest container_build.log and setup.log both returned 0, so treat prior environment failure as transient scheduler misclassification."
+notes: "Retry CPU train/test evaluation with a minimal CPU-only environment; rebuild container and setup from scratch after prior setup-stage failure."

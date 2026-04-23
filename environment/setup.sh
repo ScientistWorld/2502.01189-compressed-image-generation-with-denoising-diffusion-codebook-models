@@ -11,23 +11,21 @@ if ! command -v uv >/dev/null 2>&1; then
     python3 -m pip install --user uv
 fi
 
+# This submission only runs the evaluator on precomputed reconstructions, so
+# keep the Python environment limited to scoring-time dependencies.
 uv pip install --system \
-    torch==2.5.1 \
-    torchvision==0.20.1 \
+    --index-url https://download.pytorch.org/whl/cpu \
+    torch==2.5.1+cpu \
+    torchvision==0.20.1+cpu
+
+uv pip install --system \
     numpy \
-    scipy \
     pillow \
-    matplotlib \
     tqdm \
-    diffusers==0.31.0 \
-    transformers==4.46.3 \
-    accelerate==1.0.1 \
     safetensors \
-    huggingface_hub \
     lpips \
-    torch-fidelity \
-    timm \
-    opencv-python-headless
+    scipy \
+    torch-fidelity
 
 unset TRANSFORMERS_CACHE
-python3 -c "import torch, diffusers, transformers, safetensors"
+python3 -c "import lpips, safetensors, torch, torch_fidelity, torchvision"
