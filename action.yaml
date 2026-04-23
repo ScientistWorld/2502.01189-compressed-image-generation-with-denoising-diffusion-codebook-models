@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Retry CPU evaluation with evaluator dependencies baked into container %post and setup reduced to a verification step, bypassing the broken setup-install phase."
+notes: "Stopped by scheduler after 10 consecutive environment failures. Container builds succeeded repeatedly, but setup never launched reliably or produced actionable logs, so train/test evaluation could not be submitted and no split scores were generated."
