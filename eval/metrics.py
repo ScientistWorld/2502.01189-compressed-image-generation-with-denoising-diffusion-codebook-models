@@ -91,6 +91,36 @@ def compute_psnr_batch(orig_images: torch.Tensor, rec_images: torch.Tensor) -> f
     return float(np.mean(psnrs))
 
 
+def compute_ssim(img1: torch.Tensor, img2: torch.Tensor) -> float:
+    """Compute SSIM between two image tensors (in [-1, 1] range)."""
+    # Convert from [-1, 1] to [0, 1]
+    x1 = (img1 + 1) / 2
+    x2 = (img2 + 1) / 2
+
+    C1 = 0.01 ** 2
+    C2 = 0.03 ** 2
+
+    mu1 = x1.mean()
+    mu2 = x2.mean()
+    sigma1_sq = x1.var()
+    sigma2_sq = x2.var()
+    sigma12 = ((x1 - mu1) * (x2 - mu2)).mean()
+
+    numerator = (2 * mu1 * mu2 + C1) * (2 * sigma12 + C2)
+    denominator = (mu1 ** 2 + mu2 ** 2 + C1) * (sigma1_sq + sigma2_sq + C2)
+    ssim = numerator / denominator
+    return float(ssim.clamp(0, 1).item())
+
+
+def compute_ssim_batch(orig_images: torch.Tensor, rec_images: torch.Tensor) -> float:
+    """Compute average SSIM for batches of images."""
+    ssims = []
+    for i in range(orig_images.shape[0]):
+        s = compute_ssim(orig_images[i], rec_images[i])
+        ssims.append(s)
+    return float(np.mean(ssims))
+
+
 def compute_lpips_batch(orig_images: torch.Tensor, rec_images: torch.Tensor,
                        net: Optional[Any] = None) -> float:
     """Compute average LPIPS for batches of images."""

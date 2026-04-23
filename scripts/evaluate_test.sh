@@ -1,6 +1,13 @@
 #!/bin/bash
 # Held-out test-slice evaluation entrypoint for image-compression outputs.
 #
+# This slice evaluates the method's decompressed images on the held-out
+# Kodak24 subset (images never used during train-slice score feedback).
+#
+# The key anti-shortcut signal: a method that was tuned against train
+# metrics should regress on test if its improvement doesn't generalize.
+# A method that captures the underlying DDCM idea scores similarly on both.
+#
 # Usage:
 #   bash scripts/evaluate_test.sh [experiment] [orig_dir] [decomp_dir] [output_json] [image_size] [K] [T] [M] [C]
 

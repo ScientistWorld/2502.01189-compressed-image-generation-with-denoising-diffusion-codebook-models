@@ -27,6 +27,7 @@ from eval.metrics import (  # noqa: E402
     compute_fid_patches,
     compute_lpips_batch,
     compute_psnr_batch,
+    compute_ssim_batch,
     extract_patches,
     pil_to_tensor,
 )
@@ -189,6 +190,13 @@ def main() -> None:
 
     psnr = compute_psnr_batch(orig_eval, decomp_eval)
 
+    # SSIM — perceptual quality angle different from LPIPS
+    ssim_val = None
+    try:
+        ssim_val = float(compute_ssim_batch(orig_eval.cpu(), decomp_eval.cpu()))
+    except Exception as exc:
+        print(f"SSIM unavailable: {exc}")
+
     lpips_val = None
     try:
         import lpips
@@ -216,6 +224,7 @@ def main() -> None:
     result = {
         "bpp": round(float(bpp), 6),
         "psnr": round(float(psnr), 3),
+        "ssim": round(ssim_val, 4) if ssim_val is not None else None,
         "lpips": round(lpips_val, 4) if lpips_val is not None else None,
         "fid": round(fid, 3) if fid is not None else None,
     }
