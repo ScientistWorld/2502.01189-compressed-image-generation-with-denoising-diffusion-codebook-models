@@ -29,10 +29,5 @@ uv pip install --system \
     timm \
     opencv-python-headless
 
-python3 - <<'PY'
-import torch, diffusers, transformers, safetensors
-print("torch", torch.__version__, "cuda", torch.cuda.is_available())
-print("diffusers", diffusers.__version__)
-print("transformers", transformers.__version__)
-print("safetensors", safetensors.__version__)
-PY
+unset TRANSFORMERS_CACHE
+python3 -c "import torch, diffusers, transformers, safetensors"

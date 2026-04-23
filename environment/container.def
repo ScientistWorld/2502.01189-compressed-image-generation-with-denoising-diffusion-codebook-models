@@ -21,7 +21,6 @@ From: nvidia/cuda:12.1.1-runtime-ubuntu22.04
     export HOME=/home/user
     export PYTHONUNBUFFERED=1
     export HF_HOME=/home/user/data/downloads/hf_cache
-    export TRANSFORMERS_CACHE=/home/user/data/downloads/hf_cache
     export TORCH_HOME=/home/user/data/downloads/torch
     export TORCH_HUB_DIR=/home/user/data/downloads/torch_hub
     export HF_HUB_OFFLINE=1
