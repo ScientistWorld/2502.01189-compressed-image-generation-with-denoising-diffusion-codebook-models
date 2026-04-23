@@ -62,12 +62,13 @@
 - Existing DDCM Kodak24 low-rate run produced BPP 0.030487, PSNR 22.257, LPIPS 0.2261.
 - Portable scripts now rerun the same K=256, T=1000, M=1 setting from `data/downloads`.
 
+### [2026-04-23] - core_claim_plus (train/test designer iteration)
+- Added SSIM metric for multi-angle anti-shortcut triangulation.
+- Updated script headers with anti-shortcut design rationale.
+- Documented design decisions in DESIGN_NOTES.md.
+- No paper-deviation metrics, no leakage, syntax OK.
+
 ### [2026-04-23] - core_claim_plus (final verification)
-- Verified workspace at `core_claim_plus` during final verification pass.
-- All URLs confirmed (Kodak24, HuggingFace SD 2.1, torchvision Inception, torch-fidelity weights).
-- `python3 validate.py` passes all checks. Train/test split clean. Import separation verified.
-- No shared/ references, no eval-from-method imports, no paper-deviation metrics.
-- Ready for gym use.
 
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

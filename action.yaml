@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Final verification complete: all URLs verified, validate.py passes, import separation confirmed, train/test clean, no paper-deviation metrics."
+notes: "Train/test improvements: added SSIM metric for multi-angle anti-shortcut triangulation, updated script headers with anti-shortcut rationale, documented design in DESIGN_NOTES.md."
