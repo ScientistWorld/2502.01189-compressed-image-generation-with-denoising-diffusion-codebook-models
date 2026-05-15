@@ -1,9 +1,8 @@
-# This iteration writes files only — do NOT submit compute jobs.
-# Once you set action to 'done', STOP immediately.
+# This iteration submits the split scoring job.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: done
-gpus: 0
+action: submit
+gpus: 1
 test: false
 milestone: core_claim
-notes: "Improvements: removed baked-in reconstruction defaults from split wrappers, added discovery/ambiguity handling and slice markers, completed metric descriptions. Notes: same-bpp method-key collisions remain a runner concern."
+notes: "Run evaluate_train.sh and evaluate_test.sh on the existing final Kodak24 decompressions; populate and validate scores_train/test.json."
