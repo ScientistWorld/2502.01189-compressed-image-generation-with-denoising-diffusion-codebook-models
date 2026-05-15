@@ -14,7 +14,7 @@ mkdir -p data/downloads data/downloads/hf_cache
 
 echo "=== DDCM downloads ==="
 
-echo "[1/4] Kodak24 dataset"
+echo "[1/5] Kodak24 dataset"
 KODAK_DIR="/home/user/data/downloads/kodak24"
 if [ "$(find "$KODAK_DIR" -maxdepth 1 -name 'kodim*.png' 2>/dev/null | wc -l)" -ge 24 ]; then
     echo "  Kodak24 already present at $KODAK_DIR"
@@ -28,7 +28,7 @@ else
     done
 fi
 
-echo "[2/4] Stable Diffusion 2.1-base weights"
+echo "[2/5] Stable Diffusion 2.1-base weights"
 SD_DIR="/home/user/data/downloads/sd21-base"
 if [ -f "$SD_DIR/model_index.json" ] && [ -d "$SD_DIR/unet" ] && [ -d "$SD_DIR/vae" ]; then
     echo "  SD 2.1-base already present at $SD_DIR"

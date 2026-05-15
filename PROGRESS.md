@@ -1,3 +1,8 @@
+### [2026-05-15 17:19] - final verification
+- Final verification kept the workspace at `core_claim_plus`.
+- Rechecked method/problem separation, active scoring, train/test split artifacts, download URL reachability, shared-path portability, and validation with `python3 validate.py --compare`.
+- No critical issues were found. The only edits were final packaging cleanup: download-step label correction, updated verification notes, final `action.yaml`, and removal of tracked generated trajectory logs.
+
 ### [2026-05-15 17:12] - K=2048 expansion submission prep
 - Re-audited the active DDCM compression environment after reactivation. The current active scores and `python3 validate.py --compare` still pass at `core_claim_plus`.
 - Fixed a real portability failure in `scripts/download.sh`: the fallback `huggingface_hub` installer now works under externally managed Python by using `--break-system-packages` and a contained `data/downloads/_download_pydeps` target.

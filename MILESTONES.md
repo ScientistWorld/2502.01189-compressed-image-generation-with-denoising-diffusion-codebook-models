@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-05-15 17:19] - core_claim_plus
+- Completed final gym verification without lowering the milestone.
+- Confirmed method-agnostic documentation, scoring files, download URLs, train/test artifacts, and import separation are usable for future scientist agents.
+- Final limitation remains breadth: active scoring covers Kodak24 low-rate compression, with additional paper tables preserved as reference-only expansion targets.
+
 ### [2026-05-15 17:12] - core_claim_plus
 - Rechecked the existing DDCM reproduction and confirmed active validation still passes at `core_claim_plus`.
 - Fixed `scripts/download.sh` so it can install the Hugging Face downloader helper under externally managed Python environments and repopulate `data/downloads/sd21-base`.
