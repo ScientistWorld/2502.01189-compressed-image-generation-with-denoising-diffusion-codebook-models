@@ -1,8 +1,24 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
-## Stop Justification
-- Completed at milestone `none`.
+### [2026-05-15 16:30] - core_claim_plus
+- Audited the existing DDCM reproduction after reactivation.
+- Confirmed the method implementation uses the paper's latent DDCM compression procedure: fixed seeded Gaussian codebooks per timestep, residual dot-product index selection, deterministic bitstream replay, and SD 2.1 VAE latent encode/decode.
+- Restored Kodak24 originals under `data/downloads/kodak24` for offline compute-node evaluation.
+- Moved Python dependency installation back into `environment/setup.sh` and kept `environment/container.def` to OS-level packages only.
+- Prepared a CPU validation job to refresh full/train/test scores from the existing DDCM reconstructions.
+
+### [2026-04-16 05:05] - core_claim_plus
+- Completed an additional K=1024 Kodak24 DDCM setting.
+- The higher-codebook run improved PSNR, LPIPS, and FID over the K=256 low-rate run at a higher bitrate, supporting the paper's rate-quality behavior beyond the minimum core setting.
+
+### [2026-04-15 13:20] - core_claim
+- Reproduced Kodak24 low-rate DDCM compression with K=256, T=1000, M=1.
+- Reproduced BPP, PSNR, and LPIPS close to the paper's low-rate Kodak24 numbers; FID remained worse than the paper but better than several low-rate perceptual baselines.
+
+### [2026-04-11 07:30] - method_runs
+- Implemented and executed the paper's DDCM compression loop end-to-end on Kodak24.
+- Verified compression writes image-specific noise-index bitstreams and decompression replays those indices.

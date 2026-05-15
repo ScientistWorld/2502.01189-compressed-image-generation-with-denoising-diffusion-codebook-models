@@ -1,3 +1,11 @@
+### [2026-05-15 16:30] - reactivation audit and validation prep
+- Re-audited the existing DDCM compression workspace after reactivation.
+- Confirmed the active implementation in `method/ddcm_work/` preserves the paper's DDCM compression computation: SD 2.1 latent encoding, fixed seeded Gaussian codebooks, Eq. 7 residual dot-product index selection, matching-pursuit support, binary index bitstreams, and deterministic decompression replay.
+- Restored the Kodak24 originals under `data/downloads/kodak24` from the verified r0k.us source so compute-node evaluation can run offline.
+- Fixed environment packaging drift: Python dependencies are again installed by `environment/setup.sh` with `uv pip install --system`, while `environment/container.def` only installs OS packages.
+- Updated `scripts/run.sh` so the next CPU validation job refreshes the main `scoring/scores.json` and the train/test split score files against the existing DDCM reconstructions.
+- Current reproduced active score remains `Ours_0.030bpp`: BPP=0.030487, PSNR=22.197, LPIPS=0.2219, FID=41.537. Exploratory K=1024 result remains BPP=0.038109, PSNR=22.653, LPIPS=0.1949, FID=39.948.
+
 ### [2026-04-16 13:40] - final verification
 - Kept the milestone at `core_claim_plus` after a final gym-quality audit.
 - Found and fixed a real portability bug in `scripts/download.sh`: the previous Kodak24 GitHub mirror returned 404 for six images. All 24 Kodak URLs now use the verified r0k.us source, and the model/metric-weight URLs were rechecked.
