@@ -1,8 +1,8 @@
 #!/bin/bash
 # Download all external resources needed for the DDCM reproduction.
 #
-# Estimated download size: ~6.5 GB
-# Disk usage: ~6.8 GB in data/downloads/ after extraction/cache files.
+# Estimated download size: ~5.5 GB
+# Disk usage: ~5.8 GB in data/downloads/ after extraction/cache files.
 #
 # This script is idempotent and self-contained.
 
@@ -42,7 +42,18 @@ import sys
 try:
     from huggingface_hub import snapshot_download
 except ImportError:
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "--user", "huggingface_hub"])
+    target = "/home/user/data/downloads/_download_pydeps"
+    subprocess.check_call([
+        sys.executable,
+        "-m",
+        "pip",
+        "install",
+        "--break-system-packages",
+        "--target",
+        target,
+        "huggingface_hub",
+    ])
+    sys.path.insert(0, target)
     from huggingface_hub import snapshot_download
 
 snapshot_download(
@@ -53,13 +64,17 @@ snapshot_download(
         "model_index.json",
         "scheduler/*",
         "tokenizer/*",
-        "text_encoder/*",
-        "unet/*",
-        "vae/*",
+        "text_encoder/config.json",
+        "text_encoder/model.safetensors",
+        "unet/config.json",
+        "unet/diffusion_pytorch_model.safetensors",
+        "vae/config.json",
+        "vae/diffusion_pytorch_model.safetensors",
         "feature_extractor/*",
     ],
 )
 PY
+    find "$SD_DIR" -name '*.bin' -delete
 fi
 
 echo "[3/5] Torchvision InceptionV3 weights for fallback offline FID"

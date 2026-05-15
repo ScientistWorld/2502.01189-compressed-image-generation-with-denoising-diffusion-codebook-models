@@ -49,3 +49,4 @@ Check off items as you complete them. Order doesn't matter — work however make
 - Fixed paths: all reusable scripts now use `/home/user/data/downloads/` as the portable resource base
 - Added LPIPS/FID/runtime dependencies to setup.sh
 - SD 2.1 base model configured at `/home/user/data/downloads/sd21-base`
+- Made `scripts/download.sh` robust to externally managed Python installs by using a contained downloader dependency target

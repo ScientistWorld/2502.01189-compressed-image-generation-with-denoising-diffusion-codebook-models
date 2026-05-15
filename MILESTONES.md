@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-05-15 17:12] - core_claim_plus
+- Rechecked the existing DDCM reproduction and confirmed active validation still passes at `core_claim_plus`.
+- Fixed `scripts/download.sh` so it can install the Hugging Face downloader helper under externally managed Python environments and repopulate `data/downloads/sd21-base`.
+- Prepared a single-GPU K=2048/T=1000 Kodak24 DDCM run to add another exploratory rate-quality point; milestone remains unchanged until the job completes.
+
 ### [2026-05-15 16:28] - core_claim_plus
 - CPU validation job `aff11a55-fba` completed successfully with exit code 0.
 - Refreshed active Kodak24 DDCM scores inside the managed container: BPP=0.030487, PSNR=22.257, SSIM=0.8960, LPIPS=0.2261, FID=41.860.

@@ -1,3 +1,9 @@
+### [2026-05-15 17:12] - K=2048 expansion submission prep
+- Re-audited the active DDCM compression environment after reactivation. The current active scores and `python3 validate.py --compare` still pass at `core_claim_plus`.
+- Fixed a real portability failure in `scripts/download.sh`: the fallback `huggingface_hub` installer now works under externally managed Python by using `--break-system-packages` and a contained `data/downloads/_download_pydeps` target.
+- Reran `scripts/download.sh`; Kodak24, safetensors-only SD 2.1-base, torch-fidelity Inception weights, torchvision Inception weights, and AlexNet weights are present under `data/downloads/`.
+- Prepared `scripts/run.sh` for a single-GPU Kodak24 DDCM expansion at K=2048, T=1000, M=1, C=1. This preserves the paper's fixed-codebook residual-selection compression procedure and will write the non-reference point to `scoring/exploratory_scores.json`.
+
 ### [2026-05-15 17:00] - final closure audit
 - Re-read the relevant DDCM paper sections and cross-checked the implementation against the actual algorithm: fixed Gaussian codebooks, Eq. 7 residual correlation index selection, index bitstream storage, and deterministic decoding by replaying selected indices.
 - Local `python3 validate.py --compare` passes, including active scores, train/test split score files, method/eval separation, and shared-path portability.

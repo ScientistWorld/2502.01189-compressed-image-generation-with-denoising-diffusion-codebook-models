@@ -1,5 +1,5 @@
-action: done
-gpus: 0
+action: submit
+gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Final verification passed: workspace is gym-ready at core_claim_plus; validation and syntax checks pass after minor scoring/documentation fixes."
+notes: "Run DDCM Kodak24 K=2048/T=1000/M=1/C=1 to add an exploratory rate-quality point after repairing the portable download path."
