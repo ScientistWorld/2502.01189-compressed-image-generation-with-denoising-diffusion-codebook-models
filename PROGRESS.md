@@ -1,3 +1,11 @@
+### [2026-05-15 16:28] - CPU validation job completed
+- Job `aff11a55-fba` completed successfully with exit code 0 on a CPU test node.
+- The job evaluated all 24 Kodak24 decompressions from the DDCM K=256/T=1000 run and refreshed the active score: BPP=0.030487, PSNR=22.257, SSIM=0.8960, LPIPS=0.2261, FID=41.860.
+- Train split refreshed to BPP=0.030487, PSNR=22.163, SSIM=0.8811, LPIPS=0.2252, FID=65.189.
+- Test split refreshed to BPP=0.030487, PSNR=22.350, SSIM=0.9109, LPIPS=0.2271, FID=62.664.
+- The container run validated both split score files, and local `python3 validate.py --compare` passes after the job.
+- Stderr contained only torchvision/LPIPS warnings. No method or evaluation failures remain for the active gym.
+
 ### [2026-05-15 16:16] - active audit before validation submit
 - Paper extraction reconfirmed the central method as DDCM: replace reverse-process Gaussian noise with fixed finite codebooks, select compression indices by residual correlation, and decode by replaying the transmitted index sequence.
 - The current method path `method/ddcm_work/ddcm/latent_runners.py::compress` implements the actual DDCM computation rather than a surrogate.

@@ -4,6 +4,12 @@
 
 ## Progress Log
 
+### [2026-05-15 16:28] - core_claim_plus
+- CPU validation job `aff11a55-fba` completed successfully with exit code 0.
+- Refreshed active Kodak24 DDCM scores inside the managed container: BPP=0.030487, PSNR=22.257, SSIM=0.8960, LPIPS=0.2261, FID=41.860.
+- Refreshed train/test split scores and validated both split score files against `scoring/reference.json`.
+- Local `python3 validate.py --compare` passes after the job. The reproduction remains at `core_claim_plus`.
+
 ### [2026-05-15 16:16] - core_claim_plus
 - Rechecked the active workspace against the paper summary and confirmed the implementation remains the paper's latent DDCM compression algorithm: fixed Gaussian codebooks, residual dot-product index selection, binary bitstreams, and deterministic decompression replay.
 - Ran local `python3 validate.py --compare`; the scored Kodak24 low-rate result remains valid against the paper's `Ours_0.030bpp` reference entry.
