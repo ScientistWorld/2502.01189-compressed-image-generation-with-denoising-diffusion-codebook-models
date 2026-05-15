@@ -6,10 +6,11 @@
 #
 # The key anti-shortcut signal: a method that was tuned against train
 # metrics should regress on test if its improvement doesn't generalize.
-# A method that captures the underlying DDCM idea scores similarly on both.
+# A method that captures generalizable compression behavior scores similarly
+# on both.
 #
 # Usage:
-#   bash scripts/evaluate_test.sh [experiment] [orig_dir] [decomp_root_or_dir] [output_json] [image_size] [K] [T] [M] [C]
+#   bash scripts/evaluate_test.sh [experiment] [orig_dir] [decomp_root_or_dir] [output_json] [image_size] [K] [T] [M] [C] [bpp]
 #
 # If the decompressed argument is omitted, the script discovers candidate
 # method output trees under data/compressed/<dataset>_K<K>_T<T>. If it finds
@@ -27,6 +28,7 @@ K_CFG="${6:-256}"
 T_CFG="${7:-1000}"
 M_CFG="${8:-1}"
 C_CFG="${9:-1}"
+BPP_OVERRIDE="${10:-}"
 DATASET="${EXPERIMENT%_compression}"
 DECOMP_INPUT="${3:-/home/user/data/compressed/${DATASET}_K${K_CFG}_T${T_CFG}}"
 
@@ -136,7 +138,7 @@ while IFS= read -r image_id; do
     ln -s "$decomp_path" "$TMP_DECOMP/${image_id}_decomp.png"
 done < "$SPLIT_IDS"
 
-bash /home/user/scripts/evaluate.sh "$EXPERIMENT" "$TMP_ORIG" "$TMP_DECOMP" "$OUTPUT" "$IMSIZE" "$K_CFG" "$T_CFG" "$M_CFG" "$C_CFG"
+bash /home/user/scripts/evaluate.sh "$EXPERIMENT" "$TMP_ORIG" "$TMP_DECOMP" "$OUTPUT" "$IMSIZE" "$K_CFG" "$T_CFG" "$M_CFG" "$C_CFG" "$BPP_OVERRIDE"
 
 python3 - "$OUTPUT" <<'PY'
 import json

@@ -2,7 +2,10 @@
 # Standard evaluation entrypoint for image-compression outputs.
 #
 # Usage:
-#   bash scripts/evaluate.sh [experiment] [orig_dir] [decomp_dir] [output_json] [image_size] [K] [T] [M] [C]
+#   bash scripts/evaluate.sh [experiment] [orig_dir] [decomp_dir] [output_json] [image_size] [K] [T] [M] [C] [bpp]
+#
+# The optional bpp argument is for generic codecs whose compressed size is
+# measured directly rather than derived from K/T/M/C metadata.
 
 set -euo pipefail
 
@@ -25,6 +28,12 @@ K_CFG="${6:-256}"
 T_CFG="${7:-1000}"
 M_CFG="${8:-1}"
 C_CFG="${9:-1}"
+BPP_OVERRIDE="${10:-}"
+
+EXTRA_ARGS=()
+if [ -n "$BPP_OVERRIDE" ]; then
+    EXTRA_ARGS=(--bpp "$BPP_OVERRIDE")
+fi
 
 python3 /home/user/eval/compression_eval.py \
     --experiment "$EXPERIMENT" \
@@ -35,4 +44,5 @@ python3 /home/user/eval/compression_eval.py \
     --K "$K_CFG" \
     --T "$T_CFG" \
     --M "$M_CFG" \
-    --C "$C_CFG"
+    --C "$C_CFG" \
+    "${EXTRA_ARGS[@]}"

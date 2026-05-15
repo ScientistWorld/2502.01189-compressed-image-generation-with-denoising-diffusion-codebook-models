@@ -164,6 +164,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--T", type=int, default=1000)
     parser.add_argument("--M", type=int, default=1)
     parser.add_argument("--C", type=int, default=1)
+    parser.add_argument(
+        "--bpp",
+        type=float,
+        default=None,
+        help=(
+            "Optional measured bits per pixel. Use this for methods whose "
+            "compressed representation is not parameterized by K/T/M/C."
+        ),
+    )
     return parser.parse_args()
 
 
@@ -216,10 +225,13 @@ def main() -> None:
             print(f"Fallback FID unavailable: {fallback_exc}")
             fid = None
 
-    bits_per_index = np.ceil(np.log2(args.K))
-    bpp = (args.T - 1) * (args.M * bits_per_index + (args.M - 1) * args.C) / (
-        args.image_size * args.image_size
-    )
+    if args.bpp is not None:
+        bpp = args.bpp
+    else:
+        bits_per_index = np.ceil(np.log2(args.K))
+        bpp = (args.T - 1) * (args.M * bits_per_index + (args.M - 1) * args.C) / (
+            args.image_size * args.image_size
+        )
 
     result = {
         "bpp": round(float(bpp), 6),

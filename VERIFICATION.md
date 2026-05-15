@@ -2,41 +2,41 @@
 
 ## Initial Assessment
 
-The workspace was already at `core_claim_plus` with a completed DDCM image compression reproduction. The Kodak24 low-rate result (K=256, T=1000, ~0.030 BPP) is in `scoring/scores.json`, a K=1024 sweep is in `scoring/exploratory_scores.json`, and all prior validation checks had passed. My role was to verify the workspace is clean, correct, and ready as a research gym.
+The workspace was already at `core_claim_plus`, with the paper's actual DDCM compression algorithm implemented and prior managed jobs completed. The active score is the Kodak24 low-bitrate compression setting in `scoring/scores.json`, and an additional K=1024 Kodak24 sweep is recorded in `scoring/exploratory_scores.json`.
+
+The claimed milestone is justified: the implementation uses fixed Gaussian codebooks, residual-based index selection, stored bitstreams, and deterministic decompression replay rather than a surrogate model.
 
 ## Issues Found
 
-None. The workspace is well-structured and all critical components are in order.
+- **Minor:** `briefing/evaluation.md` described FID as the primary active metric, while `scoring/reference.json` and `scoring/TARGETS.md` correctly use LPIPS as the primary metric for the active small-split gym.
+- **Minor:** `scripts/evaluate.sh` computed BPP only from K/T/M/C metadata, which was fine for the reproduced method but too narrow for future codecs with directly measured compressed sizes.
+- **Cosmetic:** `baseline/jpeg.py` described the gym by the paper method name and `scripts/evaluate_test.sh` had one method-specific comment.
+- **Cosmetic:** tracked trajectory raw logs had already been removed from the filesystem and left the git worktree dirty.
+
+No critical issues were found. The method-agnostic files do not leak the paper algorithm, scoring metrics are scientific quantities rather than paper-deviation metrics, and evaluation reads method outputs instead of regenerating the method.
 
 ## Fixes Applied
 
-No changes were needed. I verified the following during this audit:
+- Corrected `briefing/evaluation.md` so LPIPS is documented as the active primary metric, with FID retained as a distribution-level perceptual quality metric.
+- Added an optional BPP override to `eval/compression_eval.py` and `scripts/evaluate.sh`, then threaded the same override through `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh`. Existing DDCM calls still use the original K/T/M/C-derived BPP, so reproduced scores are unchanged.
+- Updated the JPEG baseline to measure its actual compressed JPEG BPP and pass that value into the evaluator.
+- Removed method-specific wording from generic baseline/test comments.
+- Staged deletion of ignored `trajectory/turn_*_raw.jsonl` runtime artifacts so the repository is clean.
 
-- **URL verification**: All 4 download URLs (Kodak24, HuggingFace SD 2.1-base, torchvision Inception, torch-fidelity weights) return HTTP 200. Kodak24 uses the verified r0k.us source; HF model confirmed as correct `Manojb/stable-diffusion-2-1-base` stable diffusion variant.
+Verification performed after fixes:
 
-- **Folder structure**: Root is clean (markdown + system files only). `data/` contains no Python files and no method imports. `eval/` and `method/` are properly separated with no cross-imports.
-
-- **Shared/ references**: Zero occurrences in committed code under `method/`, `eval/`, `baseline/`, and `scripts/`.
-
-- **Import separation**: `eval/compression_eval.py` and `eval/metrics.py` contain no imports from `method/`. Baseline `baseline/jpeg.py` is method-agnostic and standalone.
-
-- **Scoring accuracy**: All metric coefficients are legitimate scientific quantities (bpp, fid, psnr, lpips). No metric named `author_deviation`, `vs_paper`, `reproduction_error`, or equivalent. Coefficients are reasonable: fid primary (1.0), psnr/lpips secondary (0.5 each), bpp constraint (-0.3). Negative bpp coefficient correctly penalizes bitrate inflation.
-
-- **Train/test split**: 12 train + 12 test images, zero overlap, all 24 Kodak24 images covered. `scores_train.json` and `scores_test.json` both contain `Ours_0.030bpp` with similar values (train PSNR 22.139, test PSNR 22.256) — properly calibrated.
-
-- **Shell syntax**: All 9 shell scripts pass `bash -n`.
-
-- **Data completeness**: K=256 compressed/decompressed outputs exist (24 images + 24 bitstreams + 24 previews in nested directory). K=1024 similarly complete. `download.sh` is self-contained and idempotent.
-
-- **Method-agnostic docs**: `briefing/problem.md`, `briefing/evaluation.md`, `scoring/EXPERIMENTS.md`, `scoring/CONSTRAINTS.md`, `scoring/DIRECTION.md` describe the task and metrics without leaking the DDCM algorithm.
+- `python3 validate.py --compare` passes.
+- Python compilation passes for edited evaluation and baseline modules.
+- Shell syntax passes for download, method, baseline, reproduction, and evaluation scripts.
+- Download URLs for Kodak24, the public SD 2.1-base mirror, torchvision Inception, torch-fidelity Inception, and AlexNet all resolve with HTTP 200.
+- No committed code under `method/`, `eval/`, `baseline/`, or `scripts/` references `shared/`.
+- Train/test artifacts are complete and calibrated: both slices score `Ours_0.030bpp`, with train PSNR `22.163` and test PSNR `22.350`.
 
 ## Final Judgment
 
-The workspace is ready to serve as a research gym. A scientist in improve mode can use the packaged DDCM method and compare against the reproduced Kodak24 score. A scientist in from-scratch mode can read the method-agnostic problem/evaluation documents and implement their own approach, scored by the same `scripts/evaluate.sh` protocol.
-
-The one minor limitation is that active scoring covers only Kodak24 at the low-rate operating point. The broader paper tables (CLIC2020, DIV2K, ImageNet) and higher bitrates remain as reference-only expansion targets.
+The workspace is ready to serve as a research gym. Improve-mode agents can build on the packaged DDCM implementation and compare against the reproduced Kodak24 score. From-scratch agents can use the method-agnostic problem, data, and evaluation contract without seeing the paper algorithm.
 
 - Milestone: core_claim_plus
 - Ready for gym use: yes
 - Confidence: high
-- Key limitation: active scoring limited to Kodak24 low-rate compression; broader paper experiments are documented but not reproduced in scores.json
+- Key limitation: active scoring is limited to Kodak24 low-rate compression; broader paper benchmarks remain documented as reference-only expansion targets.

@@ -21,4 +21,5 @@ python3 /home/user/baseline/jpeg.py \
     --output-dir "$OUTPUT_DIR" \
     --quality "$QUALITY"
 
-bash /home/user/scripts/evaluate.sh "${DATASET}_jpeg_baseline" "$DATA_DIR" "$OUTPUT_DIR" "/home/user/scoring/scores.json" 512
+BPP="$(cat "$OUTPUT_DIR/bpp.txt")"
+bash /home/user/scripts/evaluate.sh "${DATASET}_jpeg_baseline" "$DATA_DIR" "$OUTPUT_DIR" "/home/user/scoring/scores.json" 512 256 1000 1 1 "$BPP"

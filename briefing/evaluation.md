@@ -40,6 +40,6 @@ The evaluation script can also score precomputed reconstructions by passing expl
 
 ## Scoring Interpretation
 
-The active scored experiment is `kodak24_compression`. The primary metric is FID, with PSNR and LPIPS acting as fidelity checks and BPP acting as the compression constraint. A genuine improvement should improve perceptual quality or fidelity without hiding extra information in the compressed representation or increasing the bitrate outside the target operating point.
+The active scored experiment is `kodak24_compression`. The primary metric is LPIPS because it is stable on the small train/test slices and directly measures perceptual fidelity to the source image. FID remains an important distribution-level perceptual-quality metric, PSNR acts as a pixel-fidelity check, and BPP is the compression constraint. A genuine improvement should improve perceptual quality or fidelity without hiding extra information in the compressed representation or increasing the bitrate outside the target operating point.
 
 Reference-only entries in `scoring/reference.json` document additional paper results for context. They are not part of the active gym score until a future run adds corresponding reproduced results to `scoring/scores.json`.
