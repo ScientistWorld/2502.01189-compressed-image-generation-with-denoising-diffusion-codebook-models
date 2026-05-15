@@ -10,6 +10,11 @@
 - Refreshed train/test split scores and validated both split score files against `scoring/reference.json`.
 - Local `python3 validate.py --compare` passes after the job. The reproduction remains at `core_claim_plus`.
 
+### [2026-05-15 16:36] - core_claim_plus
+- Removed generated split score artifacts from the design workspace so `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` produce them during runner validation.
+- Added explicit ignore rules for `scoring/scores_train.json` and `scoring/scores_test.json`.
+- The active full-score artifact remains `scoring/scores.json`; split evaluation entrypoints remain available for train/test validation.
+
 ### [2026-05-15 16:16] - core_claim_plus
 - Rechecked the active workspace against the paper summary and confirmed the implementation remains the paper's latent DDCM compression algorithm: fixed Gaussian codebooks, residual dot-product index selection, binary bitstreams, and deterministic decompression replay.
 - Ran local `python3 validate.py --compare`; the scored Kodak24 low-rate result remains valid against the paper's `Ours_0.030bpp` reference entry.

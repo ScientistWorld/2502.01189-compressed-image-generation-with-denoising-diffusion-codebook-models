@@ -3,4 +3,4 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: done
 milestone: core_claim_plus
-notes: "Completed DDCM Kodak24 core reproduction at core_claim_plus. The managed CPU validation job refreshed full/train/test scores and validation passes."
+notes: "Completed DDCM Kodak24 core reproduction at core_claim_plus. Removed premature split score artifacts; runner split evaluators generate them during validation."
