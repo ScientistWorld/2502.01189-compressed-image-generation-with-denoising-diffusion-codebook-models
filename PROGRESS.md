@@ -1,3 +1,10 @@
+### [2026-05-15 16:16] - active audit before validation submit
+- Paper extraction reconfirmed the central method as DDCM: replace reverse-process Gaussian noise with fixed finite codebooks, select compression indices by residual correlation, and decode by replaying the transmitted index sequence.
+- The current method path `method/ddcm_work/ddcm/latent_runners.py::compress` implements the actual DDCM computation rather than a surrogate.
+- Local checks passed: `python3 validate.py --compare`, shell syntax for all scripts, Python compilation for method/eval/baseline modules, and presence of all 24 Kodak originals plus all 24 decompressed outputs for the active K=256/T=1000 setting.
+- `data/downloads/sd21-base` is not currently present on the login node, so full fresh reproduction still requires `scripts/download.sh`; the submitted job only refreshes evaluation from existing decompressions.
+- Keeping the milestone at `core_claim_plus` and submitting a CPU validation job to refresh full/train/test scoring files inside the managed container.
+
 ### [2026-05-15 16:30] - reactivation audit and validation prep
 - Re-audited the existing DDCM compression workspace after reactivation.
 - Confirmed the active implementation in `method/ddcm_work/` preserves the paper's DDCM compression computation: SD 2.1 latent encoding, fixed seeded Gaussian codebooks, Eq. 7 residual dot-product index selection, matching-pursuit support, binary index bitstreams, and deterministic decompression replay.

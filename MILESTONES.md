@@ -4,6 +4,12 @@
 
 ## Progress Log
 
+### [2026-05-15 16:16] - core_claim_plus
+- Rechecked the active workspace against the paper summary and confirmed the implementation remains the paper's latent DDCM compression algorithm: fixed Gaussian codebooks, residual dot-product index selection, binary bitstreams, and deterministic decompression replay.
+- Ran local `python3 validate.py --compare`; the scored Kodak24 low-rate result remains valid against the paper's `Ours_0.030bpp` reference entry.
+- Verified shell/Python syntax for the method, evaluation, baseline, download, and submission scripts.
+- Prepared a CPU-only validation job over the existing 24 Kodak24 decompressions to refresh full/train/test score files in the managed container.
+
 ### [2026-05-15 16:30] - core_claim_plus
 - Audited the existing DDCM reproduction after reactivation.
 - Confirmed the method implementation uses the paper's latent DDCM compression procedure: fixed seeded Gaussian codebooks per timestep, residual dot-product index selection, deterministic bitstream replay, and SD 2.1 VAE latent encode/decode.
