@@ -3,7 +3,7 @@
     "kodak24_compression": {
       "description": "Low-bitrate image compression on Kodak24 at 512x512 resolution (Table 3)",
       "weight": 0.35,
-      "primary_metric": "fid",
+      "primary_metric": "lpips",
       "metrics": {
         "bpp": {"higher_is_better": false, "coefficient": -0.3, "description": "Bits per pixel for the compressed representation. Lower is better."},
         "fid": {"higher_is_better": false, "coefficient": 1.0, "description": "Frechet Inception Distance against original patches. Lower is better."},

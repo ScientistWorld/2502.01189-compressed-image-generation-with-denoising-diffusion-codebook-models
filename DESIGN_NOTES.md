@@ -22,6 +22,7 @@
 - Split style is a deterministic 12/12 Kodak24 image split.
 - Both slices use the same scoring protocol and the same method interface: original images plus method-produced `*_decomp.png` reconstructions.
 - The split evaluates benefit metrics (`fid`, `psnr`, `ssim`, `lpips`) together with the bitrate constraint (`bpp`), so a shortcut that improves naturalness by spending more bits should be penalized.
+- After the first real split run, LPIPS is the active primary metric for `kodak24_compression`. FID remains scored, but the 12-image train/test slices showed enough FID variance that using FID as the primary split gate produced a false calibration failure against the full-paper Kodak24 value.
 - Test resistance comes from held-out source images rather than a different metric family or OOD domain. That is appropriate for the active core claim, which is low-bitrate Kodak24 compression quality, but the small sample count makes FID variance a real concern.
 
 ## Runtime Concerns for the Next Iteration

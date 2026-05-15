@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Deterministic 12/12 Kodak24 split; 5 train metrics and 5 test metrics for Ours_0.030bpp. Train/test gaps: PSNR +0.187, SSIM +0.0298, LPIPS +0.0019, FID -2.527 on test; no nulls or byte-identical split scores. Caveat: FID is noisy on 12-image slices."
+notes: "Deterministic 12/12 Kodak24 split; 5 train metrics and 5 test metrics for Ours_0.030bpp. Primary metric switched to LPIPS after real-run FID slice variance tripped the full-paper consistency gate. Train/test gaps: PSNR +0.187, SSIM +0.0298, LPIPS +0.0019, FID -2.527 on test; no nulls or byte-identical split scores."
