@@ -2,8 +2,8 @@
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: pending
+action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: ""
+notes: "Improvements: removed baked-in reconstruction defaults from split wrappers, added discovery/ambiguity handling and slice markers, completed metric descriptions. Notes: same-bpp method-key collisions remain a runner concern."
