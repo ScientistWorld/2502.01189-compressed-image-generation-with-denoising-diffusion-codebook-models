@@ -1,3 +1,9 @@
+### [2026-05-15 17:00] - final closure audit
+- Re-read the relevant DDCM paper sections and cross-checked the implementation against the actual algorithm: fixed Gaussian codebooks, Eq. 7 residual correlation index selection, index bitstream storage, and deterministic decoding by replaying selected indices.
+- Local `python3 validate.py --compare` passes, including active scores, train/test split score files, method/eval separation, and shared-path portability.
+- Confirmed the current deliverable remains `core_claim_plus`: Kodak24 K=256/T=1000 reproduces the core low-rate compression setting, and the exploratory K=1024 setting improves quality at higher bitrate.
+- Updated `action.yaml` to mark the paper done at `core_claim_plus`.
+
 ### [2026-05-15 16:28] - CPU validation job completed
 - Job `aff11a55-fba` completed successfully with exit code 0 on a CPU test node.
 - The job evaluated all 24 Kodak24 decompressions from the DDCM K=256/T=1000 run and refreshed the active score: BPP=0.030487, PSNR=22.257, SSIM=0.8960, LPIPS=0.2261, FID=41.860.

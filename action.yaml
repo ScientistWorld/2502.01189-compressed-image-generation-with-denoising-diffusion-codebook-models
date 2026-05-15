@@ -1,8 +1,5 @@
-# This iteration is complete.
-# Do NOT sleep, poll, or wait. The system reads this file
-# only after your turn ends.
 action: done
 gpus: 0
 test: false
-milestone: core_claim
-notes: "Added the missing public AlexNet weight fetch for offline LPIPS and verified download paths, URLs, and shared-path checks."
+milestone: core_claim_plus
+notes: "DDCM Kodak24 core reproduction is complete and validated: active K=256/T=1000 score plus exploratory K=1024 rate-quality improvement; validate.py --compare passes."
