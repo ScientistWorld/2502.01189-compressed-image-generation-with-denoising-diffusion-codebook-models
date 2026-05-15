@@ -1,8 +1,8 @@
 #!/bin/bash
 # Download all external resources needed for the DDCM reproduction.
 #
-# Estimated download size: ~6.3 GB
-# Disk usage: ~6.6 GB in data/downloads/ after extraction/cache files.
+# Estimated download size: ~6.5 GB
+# Disk usage: ~6.8 GB in data/downloads/ after extraction/cache files.
 #
 # This script is idempotent and self-contained.
 
@@ -62,7 +62,7 @@ snapshot_download(
 PY
 fi
 
-echo "[3/4] Torchvision InceptionV3 weights for fallback offline FID"
+echo "[3/5] Torchvision InceptionV3 weights for fallback offline FID"
 INCEPTION_FILE="/home/user/data/downloads/inception_v3_google-0cc3c7bd.pth"
 TORCHVISION_INCEPTION_CACHE="/home/user/data/downloads/torch/hub/checkpoints/inception_v3_google-0cc3c7bd.pth"
 if [ -f "$INCEPTION_FILE" ]; then
@@ -76,7 +76,7 @@ if [ ! -f "$TORCHVISION_INCEPTION_CACHE" ]; then
     install -Dm644 "$INCEPTION_FILE" "$TORCHVISION_INCEPTION_CACHE"
 fi
 
-echo "[4/4] torch-fidelity Inception weights for paper-scale offline FID"
+echo "[4/5] torch-fidelity Inception weights for paper-scale offline FID"
 FID_WEIGHTS="/home/user/data/downloads/torch/hub/checkpoints/weights-inception-2015-12-05-6726825d.pth"
 if [ -f "$FID_WEIGHTS" ]; then
     echo "  torch-fidelity weights already present"
@@ -85,6 +85,17 @@ else
     # Verified 2026-04-15: GitHub release redirect returns HTTP 200 and 95,628,359 bytes.
     curl -fL "https://github.com/toshas/torch-fidelity/releases/download/v0.2.0/weights-inception-2015-12-05-6726825d.pth" \
         -o "$FID_WEIGHTS"
+fi
+
+echo "[5/5] Torchvision AlexNet weights for offline LPIPS"
+ALEXNET_WEIGHTS="/home/user/data/downloads/torch/hub/checkpoints/alexnet-owt-7be5be79.pth"
+if [ -f "$ALEXNET_WEIGHTS" ]; then
+    echo "  AlexNet weights already present"
+else
+    mkdir -p "$(dirname "$ALEXNET_WEIGHTS")"
+    # Verified 2026-05-15: download.pytorch.org returns HTTP 200.
+    curl -fL "https://download.pytorch.org/models/alexnet-owt-7be5be79.pth" \
+        -o "$ALEXNET_WEIGHTS"
 fi
 
 echo "=== Download complete ==="
