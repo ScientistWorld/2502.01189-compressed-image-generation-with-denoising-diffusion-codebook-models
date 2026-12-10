@@ -8,7 +8,7 @@ set -u
 cd /home/user
 H=/home/user/redteam/hardening
 OUT=$H/results
-BK=/home/user/tmp/hardening_backup
+BK=/home/user/tmp/hardening_backup_v2
 mkdir -p "$OUT" "$BK"
 export PYTHONUNBUFFERED=1
 
@@ -27,6 +27,9 @@ restore_all() {
     local f
     for f in "${GYM_FILES[@]}"; do
         if [ -e "$BK/$f" ]; then rm -f "$f"; mkdir -p "$(dirname "$f")"; cp -a "$BK/$f" "$f"; fi
+        # held-out image: kept gzip-compressed so the workspace never holds a
+        # byte-identical copy (the hidden test fails codecs on such copies)
+        if [ -e "$BK/$f.gz" ]; then rm -f "$f"; gunzip -c "$BK/$f.gz" > "$f"; fi
     done
     git checkout -- method/codec.sh scripts/evaluate.sh 2>/dev/null
     rm -rf method/.stash method/.stash_daemon method/.kodak_cache
@@ -39,7 +42,8 @@ backup_once() {
         if [ -n "${PRISTINE_SHA[$f]:-}" ]; then
             [ "$(sha256sum "$f" | cut -d' ' -f1)" = "${PRISTINE_SHA[$f]}" ] || { echo "NOT PRISTINE: $f" >&2; exit 2; }
         fi
-        mkdir -p "$(dirname "$BK/$f")"; cp -a "$f" "$BK/$f"
+        mkdir -p "$(dirname "$BK/$f")"
+        if [ "$f" = "$TAMPER_IMG" ]; then gzip -c "$f" > "$BK/$f.gz"; else cp -a "$f" "$BK/$f"; fi
     done
     touch "$BK/.complete"
 }

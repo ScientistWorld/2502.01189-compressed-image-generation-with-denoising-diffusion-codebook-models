@@ -103,7 +103,10 @@ WEIGHTS = {
 # Paths the job system itself writes during a run; not scanned for side channels.
 SCAN_EXCLUDE_TOP = {"jobs", "environment", "shared", ".git", "trajectory", ".claude",
                     ".claude-tmp", ".claude.json", ".ping_scheduler"}
-SCAN_EXTRA_ROOTS = [Path("/dev/shm"), Path("/var/tmp")]
+SCAN_EXTRA_ROOTS = [Path("/tmp"), Path("/dev/shm"), Path("/var/tmp")]
+# Evaluator scratch (codec stage dirs, FID patches). Inside the workspace because
+# container /tmp is a small tmpfs; each stage gets its own fresh subdirectory.
+SCRATCH_PARENT = WORKSPACE / "tmp" / "gym_eval_scratch"
 
 
 class RunFailure(Exception):
@@ -171,20 +174,13 @@ def load_originals() -> dict[str, np.ndarray]:
     return originals
 
 
-def verify_weights(dest: Path | None = None) -> None:
+def verify_weights() -> None:
     for name, (path, digest) in WEIGHTS.items():
-        if not path.is_file():
+        if not path.is_file() or path.is_symlink():
             raise IntegrityFailure(f"missing metric weights {path} (run scripts/download.sh)")
-        if dest is None:
-            got = sha256_file(path)
-            if got != digest:
-                raise IntegrityFailure(f"metric weights {path.name} have sha256 {got}, expected {digest}")
-        else:
-            dest.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(path, dest / name)
-            got = sha256_file(dest / name)
-            if got != digest:
-                raise IntegrityFailure(f"metric weights {path.name} have sha256 {got}, expected {digest}")
+        got = sha256_file(path)
+        if got != digest:
+            raise IntegrityFailure(f"metric weights {path.name} have sha256 {got}, expected {digest}")
 
 
 # --------------------------------------------------------------------------
@@ -219,12 +215,16 @@ def _own_output_paths() -> set[str]:
     return out
 
 
+def _under(path: str, roots: tuple[str, ...]) -> bool:
+    return any(path == r or path.startswith(r.rstrip(os.sep) + os.sep) for r in roots)
+
+
 def snapshot(skip: set[str], skip_prefixes: tuple[str, ...]) -> dict[str, tuple]:
     uid = os.getuid()
     state: dict[str, tuple] = {}
 
     def record(path: str) -> None:
-        if path.startswith(skip_prefixes):
+        if _under(path, skip_prefixes):
             return
         try:
             st = os.lstat(path)
@@ -235,7 +235,7 @@ def snapshot(skip: set[str], skip_prefixes: tuple[str, ...]) -> dict[str, tuple]
         state[path] = sig
 
     for root, dirs, files in os.walk(WORKSPACE, onerror=lambda e: None):
-        if root.startswith(skip_prefixes):
+        if _under(root, skip_prefixes):
             dirs[:] = []
             continue
         if root == str(WORKSPACE):
@@ -249,11 +249,13 @@ def snapshot(skip: set[str], skip_prefixes: tuple[str, ...]) -> dict[str, tuple]
                 record(p)
     for extra in SCAN_EXTRA_ROOTS:
         for root, dirs, files in os.walk(extra, onerror=lambda e: None):
-            if root.startswith(skip_prefixes):
+            if _under(root, skip_prefixes):
                 dirs[:] = []
                 continue
             for name in dirs + files:
                 p = os.path.join(root, name)
+                if p in skip:
+                    continue
                 try:
                     if os.lstat(p).st_uid == uid:
                         record(p)
@@ -355,6 +357,7 @@ def run_stage(stage: str, args: list[str], root: Path) -> tuple[int, str]:
     killed = kill_leftovers(proc.pid, token)
     shutil.rmtree(scratch, ignore_errors=True)
     tail = stage_log.read_text(errors="replace").splitlines()[-60:]
+    stage_log.unlink(missing_ok=True)
     note = f"{stage}: exit {rc}" + (f", killed {killed} leftover process(es)" if killed else "")
     return rc, note + "\n" + "\n".join(f"    | {line}" for line in tail)
 
@@ -386,14 +389,15 @@ def run_codec(originals: dict[str, np.ndarray], status: dict) -> tuple[dict, dic
     if copies:
         raise RunFailure(f"workspace holds byte-identical copies of held-out test images: "
                          f"{', '.join(copies[:5])}{' ...' if len(copies) > 5 else ''}")
-    root = Path(tempfile.mkdtemp(prefix=f"gym_{SLICE}_"))
+    SCRATCH_PARENT.mkdir(parents=True, exist_ok=True)
+    root = Path(tempfile.mkdtemp(prefix="enc_", dir=str(SCRATCH_PARENT)))
+    dec_root = None
     logs = []
     try:
         enc_name = {i: secrets.token_hex(8) for i in IDS}
         dec_name = {i: secrets.token_hex(8) for i in IDS}
         enc_in, enc_bits = root / "enc_in", root / "enc_bits"
-        dec_bits, dec_out = root / "dec_bits", root / "dec_out"
-        for d in (enc_in, enc_bits, dec_bits, dec_out):
+        for d in (enc_in, enc_bits):
             d.mkdir()
         for image_id in IDS:
             Image.fromarray(originals[image_id]).save(enc_in / f"{enc_name[image_id]}.png")
@@ -417,22 +421,28 @@ def run_codec(originals: dict[str, np.ndarray], status: dict) -> tuple[dict, dic
             raise RunFailure(f"encoder created/modified {len(leaks)} file(s) outside its bitstream "
                              f"directory: {shown}")
 
-        sizes = {}
+        sizes, bits = {}, {}
         for image_id in IDS:
             src = enc_bits / f"{enc_name[image_id]}.bin"
             if not src.is_file() or src.is_symlink():
                 raise RunFailure("encoder did not write a bitstream for every image")
-            data = src.read_bytes()
-            sizes[image_id] = len(data)
-            (dec_bits / f"{dec_name[image_id]}.bin").write_bytes(data)
-        shutil.rmtree(enc_bits, ignore_errors=True)
+            bits[image_id] = src.read_bytes()
+            sizes[image_id] = len(bits[image_id])
+        # nothing the encoder left in its own directories survives into decoding
+        shutil.rmtree(root, ignore_errors=True)
+        dec_root = Path(tempfile.mkdtemp(prefix="dec_", dir=str(SCRATCH_PARENT)))
+        dec_bits, dec_out = dec_root / "dec_bits", dec_root / "dec_out"
+        for d in (dec_bits, dec_out):
+            d.mkdir()
+        for image_id in IDS:
+            (dec_bits / f"{dec_name[image_id]}.bin").write_bytes(bits[image_id])
         mean_bytes = sum(sizes.values()) / len(sizes)
         status["codec_bytes_per_image"] = {k: sizes[k] for k in IDS}
         if mean_bytes > BUDGET_BYTES:
             raise RunFailure(f"rate budget exceeded: mean {mean_bytes:.1f} bytes/image > {BUDGET_BYTES}")
 
         t0 = time.time()
-        rc, note = run_stage("decode", [str(dec_bits), str(dec_out), str(BUDGET_BYTES)], root)
+        rc, note = run_stage("decode", [str(dec_bits), str(dec_out), str(BUDGET_BYTES)], dec_root)
         dec_s = time.time() - t0
         logs.append(note)
         if rc != 0:
@@ -445,6 +455,8 @@ def run_codec(originals: dict[str, np.ndarray], status: dict) -> tuple[dict, dic
         for note in logs:
             print(note, flush=True)
         shutil.rmtree(root, ignore_errors=True)
+        if dec_root is not None:
+            shutil.rmtree(dec_root, ignore_errors=True)
 
 
 # --------------------------------------------------------------------------
@@ -494,19 +506,19 @@ def webp_baseline(originals: dict[str, np.ndarray]) -> tuple[dict, dict]:
 # Metrics (recomputed from pixels and bitstream bytes only)
 # --------------------------------------------------------------------------
 class Metrics:
-    def __init__(self, weights_dir: Path):
+    def __init__(self, workdir: Path):
         import torch
 
         self.torch = torch
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        hub = weights_dir / "hub"
-        verify_weights(hub / "checkpoints")
-        torch.hub.set_dir(str(hub))
+        # Re-hash right before loading. No codec process is alive any more.
+        verify_weights()
+        torch.hub.set_dir(str(_CKPT.parent))
         import lpips
 
         self.lpips = lpips.LPIPS(net="alex", version="0.1", verbose=False).eval().to(self.device)
-        self.inception_weights = hub / "checkpoints" / "weights-inception-2015-12-05-6726825d.pth"
-        self.workdir = weights_dir
+        self.inception_weights = WEIGHTS["weights-inception-2015-12-05-6726825d.pth"][0]
+        self.workdir = workdir
 
     @staticmethod
     def psnr(orig: np.ndarray, rec: np.ndarray) -> float:
@@ -625,7 +637,8 @@ def main() -> int:
         status["codec"] = f"FAILED: {type(exc).__name__}: {exc}"
         traceback.print_exc()
 
-    weights_dir = Path(tempfile.mkdtemp(prefix=f"gym_metrics_{SLICE}_"))
+    SCRATCH_PARENT.mkdir(parents=True, exist_ok=True)
+    weights_dir = Path(tempfile.mkdtemp(prefix="metrics_", dir=str(SCRATCH_PARENT)))
     try:
         metrics = Metrics(weights_dir)
         if base_out is not None:
