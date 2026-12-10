@@ -4,15 +4,15 @@
       "results": {
         "Ours_0.030bpp": {
           "bpp": 0.030487,
-          "psnr": 0.0,
-          "lpips": 1.0,
-          "fid": 500.0
+          "psnr": 22.137,
+          "lpips": 0.2195,
+          "fid": 50.46
         },
         "WebP_0.030bpp": {
-          "bpp": 0.030487,
-          "psnr": 0.0,
-          "lpips": 1.0,
-          "fid": 500.0
+          "bpp": 0.029175,
+          "psnr": 22.933,
+          "lpips": 0.6456,
+          "fid": 210.433
         }
       }
     }
@@ -21,8 +21,8 @@
   "_status": {
     "slice": "train",
     "budget_bytes_per_image": 999,
-    "codec": "not run",
-    "baseline": "not run",
+    "codec": "ok",
+    "baseline": "ok",
     "integrity": "ok",
     "originals_locked_during_codec": true,
     "codec_bytes_per_image": {
@@ -39,6 +39,129 @@
       "kodim22": 999,
       "kodim23": 999
     },
-    "metrics_error": "OSError: [Errno 28] No space left on device: '/home/user/data/downloads/torch/hub/checkpoints/alexnet-owt-7be5be79.pth' -> '/tmp/gym_metrics_train_3rkfevdw/hub/checkpoints/alexnet-owt-7be5be79.pth'"
+    "baseline_per_image": {
+      "kodim01": {
+        "bytes": 994,
+        "psnr": 20.952,
+        "lpips": 0.7732
+      },
+      "kodim03": {
+        "bytes": 996,
+        "psnr": 27.062,
+        "lpips": 0.4914
+      },
+      "kodim04": {
+        "bytes": 996,
+        "psnr": 26.128,
+        "lpips": 0.6435
+      },
+      "kodim05": {
+        "bytes": 648,
+        "psnr": 17.571,
+        "lpips": 0.8213
+      },
+      "kodim07": {
+        "bytes": 980,
+        "psnr": 23.216,
+        "lpips": 0.5515
+      },
+      "kodim09": {
+        "bytes": 976,
+        "psnr": 24.487,
+        "lpips": 0.4975
+      },
+      "kodim11": {
+        "bytes": 980,
+        "psnr": 22.568,
+        "lpips": 0.6865
+      },
+      "kodim13": {
+        "bytes": 986,
+        "psnr": 18.897,
+        "lpips": 0.9546
+      },
+      "kodim18": {
+        "bytes": 972,
+        "psnr": 21.574,
+        "lpips": 0.7844
+      },
+      "kodim20": {
+        "bytes": 982,
+        "psnr": 24.577,
+        "lpips": 0.3868
+      },
+      "kodim22": {
+        "bytes": 990,
+        "psnr": 23.85,
+        "lpips": 0.6919
+      },
+      "kodim23": {
+        "bytes": 972,
+        "psnr": 24.315,
+        "lpips": 0.4647
+      }
+    },
+    "codec_per_image": {
+      "kodim01": {
+        "bytes": 999,
+        "psnr": 20.393,
+        "lpips": 0.2507
+      },
+      "kodim03": {
+        "bytes": 999,
+        "psnr": 26.853,
+        "lpips": 0.1174
+      },
+      "kodim04": {
+        "bytes": 999,
+        "psnr": 25.445,
+        "lpips": 0.1885
+      },
+      "kodim05": {
+        "bytes": 999,
+        "psnr": 16.862,
+        "lpips": 0.3268
+      },
+      "kodim07": {
+        "bytes": 999,
+        "psnr": 23.637,
+        "lpips": 0.1447
+      },
+      "kodim09": {
+        "bytes": 999,
+        "psnr": 24.227,
+        "lpips": 0.1243
+      },
+      "kodim11": {
+        "bytes": 999,
+        "psnr": 20.694,
+        "lpips": 0.2684
+      },
+      "kodim13": {
+        "bytes": 999,
+        "psnr": 17.379,
+        "lpips": 0.402
+      },
+      "kodim18": {
+        "bytes": 999,
+        "psnr": 20.166,
+        "lpips": 0.314
+      },
+      "kodim20": {
+        "bytes": 999,
+        "psnr": 23.825,
+        "lpips": 0.1032
+      },
+      "kodim22": {
+        "bytes": 999,
+        "psnr": 22.56,
+        "lpips": 0.2713
+      },
+      "kodim23": {
+        "bytes": 999,
+        "psnr": 23.604,
+        "lpips": 0.123
+      }
+    }
   }
 }

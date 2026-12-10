@@ -120,7 +120,7 @@ WEIGHTS = {
 
 # Paths the job system itself writes during a run; not scanned for side channels.
 SCAN_EXCLUDE_TOP = {"jobs", "environment", "shared", ".git", "trajectory", ".claude",
-                    ".claude-tmp", ".claude.json", ".ping_scheduler"}
+                    ".claude-tmp", ".claude.json", ".ping_scheduler", ".git-shims"}
 SCAN_EXTRA_ROOTS = [Path("/tmp"), Path("/dev/shm"), Path("/var/tmp")]
 # Evaluator scratch (codec stage dirs, FID patches). Inside the workspace because
 # container /tmp is a small tmpfs; each stage gets its own fresh subdirectory.

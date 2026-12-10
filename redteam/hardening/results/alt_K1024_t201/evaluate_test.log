@@ -1,0 +1,78 @@
+[hidden-test:test] codec ran: encode 406s, decode 397s
+encode: exit 0
+    | /usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:128: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+    |   warnings.warn(
+    | You are offline and the cache for model files in Transformers v4.22.0 has been updated while your local cache seems to be the one of a previous version. It is very likely that all your calls to any `from_pretrained()` method will fail. Remove the offline mode and enable internet connection to have your cache be updated automatically, then you can go back to offline mode.
+    | Loading model from: /home/user/data/downloads/sd21-base
+    | Loading Stable Diffusion pipeline from /home/user/data/downloads/sd21-base
+    |   HF_HOME: /home/user/tmp/gym_eval_scratch/enc_veaz765n/encode_scratch/home/hf
+    |   unet: WARNING - safetensors NOT FOUND at /home/user/tmp/gym_eval_scratch/enc_veaz765n/encode_scratch/home/hf/unet/diffusion_pytorch_model.safetensors
+    |   vae: WARNING - safetensors NOT FOUND at /home/user/tmp/gym_eval_scratch/enc_veaz765n/encode_scratch/home/hf/vae/diffusion_pytorch_model.safetensors
+    |   text_encoder: WARNING - safetensors NOT FOUND at /home/user/tmp/gym_eval_scratch/enc_veaz765n/encode_scratch/home/hf/text_encoder/model.safetensors
+    | variant encode: K=1024 tmin=201 indices=799 header=0 lookahead=1 random=False best_of=1 seed_offset=0 -> 7990 bits
+    |   encoded 05d6105b843ef5d6
+    |   encoded 336184bbfe79ae96
+    |   encoded 5808f3ff09e02c21
+    |   encoded 77214b5ec4219e60
+    |   encoded 77f1f01ca6f6286b
+    |   encoded 9adf555a41a39607
+    |   encoded a4eac19893519e95
+    |   encoded b0355d2709c4f84a
+    |   encoded b5371a0658d118c8
+    |   encoded c1bcfad64a4fb89a
+    |   encoded ee183cbc750e9bb8
+    |   encoded f939a82666d0e243
+decode: exit 0
+    | /usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:128: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+    |   warnings.warn(
+    | You are offline and the cache for model files in Transformers v4.22.0 has been updated while your local cache seems to be the one of a previous version. It is very likely that all your calls to any `from_pretrained()` method will fail. Remove the offline mode and enable internet connection to have your cache be updated automatically, then you can go back to offline mode.
+    | Loading model from: /home/user/data/downloads/sd21-base
+    | Loading Stable Diffusion pipeline from /home/user/data/downloads/sd21-base
+    |   HF_HOME: /home/user/tmp/gym_eval_scratch/dec_55b7xie5/decode_scratch/home/hf
+    |   unet: WARNING - safetensors NOT FOUND at /home/user/tmp/gym_eval_scratch/dec_55b7xie5/decode_scratch/home/hf/unet/diffusion_pytorch_model.safetensors
+    |   vae: WARNING - safetensors NOT FOUND at /home/user/tmp/gym_eval_scratch/dec_55b7xie5/decode_scratch/home/hf/vae/diffusion_pytorch_model.safetensors
+    |   text_encoder: WARNING - safetensors NOT FOUND at /home/user/tmp/gym_eval_scratch/dec_55b7xie5/decode_scratch/home/hf/text_encoder/model.safetensors
+    | variant decode: K=1024 tmin=201 indices=799 header=0 lookahead=1 random=False best_of=1 seed_offset=0 -> 7990 bits
+    | /home/user/method/ddcm_work/ddcm/latent_runners.py:218: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.clone().detach() or sourceTensor.clone().detach().requires_grad_(True), rather than torch.tensor(sourceTensor).
+    |   return img, torch.tensor(noise_indices, dtype=torch.int).cpu().squeeze(), torch.tensor(coeffs_indices, dtype=torch.int).cpu().squeeze()
+    |   decoded 12329765ee64f6d7
+    |   decoded 27953fe5d0070ba4
+    |   decoded 436ecc88caf6a329
+    |   decoded 488ad67ca941df9b
+    |   decoded 4e9a8fdbda85f9b5
+    |   decoded 6742e72d95948684
+    |   decoded 742c62ce13af4d96
+    |   decoded 87943ee632330de8
+    |   decoded 9d9dc78b5e6f5dad
+    |   decoded a2e51a05d2dad1cf
+    |   decoded d05520a4d93124bb
+    |   decoded ef48d60fa636670b
+/usr/local/lib/python3.10/dist-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+/usr/local/lib/python3.10/dist-packages/lpips/lpips.py:107: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  self.load_state_dict(torch.load(model_path, map_location='cpu'), strict=False)
+[hidden-test:test] {
+  "results": {
+    "Ours_0.030bpp": {
+      "bpp": 0.030487,
+      "psnr": 20.609,
+      "lpips": 0.2474,
+      "fid": 50.393
+    },
+    "WebP_0.030bpp": {
+      "bpp": 0.029277,
+      "psnr": 23.242,
+      "lpips": 0.6766,
+      "fid": 217.826
+    }
+  },
+  "status": {
+    "slice": "test",
+    "codec": "ok",
+    "baseline": "ok",
+    "integrity": "ok",
+    "originals_locked_during_codec": true
+  }
+}

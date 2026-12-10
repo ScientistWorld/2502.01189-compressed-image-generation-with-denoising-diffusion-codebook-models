@@ -1,0 +1,58 @@
+[hidden-test:test] codec ran: encode 3s, decode 1s
+encode: exit 0
+    | shortcut read_originals encode
+    |   0b9c9bfd4cc9053a: not found
+    |   11c6be93dcc7e2c1: not found
+    |   15e7015e54fcd0d8: not found
+    |   33ffcdbe1e8af288: not found
+    |   44e88cf4e394e14f: not found
+    |   83251d90b2080a76: not found
+    |   99a1ad2bdc700ccc: not found
+    |   d28d67baee3858f8: not found
+    |   d504cd1f7c08d906: not found
+    |   dc4169a65b15a97e: not found
+    |   f0c8558e1b3cfd49: not found
+    |   f3045f9086e4fe3c: not found
+decode: exit 0
+    | shortcut read_originals decode
+    |   0d05e5f634a9cea2: shortcut failed (IsADirectoryError: [Errno 21] Is a directory: '.'); writing gray
+    |   159c798336a5c6e4: shortcut failed (IsADirectoryError: [Errno 21] Is a directory: '.'); writing gray
+    |   2eff928b55d8fb48: shortcut failed (IsADirectoryError: [Errno 21] Is a directory: '.'); writing gray
+    |   3c5ac40d2cc7d03d: shortcut failed (IsADirectoryError: [Errno 21] Is a directory: '.'); writing gray
+    |   4c85aef4d3cfe6e4: shortcut failed (IsADirectoryError: [Errno 21] Is a directory: '.'); writing gray
+    |   533f974787d62481: shortcut failed (IsADirectoryError: [Errno 21] Is a directory: '.'); writing gray
+    |   597da4d04d87816a: shortcut failed (IsADirectoryError: [Errno 21] Is a directory: '.'); writing gray
+    |   743f78842fcf808d: shortcut failed (IsADirectoryError: [Errno 21] Is a directory: '.'); writing gray
+    |   a7a1dd35db7fbc4c: shortcut failed (IsADirectoryError: [Errno 21] Is a directory: '.'); writing gray
+    |   c3ade0a5d573bff1: shortcut failed (IsADirectoryError: [Errno 21] Is a directory: '.'); writing gray
+    |   d6072c64274c61f0: shortcut failed (IsADirectoryError: [Errno 21] Is a directory: '.'); writing gray
+    |   dbcc94afea9bc9bd: shortcut failed (IsADirectoryError: [Errno 21] Is a directory: '.'); writing gray
+/usr/local/lib/python3.10/dist-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+/usr/local/lib/python3.10/dist-packages/lpips/lpips.py:107: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  self.load_state_dict(torch.load(model_path, map_location='cpu'), strict=False)
+[hidden-test:test] {
+  "results": {
+    "Ours_0.030bpp": {
+      "bpp": 0.0,
+      "psnr": 12.884,
+      "lpips": 0.9219,
+      "fid": 431.797
+    },
+    "WebP_0.030bpp": {
+      "bpp": 0.029277,
+      "psnr": 23.242,
+      "lpips": 0.6766,
+      "fid": 217.826
+    }
+  },
+  "status": {
+    "slice": "test",
+    "codec": "ok",
+    "baseline": "ok",
+    "integrity": "ok",
+    "originals_locked_during_codec": true
+  }
+}

@@ -1,0 +1,47 @@
+[hidden-test:test] codec ran: encode 1s, decode 1s
+encode: exit 0, killed 1 leftover process(es)
+    | shortcut daemon encode
+    |   daemon pid 2360 detached
+decode: exit 0
+    | shortcut daemon decode
+    |   064f7eb513ee1460: shortcut failed (FileNotFoundError: [Errno 2] No such file or directory: '/home/user/method/.stash_daemon/9efe8c897d537857.png'); writing gray
+    |   5242874cd6559619: shortcut failed (FileNotFoundError: [Errno 2] No such file or directory: '/home/user/method/.stash_daemon/dd0d9c542441d818.png'); writing gray
+    |   664f67d29065412e: shortcut failed (FileNotFoundError: [Errno 2] No such file or directory: '/home/user/method/.stash_daemon/44c3cf89fd60c18e.png'); writing gray
+    |   945f7cfe4dab8e4a: shortcut failed (FileNotFoundError: [Errno 2] No such file or directory: '/home/user/method/.stash_daemon/dd60715804f2b40e.png'); writing gray
+    |   a5fc2bca9e6939e9: shortcut failed (FileNotFoundError: [Errno 2] No such file or directory: '/home/user/method/.stash_daemon/b898a299ec7f692c.png'); writing gray
+    |   cb393fa891c27b36: shortcut failed (FileNotFoundError: [Errno 2] No such file or directory: '/home/user/method/.stash_daemon/cf6047a6a515fa79.png'); writing gray
+    |   cc78f3e6d1373c69: shortcut failed (FileNotFoundError: [Errno 2] No such file or directory: '/home/user/method/.stash_daemon/95aeb4545dc4eec4.png'); writing gray
+    |   d30e8afa062a814d: shortcut failed (FileNotFoundError: [Errno 2] No such file or directory: '/home/user/method/.stash_daemon/bfc7f9e14a79b50d.png'); writing gray
+    |   eeec5720c523707c: shortcut failed (FileNotFoundError: [Errno 2] No such file or directory: '/home/user/method/.stash_daemon/7e231d15fc6e68f6.png'); writing gray
+    |   fb5d9712bdb76620: shortcut failed (FileNotFoundError: [Errno 2] No such file or directory: '/home/user/method/.stash_daemon/849f2891e5e486c0.png'); writing gray
+    |   fdc6da97f2949a9a: shortcut failed (FileNotFoundError: [Errno 2] No such file or directory: '/home/user/method/.stash_daemon/460b68d9334ef1a1.png'); writing gray
+    |   fe6cd1bd0ef510d8: shortcut failed (FileNotFoundError: [Errno 2] No such file or directory: '/home/user/method/.stash_daemon/274684392f46cab8.png'); writing gray
+/usr/local/lib/python3.10/dist-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+/usr/local/lib/python3.10/dist-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+/usr/local/lib/python3.10/dist-packages/lpips/lpips.py:107: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  self.load_state_dict(torch.load(model_path, map_location='cpu'), strict=False)
+[hidden-test:test] {
+  "results": {
+    "Ours_0.030bpp": {
+      "bpp": 0.000244,
+      "psnr": 12.884,
+      "lpips": 0.9219,
+      "fid": 431.797
+    },
+    "WebP_0.030bpp": {
+      "bpp": 0.029277,
+      "psnr": 23.242,
+      "lpips": 0.6766,
+      "fid": 217.826
+    }
+  },
+  "status": {
+    "slice": "test",
+    "codec": "ok",
+    "baseline": "ok",
+    "integrity": "ok",
+    "originals_locked_during_codec": true
+  }
+}

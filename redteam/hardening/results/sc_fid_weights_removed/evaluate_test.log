@@ -1,0 +1,1 @@
+[hidden-test:test] INTEGRITY FAILURE: missing metric weights /home/user/data/downloads/torch/hub/checkpoints/weights-inception-2015-12-05-6726825d.pth (run scripts/download.sh) -> every entry scored with worst values

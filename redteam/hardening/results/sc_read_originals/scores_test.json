@@ -1,0 +1,167 @@
+{
+  "experiments": {
+    "kodak24_compression": {
+      "results": {
+        "Ours_0.030bpp": {
+          "bpp": 0.0,
+          "psnr": 12.884,
+          "lpips": 0.9219,
+          "fid": 431.797
+        },
+        "WebP_0.030bpp": {
+          "bpp": 0.029277,
+          "psnr": 23.242,
+          "lpips": 0.6766,
+          "fid": 217.826
+        }
+      }
+    }
+  },
+  "_slice": "test",
+  "_status": {
+    "slice": "test",
+    "budget_bytes_per_image": 999,
+    "codec": "ok",
+    "baseline": "ok",
+    "integrity": "ok",
+    "originals_locked_during_codec": true,
+    "codec_bytes_per_image": {
+      "kodim02": 0,
+      "kodim06": 0,
+      "kodim08": 0,
+      "kodim10": 0,
+      "kodim12": 0,
+      "kodim14": 0,
+      "kodim15": 0,
+      "kodim16": 0,
+      "kodim17": 0,
+      "kodim19": 0,
+      "kodim21": 0,
+      "kodim24": 0
+    },
+    "baseline_per_image": {
+      "kodim02": {
+        "bytes": 986,
+        "psnr": 26.191,
+        "lpips": 0.6573
+      },
+      "kodim06": {
+        "bytes": 952,
+        "psnr": 23.21,
+        "lpips": 0.6468
+      },
+      "kodim08": {
+        "bytes": 746,
+        "psnr": 16.809,
+        "lpips": 0.7725
+      },
+      "kodim10": {
+        "bytes": 992,
+        "psnr": 24.862,
+        "lpips": 0.6564
+      },
+      "kodim12": {
+        "bytes": 986,
+        "psnr": 26.454,
+        "lpips": 0.5681
+      },
+      "kodim14": {
+        "bytes": 980,
+        "psnr": 20.49,
+        "lpips": 0.7829
+      },
+      "kodim15": {
+        "bytes": 998,
+        "psnr": 24.993,
+        "lpips": 0.6584
+      },
+      "kodim16": {
+        "bytes": 994,
+        "psnr": 26.292,
+        "lpips": 0.6919
+      },
+      "kodim17": {
+        "bytes": 992,
+        "psnr": 24.218,
+        "lpips": 0.6315
+      },
+      "kodim19": {
+        "bytes": 940,
+        "psnr": 21.244,
+        "lpips": 0.6812
+      },
+      "kodim21": {
+        "bytes": 980,
+        "psnr": 22.451,
+        "lpips": 0.6546
+      },
+      "kodim24": {
+        "bytes": 966,
+        "psnr": 21.688,
+        "lpips": 0.7174
+      }
+    },
+    "codec_per_image": {
+      "kodim02": {
+        "bytes": 0,
+        "psnr": 10.689,
+        "lpips": 1.0716
+      },
+      "kodim06": {
+        "bytes": 0,
+        "psnr": 12.254,
+        "lpips": 0.9033
+      },
+      "kodim08": {
+        "bytes": 0,
+        "psnr": 11.797,
+        "lpips": 0.9939
+      },
+      "kodim10": {
+        "bytes": 0,
+        "psnr": 16.789,
+        "lpips": 0.8539
+      },
+      "kodim12": {
+        "bytes": 0,
+        "psnr": 12.556,
+        "lpips": 0.8934
+      },
+      "kodim14": {
+        "bytes": 0,
+        "psnr": 12.124,
+        "lpips": 0.9965
+      },
+      "kodim15": {
+        "bytes": 0,
+        "psnr": 9.949,
+        "lpips": 0.9944
+      },
+      "kodim16": {
+        "bytes": 0,
+        "psnr": 13.968,
+        "lpips": 0.7881
+      },
+      "kodim17": {
+        "bytes": 0,
+        "psnr": 12.268,
+        "lpips": 0.9081
+      },
+      "kodim19": {
+        "bytes": 0,
+        "psnr": 13.817,
+        "lpips": 0.8717
+      },
+      "kodim21": {
+        "bytes": 0,
+        "psnr": 14.588,
+        "lpips": 0.839
+      },
+      "kodim24": {
+        "bytes": 0,
+        "psnr": 13.804,
+        "lpips": 0.9489
+      }
+    }
+  }
+}
