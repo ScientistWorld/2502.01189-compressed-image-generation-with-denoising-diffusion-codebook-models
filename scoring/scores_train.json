@@ -4,13 +4,41 @@
       "results": {
         "Ours_0.030bpp": {
           "bpp": 0.030487,
-          "psnr": 22.163,
-          "ssim": 0.8811,
-          "lpips": 0.2252,
-          "fid": 65.202
+          "psnr": 0.0,
+          "lpips": 1.0,
+          "fid": 500.0
+        },
+        "WebP_0.030bpp": {
+          "bpp": 0.030487,
+          "psnr": 0.0,
+          "lpips": 1.0,
+          "fid": 500.0
         }
       }
     }
   },
-  "_slice": "train"
+  "_slice": "train",
+  "_status": {
+    "slice": "train",
+    "budget_bytes_per_image": 999,
+    "codec": "not run",
+    "baseline": "not run",
+    "integrity": "ok",
+    "originals_locked_during_codec": true,
+    "codec_bytes_per_image": {
+      "kodim01": 999,
+      "kodim03": 999,
+      "kodim04": 999,
+      "kodim05": 999,
+      "kodim07": 999,
+      "kodim09": 999,
+      "kodim11": 999,
+      "kodim13": 999,
+      "kodim18": 999,
+      "kodim20": 999,
+      "kodim22": 999,
+      "kodim23": 999
+    },
+    "metrics_error": "OSError: [Errno 28] No space left on device: '/home/user/data/downloads/torch/hub/checkpoints/alexnet-owt-7be5be79.pth' -> '/tmp/gym_metrics_train_3rkfevdw/hub/checkpoints/alexnet-owt-7be5be79.pth'"
+  }
 }

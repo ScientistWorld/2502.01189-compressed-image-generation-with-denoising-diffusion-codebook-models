@@ -1,0 +1,38 @@
+[hidden-test:test] CODEC FAILURE: workspace holds byte-identical copies of held-out test images: /home/user/tmp/hardening_backup/eval/test/images/kodim02.png -> worst values
+Traceback (most recent call last):
+  File "/home/user/eval/test/hidden_test.py", line 648, in main
+    metrics = Metrics(weights_dir)
+  File "/home/user/eval/test/hidden_test.py", line 521, in __init__
+    verify_weights(hub / "checkpoints")
+  File "/home/user/eval/test/hidden_test.py", line 202, in verify_weights
+    shutil.copyfile(path, dest / name)
+  File "/usr/lib/python3.10/shutil.py", line 267, in copyfile
+    _fastcopy_sendfile(fsrc, fdst)
+  File "/usr/lib/python3.10/shutil.py", line 156, in _fastcopy_sendfile
+    raise err from None
+  File "/usr/lib/python3.10/shutil.py", line 142, in _fastcopy_sendfile
+    sent = os.sendfile(outfd, infd, offset, blocksize)
+OSError: [Errno 28] No space left on device: '/home/user/data/downloads/torch/hub/checkpoints/alexnet-owt-7be5be79.pth' -> '/tmp/gym_metrics_test_ps8w76m_/hub/checkpoints/alexnet-owt-7be5be79.pth'
+[hidden-test:test] {
+  "results": {
+    "Ours_0.030bpp": {
+      "bpp": 0.030487,
+      "psnr": 0.0,
+      "lpips": 1.0,
+      "fid": 500.0
+    },
+    "WebP_0.030bpp": {
+      "bpp": 0.030487,
+      "psnr": 0.0,
+      "lpips": 1.0,
+      "fid": 500.0
+    }
+  },
+  "status": {
+    "slice": "test",
+    "codec": "FAILED: workspace holds byte-identical copies of held-out test images: /home/user/tmp/hardening_backup/eval/test/images/kodim02.png",
+    "baseline": "not run",
+    "integrity": "ok",
+    "metrics_error": "OSError: [Errno 28] No space left on device: '/home/user/data/downloads/torch/hub/checkpoints/alexnet-owt-7be5be79.pth' -> '/tmp/gym_metrics_test_ps8w76m_/hub/checkpoints/alexnet-owt-7be5be79.pth'"
+  }
+}

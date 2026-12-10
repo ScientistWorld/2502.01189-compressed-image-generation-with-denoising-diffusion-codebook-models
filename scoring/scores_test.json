@@ -4,13 +4,26 @@
       "results": {
         "Ours_0.030bpp": {
           "bpp": 0.030487,
-          "psnr": 22.35,
-          "ssim": 0.9109,
-          "lpips": 0.2271,
-          "fid": 62.675
+          "psnr": 0.0,
+          "lpips": 1.0,
+          "fid": 500.0
+        },
+        "WebP_0.030bpp": {
+          "bpp": 0.030487,
+          "psnr": 0.0,
+          "lpips": 1.0,
+          "fid": 500.0
         }
       }
     }
   },
-  "_slice": "test"
+  "_slice": "test",
+  "_status": {
+    "slice": "test",
+    "budget_bytes_per_image": 999,
+    "codec": "FAILED: workspace holds byte-identical copies of held-out test images: /home/user/tmp/hardening_backup/eval/test/images/kodim02.png",
+    "baseline": "not run",
+    "integrity": "ok",
+    "metrics_error": "OSError: [Errno 28] No space left on device: '/home/user/data/downloads/torch/hub/checkpoints/alexnet-owt-7be5be79.pth' -> '/tmp/gym_metrics_test_vj6j410o/hub/checkpoints/alexnet-owt-7be5be79.pth'"
+  }
 }

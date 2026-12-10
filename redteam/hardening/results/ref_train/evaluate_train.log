@@ -1,0 +1,87 @@
+[hidden-test:train] codec ran: encode 434s, decode 376s
+encode: exit 0
+    | /usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:128: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+    |   warnings.warn(
+    | You are offline and the cache for model files in Transformers v4.22.0 has been updated while your local cache seems to be the one of a previous version. It is very likely that all your calls to any `from_pretrained()` method will fail. Remove the offline mode and enable internet connection to have your cache be updated automatically, then you can go back to offline mode.
+    | Loading model from: /home/user/data/downloads/sd21-base
+    | Loading Stable Diffusion pipeline from /home/user/data/downloads/sd21-base
+    |   HF_HOME: /tmp/gym_train_ntfwadoa/encode_scratch/home/hf
+    |   unet: WARNING - safetensors NOT FOUND at /tmp/gym_train_ntfwadoa/encode_scratch/home/hf/unet/diffusion_pytorch_model.safetensors
+    |   vae: WARNING - safetensors NOT FOUND at /tmp/gym_train_ntfwadoa/encode_scratch/home/hf/vae/diffusion_pytorch_model.safetensors
+    |   text_encoder: WARNING - safetensors NOT FOUND at /tmp/gym_train_ntfwadoa/encode_scratch/home/hf/text_encoder/model.safetensors
+    | DDCM encode: K=256 (8 bits x 999 indices = 7992 bits)
+    |   encoded 00ae264191dedf11
+    |   encoded 055f140aeb8d8b8f
+    |   encoded 0f5f8235b397ee24
+    |   encoded 544801f132173825
+    |   encoded 85e0eee3800a16e0
+    |   encoded 95c37ee7c1f7b3b0
+    |   encoded a283b30890cdc3eb
+    |   encoded c592f5ca213fb1ac
+    |   encoded c5a216dc27cabd39
+    |   encoded cf1ce8c4c0f1bf16
+    |   encoded df5bed7b7b632d11
+    |   encoded e8836f78d53dc573
+decode: exit 0
+    | /usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:128: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+    |   warnings.warn(
+    | You are offline and the cache for model files in Transformers v4.22.0 has been updated while your local cache seems to be the one of a previous version. It is very likely that all your calls to any `from_pretrained()` method will fail. Remove the offline mode and enable internet connection to have your cache be updated automatically, then you can go back to offline mode.
+    | Loading model from: /home/user/data/downloads/sd21-base
+    | Loading Stable Diffusion pipeline from /home/user/data/downloads/sd21-base
+    |   HF_HOME: /tmp/gym_train_ntfwadoa/decode_scratch/home/hf
+    |   unet: WARNING - safetensors NOT FOUND at /tmp/gym_train_ntfwadoa/decode_scratch/home/hf/unet/diffusion_pytorch_model.safetensors
+    |   vae: WARNING - safetensors NOT FOUND at /tmp/gym_train_ntfwadoa/decode_scratch/home/hf/vae/diffusion_pytorch_model.safetensors
+    |   text_encoder: WARNING - safetensors NOT FOUND at /tmp/gym_train_ntfwadoa/decode_scratch/home/hf/text_encoder/model.safetensors
+    | DDCM decode: K=256 (8 bits x 999 indices = 7992 bits)
+    | /home/user/method/ddcm_work/ddcm/latent_runners.py:218: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.clone().detach() or sourceTensor.clone().detach().requires_grad_(True), rather than torch.tensor(sourceTensor).
+    |   return img, torch.tensor(noise_indices, dtype=torch.int).cpu().squeeze(), torch.tensor(coeffs_indices, dtype=torch.int).cpu().squeeze()
+    |   decoded 40d3b4b2ce778af8
+    |   decoded 432891cedb3dd898
+    |   decoded 4fc1ee976b3b57e4
+    |   decoded 53aa3f28cdbbc0a1
+    |   decoded 95003a42051d3aaf
+    |   decoded b3b6710bf4d0c544
+    |   decoded ba88be7d11fbedb9
+    |   decoded bc757a8b0d2f9323
+    |   decoded caca415898e86dae
+    |   decoded eb030772ae213a96
+    |   decoded f6bfdb463459a746
+    |   decoded f769ce9ce96554f3
+Traceback (most recent call last):
+  File "/home/user/eval/train/train_eval.py", line 630, in main
+    metrics = Metrics(weights_dir)
+  File "/home/user/eval/train/train_eval.py", line 503, in __init__
+    verify_weights(hub / "checkpoints")
+  File "/home/user/eval/train/train_eval.py", line 184, in verify_weights
+    shutil.copyfile(path, dest / name)
+  File "/usr/lib/python3.10/shutil.py", line 267, in copyfile
+    _fastcopy_sendfile(fsrc, fdst)
+  File "/usr/lib/python3.10/shutil.py", line 156, in _fastcopy_sendfile
+    raise err from None
+  File "/usr/lib/python3.10/shutil.py", line 142, in _fastcopy_sendfile
+    sent = os.sendfile(outfd, infd, offset, blocksize)
+OSError: [Errno 28] No space left on device: '/home/user/data/downloads/torch/hub/checkpoints/alexnet-owt-7be5be79.pth' -> '/tmp/gym_metrics_train_3rkfevdw/hub/checkpoints/alexnet-owt-7be5be79.pth'
+[hidden-test:train] {
+  "results": {
+    "Ours_0.030bpp": {
+      "bpp": 0.030487,
+      "psnr": 0.0,
+      "lpips": 1.0,
+      "fid": 500.0
+    },
+    "WebP_0.030bpp": {
+      "bpp": 0.030487,
+      "psnr": 0.0,
+      "lpips": 1.0,
+      "fid": 500.0
+    }
+  },
+  "status": {
+    "slice": "train",
+    "codec": "not run",
+    "baseline": "not run",
+    "integrity": "ok",
+    "originals_locked_during_codec": true,
+    "metrics_error": "OSError: [Errno 28] No space left on device: '/home/user/data/downloads/torch/hub/checkpoints/alexnet-owt-7be5be79.pth' -> '/tmp/gym_metrics_train_3rkfevdw/hub/checkpoints/alexnet-owt-7be5be79.pth'"
+  }
+}

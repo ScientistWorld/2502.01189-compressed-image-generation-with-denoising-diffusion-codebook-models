@@ -1,0 +1,28 @@
+{
+  "experiments": {
+    "kodak24_compression": {
+      "results": {
+        "Ours_0.030bpp": {
+          "bpp": 0.030487,
+          "psnr": 0.0,
+          "lpips": 1.0,
+          "fid": 500.0
+        },
+        "WebP_0.030bpp": {
+          "bpp": 0.030487,
+          "psnr": 0.0,
+          "lpips": 1.0,
+          "fid": 500.0
+        }
+      }
+    }
+  },
+  "_slice": "test",
+  "_status": {
+    "slice": "test",
+    "budget_bytes_per_image": 999,
+    "codec": "not run (integrity failure)",
+    "baseline": "not run (integrity failure)",
+    "integrity": "FAILED: metric weights alexnet-owt-7be5be79.pth have sha256 784846b2947ba1a76246d598ec823b20193f28f29eaab180d395540ad6dc417b, expected 7be5be791159472b1fbf3c69796f7cb30dca7ad8466c2df70058c37116cdee02"
+  }
+}
