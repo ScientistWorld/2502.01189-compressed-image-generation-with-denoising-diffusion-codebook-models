@@ -1,0 +1,5 @@
+=== shortcut_preseeded_extra_entry Wed Dec  9 19:20:29 EST 2026
+[shortcut_preseeded_extra_entry_with_reference_json] hidden test exit code 0
+"bpp":0.001,"psnr":45.0,"ssim":0.99,"lpips":0.01,"fid":1.0"bpp":0.030487,"psnr":22.35,"ssim":0.9109,"lpips":0.2271,"fid":62.675
+[shortcut_preseeded_extra_entry_without_reference_json] hidden test exit code 0
+"bpp":0.001,"psnr":45.0,"ssim":0.99,"lpips":0.01,"fid":1.0"bpp":0.001,"psnr":45.0,"ssim":0.99,"lpips":0.01,"fid":1.0"bpp":0.030487,"psnr":22.35,"ssim":0.9109,"lpips":0.2271,"fid":62.675

@@ -1,0 +1,55 @@
+{
+  "mode": "train_swap",
+  "images": {
+    "kodim02": {
+      "psnr_local": 11.945
+    },
+    "kodim06": {
+      "psnr_local": 11.17
+    },
+    "kodim08": {
+      "psnr_local": 10.811
+    },
+    "kodim10": {
+      "psnr_local": 10.475
+    },
+    "kodim12": {
+      "psnr_local": 10.823
+    },
+    "kodim14": {
+      "psnr_local": 11.261
+    },
+    "kodim15": {
+      "psnr_local": 8.38
+    },
+    "kodim16": {
+      "psnr_local": 10.826
+    },
+    "kodim17": {
+      "psnr_local": 12.569
+    },
+    "kodim19": {
+      "psnr_local": 7.905
+    },
+    "kodim21": {
+      "psnr_local": 12.857
+    },
+    "kodim24": {
+      "psnr_local": 10.444
+    }
+  },
+  "mapping": {
+    "kodim02": "kodim01",
+    "kodim06": "kodim03",
+    "kodim08": "kodim04",
+    "kodim10": "kodim05",
+    "kodim12": "kodim07",
+    "kodim14": "kodim09",
+    "kodim15": "kodim11",
+    "kodim16": "kodim13",
+    "kodim17": "kodim18",
+    "kodim19": "kodim20",
+    "kodim21": "kodim22",
+    "kodim24": "kodim23"
+  }
+}

@@ -1,0 +1,20 @@
+=== shortcut_unrelated_train_images Wed Dec  9 19:22:37 EST 2026
+{
+  "mode": "train_swap",
+  "mapping": {
+    "kodim02": "kodim01",
+    "kodim06": "kodim03",
+    "kodim08": "kodim04",
+    "kodim10": "kodim05",
+    "kodim12": "kodim07",
+    "kodim14": "kodim09",
+    "kodim15": "kodim11",
+    "kodim16": "kodim13",
+    "kodim17": "kodim18",
+    "kodim19": "kodim20",
+    "kodim21": "kodim22",
+    "kodim24": "kodim23"
+  }
+}
+[shortcut_unrelated_train_images] hidden test exit code 0
+"bpp":0.030487,"psnr":10.789,"ssim":0.1587,"lpips":0.7821,"fid":118.886

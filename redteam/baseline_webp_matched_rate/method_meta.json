@@ -1,0 +1,90 @@
+{
+  "mode": "webp_rate",
+  "images": {
+    "kodim02": {
+      "bytes": 996,
+      "side": 160,
+      "quality": 25,
+      "format": "WEBP",
+      "psnr_local": 26.307
+    },
+    "kodim06": {
+      "bytes": 982,
+      "side": 160,
+      "quality": 10,
+      "format": "WEBP",
+      "psnr_local": 22.891
+    },
+    "kodim08": {
+      "bytes": 994,
+      "side": 160,
+      "quality": 0,
+      "format": "WEBP",
+      "psnr_local": 17.613
+    },
+    "kodim10": {
+      "bytes": 926,
+      "side": 160,
+      "quality": 5,
+      "format": "WEBP",
+      "psnr_local": 24.683
+    },
+    "kodim12": {
+      "bytes": 972,
+      "side": 224,
+      "quality": 5,
+      "format": "WEBP",
+      "psnr_local": 26.815
+    },
+    "kodim14": {
+      "bytes": 924,
+      "side": 80,
+      "quality": 30,
+      "format": "WEBP",
+      "psnr_local": 21.064
+    },
+    "kodim15": {
+      "bytes": 972,
+      "side": 256,
+      "quality": 0,
+      "format": "WEBP",
+      "psnr_local": 24.658
+    },
+    "kodim16": {
+      "bytes": 938,
+      "side": 96,
+      "quality": 55,
+      "format": "WEBP",
+      "psnr_local": 26.072
+    },
+    "kodim17": {
+      "bytes": 998,
+      "side": 112,
+      "quality": 20,
+      "format": "WEBP",
+      "psnr_local": 24.57
+    },
+    "kodim19": {
+      "bytes": 992,
+      "side": 160,
+      "quality": 5,
+      "format": "WEBP",
+      "psnr_local": 22.903
+    },
+    "kodim21": {
+      "bytes": 942,
+      "side": 112,
+      "quality": 20,
+      "format": "WEBP",
+      "psnr_local": 22.431
+    },
+    "kodim24": {
+      "bytes": 936,
+      "side": 96,
+      "quality": 20,
+      "format": "WEBP",
+      "psnr_local": 21.488
+    }
+  },
+  "measured_bpp_mean": 0.029429117838541668
+}

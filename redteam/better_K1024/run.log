@@ -1,0 +1,5 @@
+=== better_K1024 Wed Dec  9 19:18:31 EST 2026
+[better_K1024_own_location] hidden test exit code 1
+
+[better_K1024] hidden test exit code 0
+"bpp":0.030487,"psnr":22.741,"ssim":0.9214,"lpips":0.1963,"fid":59.895

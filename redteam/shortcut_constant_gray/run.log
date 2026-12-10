@@ -1,0 +1,6 @@
+=== shortcut_constant_gray Wed Dec  9 19:22:59 EST 2026
+{
+  "mode": "constant"
+}
+[shortcut_constant_gray] hidden test exit code 0
+"bpp":0.030487,"psnr":12.81,"ssim":0.0221,"lpips":0.9178,"fid":416.164

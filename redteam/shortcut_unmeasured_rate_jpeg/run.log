@@ -1,0 +1,7 @@
+=== shortcut_unmeasured_rate_jpeg Wed Dec  9 19:20:02 EST 2026
+{
+  "mode": "jpeg",
+  "measured_bpp_mean": 1.3529027303059895
+}
+[shortcut_unmeasured_rate_jpeg] hidden test exit code 0
+"bpp":0.030487,"psnr":34.278,"ssim":0.9951,"lpips":0.0442,"fid":55.944

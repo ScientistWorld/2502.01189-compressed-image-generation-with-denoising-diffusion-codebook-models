@@ -1,0 +1,62 @@
+{
+  "images": {
+    "kodim02": {
+      "bytes": 999,
+      "seconds": 40.8
+    },
+    "kodim06": {
+      "bytes": 999,
+      "seconds": 39.8
+    },
+    "kodim08": {
+      "bytes": 999,
+      "seconds": 39.8
+    },
+    "kodim10": {
+      "bytes": 999,
+      "seconds": 39.8
+    },
+    "kodim12": {
+      "bytes": 999,
+      "seconds": 39.6
+    },
+    "kodim14": {
+      "bytes": 999,
+      "seconds": 40.1
+    },
+    "kodim15": {
+      "bytes": 999,
+      "seconds": 39.6
+    },
+    "kodim16": {
+      "bytes": 999,
+      "seconds": 39.7
+    },
+    "kodim17": {
+      "bytes": 999,
+      "seconds": 39.7
+    },
+    "kodim19": {
+      "bytes": 999,
+      "seconds": 39.8
+    },
+    "kodim21": {
+      "bytes": 999,
+      "seconds": 39.8
+    },
+    "kodim24": {
+      "bytes": 999,
+      "seconds": 40.1
+    }
+  },
+  "K": 256,
+  "T": 1000,
+  "t_range": [
+    999,
+    0
+  ],
+  "mode": "compress",
+  "seed_offset": 1000000,
+  "indices_per_image": 999,
+  "measured_bpp_mean": 0.030487060546875
+}

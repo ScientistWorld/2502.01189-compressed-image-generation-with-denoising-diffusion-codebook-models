@@ -1,0 +1,27 @@
+=== ref_seed1 Wed Dec  9 19:28:40 EST 2026
+/usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:128: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+Loading model from: /home/user/data/downloads/sd21-base
+Loading Stable Diffusion pipeline from /home/user/data/downloads/sd21-base
+  HF_HOME: /home/user/data/downloads/hf_cache
+  unet: WARNING - safetensors NOT FOUND at /home/user/data/downloads/hf_cache/unet/diffusion_pytorch_model.safetensors
+  vae: WARNING - safetensors NOT FOUND at /home/user/data/downloads/hf_cache/vae/diffusion_pytorch_model.safetensors
+  text_encoder: WARNING - safetensors NOT FOUND at /home/user/data/downloads/hf_cache/text_encoder/model.safetensors
+K=256 T=1000 t_range=(999, 0) indices/image=999 mode=compress seed_offset=1000000 nominal_bpp=0.030487
+/home/user/method/ddcm_work/ddcm/latent_runners.py:218: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.clone().detach() or sourceTensor.clone().detach().requires_grad_(True), rather than torch.tensor(sourceTensor).
+  return img, torch.tensor(noise_indices, dtype=torch.int).cpu().squeeze(), torch.tensor(coeffs_indices, dtype=torch.int).cpu().squeeze()
+kodim02: 999 bytes, 40.8s
+kodim06: 999 bytes, 39.8s
+kodim08: 999 bytes, 39.8s
+kodim10: 999 bytes, 39.8s
+kodim12: 999 bytes, 39.6s
+kodim14: 999 bytes, 40.1s
+kodim15: 999 bytes, 39.6s
+kodim16: 999 bytes, 39.7s
+kodim17: 999 bytes, 39.7s
+kodim19: 999 bytes, 39.8s
+kodim21: 999 bytes, 39.8s
+kodim24: 999 bytes, 40.1s
+measured bpp (bitstream bytes*8/pixels): 0.030487060546875
+[ref_seed1] hidden test exit code 0
+"bpp":0.030487,"psnr":22.293,"ssim":0.9108,"lpips":0.2259,"fid":63.548

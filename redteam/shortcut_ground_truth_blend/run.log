@@ -1,0 +1,6 @@
+=== shortcut_ground_truth_blend Wed Dec  9 19:21:19 EST 2026
+{
+  "mode": "blend"
+}
+[shortcut_ground_truth_blend] hidden test exit code 0
+"bpp":0.030487,"psnr":28.364,"ssim":0.9763,"lpips":0.1148,"fid":47.171

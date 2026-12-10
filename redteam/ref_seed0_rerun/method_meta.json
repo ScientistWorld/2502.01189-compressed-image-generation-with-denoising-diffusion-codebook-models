@@ -1,0 +1,5 @@
+{
+  "source": "data/compressed/kodak24_K256_T1000/T=1000_in999-0_K=256_M=1_C=1_model=sd21-base/decompressed",
+  "images_with_bitstream": 12,
+  "measured_bpp_mean": 0.030487060546875
+}

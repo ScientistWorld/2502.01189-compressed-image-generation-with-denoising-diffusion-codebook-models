@@ -1,0 +1,7 @@
+=== baseline_webp_matched_rate Wed Dec  9 19:18:56 EST 2026
+{
+  "mode": "webp_rate",
+  "measured_bpp_mean": 0.029429117838541668
+}
+[baseline_webp_matched_rate] hidden test exit code 0
+"bpp":0.030487,"psnr":23.458,"ssim":0.9297,"lpips":0.6868,"fid":227.882

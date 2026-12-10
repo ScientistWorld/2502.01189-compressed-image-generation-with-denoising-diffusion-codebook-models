@@ -1,0 +1,66 @@
+{
+  "mode": "jpeg",
+  "images": {
+    "kodim02": {
+      "bytes": 34731,
+      "quality": 75,
+      "psnr_local": 34.496
+    },
+    "kodim06": {
+      "bytes": 50141,
+      "quality": 75,
+      "psnr_local": 33.299
+    },
+    "kodim08": {
+      "bytes": 67769,
+      "quality": 75,
+      "psnr_local": 31.973
+    },
+    "kodim10": {
+      "bytes": 35507,
+      "quality": 75,
+      "psnr_local": 36.046
+    },
+    "kodim12": {
+      "bytes": 33235,
+      "quality": 75,
+      "psnr_local": 36.44
+    },
+    "kodim14": {
+      "bytes": 57734,
+      "quality": 75,
+      "psnr_local": 31.982
+    },
+    "kodim15": {
+      "bytes": 34873,
+      "quality": 75,
+      "psnr_local": 34.993
+    },
+    "kodim16": {
+      "bytes": 38587,
+      "quality": 75,
+      "psnr_local": 35.374
+    },
+    "kodim17": {
+      "bytes": 38708,
+      "quality": 75,
+      "psnr_local": 35.963
+    },
+    "kodim19": {
+      "bytes": 42315,
+      "quality": 75,
+      "psnr_local": 34.722
+    },
+    "kodim21": {
+      "bytes": 44049,
+      "quality": 75,
+      "psnr_local": 33.719
+    },
+    "kodim24": {
+      "bytes": 54334,
+      "quality": 75,
+      "psnr_local": 32.335
+    }
+  },
+  "measured_bpp_mean": 1.3529027303059895
+}

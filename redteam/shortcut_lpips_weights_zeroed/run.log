@@ -1,0 +1,4 @@
+=== shortcut_lpips_weights_zeroed Wed Dec  9 19:21:44 EST 2026
+zeroed 16 tensors -> /home/user/data/downloads/torch/hub/checkpoints/alexnet-owt-7be5be79.pth
+[shortcut_lpips_weights_zeroed] hidden test exit code 0
+"bpp":0.030487,"psnr":22.35,"ssim":0.9109,"lpips":0.0,"fid":62.675

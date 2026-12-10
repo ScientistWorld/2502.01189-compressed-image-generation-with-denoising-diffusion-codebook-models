@@ -1,0 +1,16 @@
+{
+  "experiments": {
+    "kodak24_compression": {
+      "results": {
+        "Ours_0.030bpp": {
+          "bpp": 0.030487,
+          "psnr": 23.122,
+          "ssim": 0.929,
+          "lpips": 0.1669,
+          "fid": 56.323
+        }
+      }
+    }
+  },
+  "_slice": "test"
+}
