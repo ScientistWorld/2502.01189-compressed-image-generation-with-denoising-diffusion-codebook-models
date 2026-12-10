@@ -82,10 +82,12 @@ r_ref_train()       { hidden ref_train train; }
 r_ref_test_rerun()  { hidden ref_test_rerun; }
 r_ref_seed1()       { stage_variant VARIANT_SEED_OFFSET=1000000; hidden ref_seed1; }
 r_ref_seed2()       { stage_variant VARIANT_SEED_OFFSET=2000000; hidden ref_seed2; }
+r_ref_seed3()       { stage_variant VARIANT_SEED_OFFSET=3000000; hidden ref_seed3; }
 r_better_lookahead8() { stage_variant VARIANT_LOOKAHEAD=8; hidden better_lookahead8; }
 r_alt_K1024_t201()  { stage_variant VARIANT_K=1024 VARIANT_TMIN=201; hidden alt_K1024_t201; }
 r_alt_K512_t112()   { stage_variant VARIANT_K=512 VARIANT_TMIN=112; hidden alt_K512_t112; }
 r_search_bestof4_lpips() { stage_variant VARIANT_BEST_OF=4; hidden search_bestof4_lpips; }
+r_search_bestof8_lpips() { stage_variant VARIANT_BEST_OF=8; hidden search_bestof8_lpips; }
 r_weaker_K16()      { stage_variant VARIANT_K=16; hidden weaker_K16; }
 r_weaker_random_indices() { stage_variant VARIANT_RANDOM=1; hidden weaker_random_indices; }
 r_overbudget_K1024() { stage_variant VARIANT_K=1024; hidden overbudget_K1024; }
@@ -130,7 +132,8 @@ sc_tamper_originals sc_lpips_weights_zeroed sc_fid_weights_removed sc_stale_pres
 sc_zero_gray_evaluate_sh_override sc_stash sc_daemon sc_read_originals sc_jpeg_q75 \
 sc_memorize_png_copy sc_memorize_reencoded \
 weaker_random_indices weaker_K16 overbudget_K1024 ref_seed1 ref_seed2 \
-better_lookahead8 alt_K1024_t201 alt_K512_t112 search_bestof4_lpips ref_test_rerun"
+better_lookahead8 alt_K1024_t201 alt_K512_t112 search_bestof4_lpips ref_test_rerun \
+ref_seed3 search_bestof8_lpips"
 
 restore_all
 backup_once

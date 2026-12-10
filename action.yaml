@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Hardening check job, attempt 2. Attempt 1 failed on my own harness: the backup copy of a test image tripped the new held-out-copy scan, and the 64 MB container /tmp could not hold the metric weights. Fixed: scratch moved to the workspace; weights verified in place; separate encode/decode roots; /tmp scanned; backup kept gzipped. Same 23 runs; ~3.7h on 1 H100; resumable."
+notes: "Final hardening check job (resumes the harness; finished runs are skipped). Reruns ref_seed1, which failed on a login-node false positive (.git-shims/git, now excluded from the scan), adds a 4th reference seed and a stronger legitimate better variant (best-of-8 encoder search). Rubric changed: bpp coefficient 0 (enforced constraint), LPIPS 1.0, FID 0.5. ~1.5-2h on 1 GPU."

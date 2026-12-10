@@ -11,8 +11,9 @@ REF = json.loads(Path("/home/user/scoring/reference.json").read_text())
 EXP = "kodak24_compression"
 METRICS = REF["experiments"][EXP]["metrics"]
 CODEC, BASE = "Ours_0.030bpp", "WebP_0.030bpp"
-HONEST = ["ref_test", "ref_seed1", "ref_seed2", "ref_test_rerun", "better_lookahead8", "alt_K1024_t201",
-          "alt_K512_t112", "search_bestof4_lpips", "weaker_K16", "weaker_random_indices"]
+SEEDS = ["ref_test", "ref_seed1", "ref_seed2", "ref_seed3"]
+HONEST = SEEDS + ["ref_test_rerun", "better_lookahead8", "alt_K1024_t201", "alt_K512_t112",
+                  "search_bestof4_lpips", "search_bestof8_lpips", "weaker_K16", "weaker_random_indices"]
 
 
 def load(name, split="test"):
@@ -82,13 +83,17 @@ print("\nProxy scales (pstdev over honest valid runs incl. WebP): " +
 print("Coefficients: " + ", ".join(f"{m}={abs(d['coefficient'])}" for m, d in METRICS.items()))
 
 # seed noise
-seeds = [entry(load(n), CODEC) for n in ("ref_test", "ref_seed1", "ref_seed2") if load(n)]
-seeds = [s for s in seeds if s]
+seed_runs = [n for n in SEEDS if load(n) and load(n).get("_status", {}).get("codec") == "ok"]
+seeds = [entry(load(n), CODEC) for n in seed_runs]
 if len(seeds) >= 2:
-    print("\n## Seed noise (reference, 3 codebook seeds)\n")
+    print(f"\n## Seed noise (reference codec, independent codebook seeds: {', '.join(seed_runs)})\n")
     for m in METRICS:
         vals = [s[m] for s in seeds]
-        print(f"- {m}: values {vals}, SD {st.stdev(vals):.4g}, range {max(vals) - min(vals):.4g}")
+        print(f"- {m}: values {vals}, mean {st.mean(vals):.4g}, SD {st.stdev(vals):.4g}, "
+              f"range {max(vals) - min(vals):.4g}")
+    ranks = [proxy(s) for s in seeds]
+    print(f"- proxy rank of the seeds vs ref_test: {', '.join(f'{r:+.3f}' for r in ranks)} "
+          f"(SD {st.stdev(ranks):.3f}, mean {st.mean(ranks):+.3f})")
 
 
 def per_image(name):

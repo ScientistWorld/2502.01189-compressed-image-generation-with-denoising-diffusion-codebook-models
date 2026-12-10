@@ -7,13 +7,13 @@
       "metrics": {
         "bpp": {
           "higher_is_better": false,
-          "coefficient": 0.3,
-          "description": "Mean measured bitstream size in bits per pixel (bytes*8/(512*512)), lower is better; must not exceed 0.030487 (999 bytes/image) or the run fails."
+          "coefficient": 0.0,
+          "description": "Mean measured bitstream size in bits per pixel (bytes*8/(512*512)). Constraint of this fixed-rate experiment: it must not exceed 0.030487 (999 bytes/image) or the run fails with worst values; it is reported but not rewarded below the budget (coefficient 0), so shaving bytes cannot buy rank."
         },
         "fid": {
           "higher_is_better": false,
-          "coefficient": 1.0,
-          "description": "Patch FID (64x64 patches, Inception-v3) between originals and reconstructions; perceptual quality, lower is better."
+          "coefficient": 0.5,
+          "description": "Patch FID (64x64 patches, Inception-v3) between originals and reconstructions; distribution-level realism, lower is better. Weighted 0.5 because 12-image patch FID moves ~2 points between codec seeds."
         },
         "psnr": {
           "higher_is_better": true,
@@ -22,8 +22,8 @@
         },
         "lpips": {
           "higher_is_better": false,
-          "coefficient": 0.5,
-          "description": "Mean per-image LPIPS (AlexNet, v0.1); perceptual fidelity to the source, lower is better."
+          "coefficient": 1.0,
+          "description": "Mean per-image LPIPS (AlexNet, v0.1); perceptual fidelity to the source, lower is better. Primary metric."
         }
       },
       "results": {
