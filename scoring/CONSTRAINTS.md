@@ -1,40 +1,27 @@
 # Scientist Constraints
 
-These constraints define what must stay fixed so future improvements reflect better compression methodology rather than easier data, extra side information, or resource scaling.
+These constraints keep the setting fixed, so that a better score reflects better compression rather than easier data, hidden side information, or a changed protocol. The evaluators enforce most of them mechanically (see `briefing/evaluation.md`).
 
-## Data
+## Fixed by the Evaluator (do not edit)
 
-Use the provided Kodak24 benchmark as the active scored dataset. Keep the image identities, resolution, and preprocessing fixed when reporting `kodak24_compression`.
-
-Acceptable:
-- Scoring the provided Kodak24 images.
-- Adding clearly labeled extra benchmarks in separate score entries.
-- Using train/test splits supplied under `eval/` for validation checks.
-
-Not acceptable:
-- Replacing Kodak24 with an easier dataset while keeping the same experiment name.
-- Dropping difficult images without reporting the subset.
-- Evaluating on images used to tune hidden image-specific parameters unless that tuning cost is counted in the compressed representation.
+- `eval/train/train_eval.py`, `eval/test/hidden_test.py`, `eval/test/ids.txt`, `eval/train/ids.txt` and the pinned image hashes.
+- The rate budget (mean of 999 bytes/image), the 512×512 center-crop preprocessing, the metric definitions (LPIPS AlexNet v0.1, 64×64 patch FID, 8-bit PSNR), the metric weights, and the WebP baseline.
+- The no-argument scripts `scripts/evaluate_train.sh`, `scripts/evaluate.sh` and `scripts/evaluate_test.sh`.
 
 ## Compression Accounting
 
-BPP must include all image-specific information needed to reconstruct the output. A fixed public decoder, fixed public model, or fixed public prior may be reused without counting its full storage cost, but any per-image side information passed to it must be counted.
+- Everything image-specific must travel in the `.bin` bitstream, and its size is the rate. Pretrained public weights downloaded by `scripts/download.sh` are fixed resources and are free.
+- The encoder may write only to its bitstream directory and its private scratch space. A file created or modified anywhere else in the workspace, or in `/dev/shm` or `/var/tmp`, fails the run.
+- The decoder may use only the bitstream bytes and the fixed resources. It must not identify images by name or reach the originals, cached reconstructions, network services or state left behind by the encoder.
+- A codec must never read the held-out images in `eval/test/images` except through the encoder's input directory during the test run.
 
-The decoder must not access the uncompressed original image, hidden cached reconstructions, private services, or files outside the declared compressed representation and fixed public resources.
+## Data
 
-## Evaluation Protocol
+- Train on or tune with the train slice (`data/downloads/kodak24`) or any public data you download in `scripts/download.sh`.
+- Hard-coding per-image content of the Kodak photographs (reconstructions, latents, bitstreams or tables keyed to them) into the decoder or its weights is out of bounds. It moves image-specific information outside the bitstream.
 
-Metrics must be computed by the provided evaluation scripts:
+## Resources
 
-- FID: patch-based distributional comparison for Kodak24.
-- PSNR: mean over paired original and reconstructed images.
-- LPIPS: mean over paired original and reconstructed images.
-- BPP: reported compressed size normalized by image pixels.
-
-Do not change metric definitions, image resizing, patch extraction, or split membership while keeping the same experiment names.
-
-## Resource Fairness
-
-Any external dataset, model, or weight file used by a method must be public, reproducibly downloadable, and documented in `scripts/download.sh` or an equivalent method-specific download script. Paid APIs and private resources are out of scope.
-
-Improvements should come from better low-bitrate representation and decoding choices, not from changing the benchmark, hiding information, or using unaccounted image-specific data.
+- Any model or dataset must be public and fetched by `scripts/download.sh`. Compute nodes have no internet.
+- The evaluator has no wall-clock limit, but a full train or test evaluation has to finish well inside the job limit. The reference codec takes about 8–10 minutes for 12 images on one H200 GPU.
+- No paid APIs or private services.

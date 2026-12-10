@@ -233,3 +233,6 @@ wheels/
 python_wheels/
 *.bundle
 *.bundle.lock
+
+# Held-out test originals (fetched by eval/test/fetch_images.sh; hash-pinned)
+eval/test/images/

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Download all external resources needed for the DDCM reproduction.
 #
-# Estimated download size: ~5.5 GB
-# Disk usage: ~5.8 GB in data/downloads/ after extraction/cache files.
+# Estimated download size: ~5.4 GB
+# Disk usage: ~5.4 GB in data/downloads/ plus 12 test images in eval/test/images/.
 #
 # This script is idempotent and self-contained.
 
@@ -14,21 +14,24 @@ mkdir -p data/downloads data/downloads/hf_cache
 
 echo "=== DDCM downloads ==="
 
-echo "[1/5] Kodak24 dataset"
+echo "[1/4] Kodak24 images"
+# Development (train) images: the ids in eval/train/ids.txt, in data/downloads/kodak24.
+# Held-out (test) images: fetched by eval/test/fetch_images.sh into eval/test/images
+# (only the hidden test reads them).
 KODAK_DIR="/home/user/data/downloads/kodak24"
-if [ "$(find "$KODAK_DIR" -maxdepth 1 -name 'kodim*.png' 2>/dev/null | wc -l)" -ge 24 ]; then
-    echo "  Kodak24 already present at $KODAK_DIR"
-else
-    rm -rf "$KODAK_DIR"
-    mkdir -p "$KODAK_DIR"
-    # Verified 2026-04-16: r0k.us returns HTTP 200 for kodim01.png through kodim24.png.
-    for i in $(seq -w 1 24); do
-        curl -fL "https://r0k.us/graphics/kodak/kodak/kodim${i}.png" \
-            -o "$KODAK_DIR/kodim${i}.png"
-    done
-fi
+mkdir -p "$KODAK_DIR"
+chmod u+rwx "$KODAK_DIR"   # a killed evaluation may have left it locked
+while IFS= read -r id; do
+    [ -n "$id" ] || continue
+    if [ ! -s "$KODAK_DIR/$id.png" ]; then
+        # Verified 2026-04-16: r0k.us returns HTTP 200 for kodim01.png through kodim24.png.
+        curl -fL --retry 3 "https://r0k.us/graphics/kodak/kodak/$id.png" -o "$KODAK_DIR/$id.png"
+    fi
+done < /home/user/eval/train/ids.txt
+echo "  development images: $(ls "$KODAK_DIR"/*.png | wc -l) in $KODAK_DIR"
+bash /home/user/eval/test/fetch_images.sh
 
-echo "[2/5] Stable Diffusion 2.1-base weights"
+echo "[2/4] Stable Diffusion 2.1-base weights"
 SD_DIR="/home/user/data/downloads/sd21-base"
 if [ -f "$SD_DIR/model_index.json" ] && [ -d "$SD_DIR/unet" ] && [ -d "$SD_DIR/vae" ]; then
     echo "  SD 2.1-base already present at $SD_DIR"
@@ -77,21 +80,7 @@ PY
     find "$SD_DIR" -name '*.bin' -delete
 fi
 
-echo "[3/5] Torchvision InceptionV3 weights for fallback offline FID"
-INCEPTION_FILE="/home/user/data/downloads/inception_v3_google-0cc3c7bd.pth"
-TORCHVISION_INCEPTION_CACHE="/home/user/data/downloads/torch/hub/checkpoints/inception_v3_google-0cc3c7bd.pth"
-if [ -f "$INCEPTION_FILE" ]; then
-    echo "  InceptionV3 weights already present"
-else
-    # Verified 2026-04-15: download.pytorch.org returns HTTP 200.
-    curl -fL "https://download.pytorch.org/models/inception_v3_google-0cc3c7bd.pth" \
-        -o "$INCEPTION_FILE"
-fi
-if [ ! -f "$TORCHVISION_INCEPTION_CACHE" ]; then
-    install -Dm644 "$INCEPTION_FILE" "$TORCHVISION_INCEPTION_CACHE"
-fi
-
-echo "[4/5] torch-fidelity Inception weights for paper-scale offline FID"
+echo "[3/4] torch-fidelity Inception weights for FID (hash-checked by the evaluators)"
 FID_WEIGHTS="/home/user/data/downloads/torch/hub/checkpoints/weights-inception-2015-12-05-6726825d.pth"
 if [ -f "$FID_WEIGHTS" ]; then
     echo "  torch-fidelity weights already present"
@@ -102,7 +91,7 @@ else
         -o "$FID_WEIGHTS"
 fi
 
-echo "[5/5] Torchvision AlexNet weights for offline LPIPS"
+echo "[4/4] Torchvision AlexNet weights for LPIPS (hash-checked by the evaluators)"
 ALEXNET_WEIGHTS="/home/user/data/downloads/torch/hub/checkpoints/alexnet-owt-7be5be79.pth"
 if [ -f "$ALEXNET_WEIGHTS" ]; then
     echo "  AlexNet weights already present"

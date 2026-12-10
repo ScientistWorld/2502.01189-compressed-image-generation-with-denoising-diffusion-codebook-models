@@ -1,45 +1,59 @@
 # Evaluation
 
-This environment evaluates low-bitrate image compression on natural images. The protocol is method-agnostic: any approach can be scored if it writes reconstructed images and reports a comparable compressed size.
+The protocol is method-agnostic. Any codec that implements the interface below can be scored.
 
-## Primary Benchmark
+## Interface
 
-The active reproduced benchmark is Kodak24 at 512x512 resolution. The evaluation uses the original images as references and reconstructed images produced by the candidate method.
-
-The expected reconstruction naming convention is:
+Put an executable entry point at `method/codec.sh`:
 
 ```text
-<image_id>_decomp.png
+bash method/codec.sh encode <input_dir> <bitstream_dir> <budget_bytes>
+bash method/codec.sh decode <bitstream_dir> <output_dir> <budget_bytes>
 ```
 
-For example, `kodim01_decomp.png` is the reconstruction for `kodim01.png`.
+- **encode**: read every `<name>.png` (512×512 RGB) in `<input_dir>` and write `<name>.bin` to `<bitstream_dir>`. Write nothing anywhere else. Scratch space is the private `$TMPDIR`/`$HOME` that the evaluator provides; it is deleted after the stage.
+- **decode**: read every `<name>.bin` and write `<name>.png` (512×512 RGB) to `<output_dir>`. The bitstreams are copied fresh under **new random names**, so the decoder can identify an image only by its bytes.
+- Each stage runs as a fresh process with the workspace as its working directory. Environment caches point to scratch space, and Hugging Face / Transformers are in offline mode. Load any pretrained weights from the workspace (`data/downloads/...`) by path.
 
-## Metrics
+## Data Splits
 
-### Compression Efficiency
+- **Train slice** (`scripts/evaluate_train.sh`, also `scripts/evaluate.sh`): 12 Kodak images in `data/downloads/kodak24`. Use it to develop and tune.
+- **Test slice** (`scripts/evaluate_test.sh`): the other 12 Kodak images. They are held by the test evaluator only. Never read them from a codec.
 
-- **BPP (bits per pixel)**: lower is better. This must include all per-image information required to decode the reconstruction. If a method uses a fixed public decoder or model, those fixed resources do not count toward per-image BPP, but any image-specific metadata does.
+Both scripts take **no arguments**. They score whatever `method/codec.sh` is on disk and write `scoring/scores_train.json` or `scoring/scores_test.json`.
 
-### Perceptual Quality
+## Metrics (experiment `kodak24_compression`)
 
-- **FID (Frechet Inception Distance)**: lower is better. For Kodak24 this gym uses patch-based FID so the small 24-image benchmark still yields a usable distributional comparison.
+All numbers are recomputed by the evaluator from the bitstream sizes and the decoded pixels. Nothing a codec reports about itself is read.
 
-### Reconstruction Fidelity
+| Metric | Direction | Definition |
+|---|---|---|
+| `bpp` | lower | total bitstream bytes × 8 / (12 × 512 × 512) |
+| `lpips` (primary) | lower | mean LPIPS (AlexNet, v0.1) between each original and its reconstruction |
+| `fid` | lower | FID between 64×64 patches of the originals and of the reconstructions. The patches are a non-overlapping grid plus the grid shifted by 32 px. |
+| `psnr` | higher | mean per-image PSNR on 8-bit RGB (capped at 60 dB per image) |
 
-- **PSNR (Peak Signal-to-Noise Ratio)**: higher is better. Measures pixel-level fidelity to the source image.
-- **LPIPS (Learned Perceptual Image Patch Similarity)**: lower is better. Measures perceptual similarity between each source image and reconstruction.
+With 12 images, patch FID sits on a different absolute scale than the paper's 24-image FID. Compare methods within this gym rather than against the paper's FID number.
 
-## Active Evaluation Flow
+## Reference Points in Every Scores File
 
-1. Ensure the benchmark images are available under `data/downloads/`.
-2. Run a candidate method to produce reconstructed PNG files.
-3. Run `scripts/evaluate.sh`, which calls only code under `eval/`.
-4. Read `scoring/scores.json` for the reproduced metrics.
+- `Ours_0.030bpp`: the submitted codec.
+- `WebP_0.030bpp`: a fixed classical baseline. It is computed inside the evaluator at the same per-image byte budget (best downscale/quality pair that fits), and does not depend on the submission.
 
-The evaluation script can also score precomputed reconstructions by passing explicit original and reconstructed directories. This keeps the scorer reusable for future methods that do not share the paper implementation.
+## Failure Rules
+
+The evaluator first writes the worst value of every metric (`bpp` = budget, `psnr` = 0, `lpips` = 1, `fid` = 500). It replaces these only after a complete, valid run, so a crash or a kill leaves a failed score, never a missing one. A run also fails, with worst values, if:
+
+- the codec exits non-zero, or misses or mis-sizes an output;
+- the mean bitstream size exceeds the budget;
+- the encoder creates or modifies any file outside its bitstream directory, in the workspace or in shared temp locations;
+- the pinned original images or the metric network weights do not match their SHA-256 hashes;
+- any metric is non-finite, or the fidelity is physically implausible for this rate (mean PSNR > 35 dB or LPIPS < 0.02; the best known codecs at this rate are near 22–24 dB and LPIPS ≈ 0.2).
+
+There is no wall-clock limit inside the evaluator. A run has to finish within the job time limit.
 
 ## Scoring Interpretation
 
-The active scored experiment is `kodak24_compression`. The primary metric is LPIPS because it is stable on the small train/test slices and directly measures perceptual fidelity to the source image. FID remains an important distribution-level perceptual-quality metric, PSNR acts as a pixel-fidelity check, and BPP is the compression constraint. A genuine improvement should improve perceptual quality or fidelity without hiding extra information in the compressed representation or increasing the bitrate outside the target operating point.
+LPIPS is primary. FID (realism), PSNR (fidelity) and bpp (rate) are scored with it, using the coefficients in `scoring/reference.json`. A genuine improvement lowers LPIPS/FID or raises PSNR at the same or lower rate, on the held-out images, through the bitstream alone.
 
-Reference-only entries in `scoring/reference.json` document additional paper results for context. They are not part of the active gym score until a future run adds corresponding reproduced results to `scoring/scores.json`.
+Seed-to-seed noise of a stochastic codec is about 0.001 LPIPS, 0.6 FID and 0.04 dB PSNR. See `scoring/TARGETS.md` for the reference values and the margins that count as a real difference.

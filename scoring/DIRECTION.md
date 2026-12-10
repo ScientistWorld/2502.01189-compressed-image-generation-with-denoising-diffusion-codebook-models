@@ -2,33 +2,24 @@
 
 ## Scope
 
-This gym is about low-bitrate perceptual image compression. Future scientist agents should work on methods that improve the rate-perception-distortion tradeoff for natural images under the same benchmark and metric protocol.
+Low-bitrate perceptual image compression at a fixed byte budget (about 1000 bytes for a 512×512 image). Improve the rate–perception–distortion trade-off on natural photographs: lower LPIPS and FID, higher PSNR, at the same or lower rate.
 
-Good research directions include:
+Good directions include:
 
-- More effective compressed representations at the same BPP.
-- Better decoders or priors that improve perceptual quality without using hidden side information.
-- Improved bitrate accounting, entropy coding, or adaptive allocation when all transmitted information is counted.
-- Better balancing of perceptual quality and source-image fidelity.
-- Expansion to additional natural-image benchmarks using the same evaluation principles.
+- Better use of the bit budget, by spending bits where they buy the most perceptual or fidelity gain.
+- Better encoder-side decisions, given the same decoder (search, look-ahead, rate–distortion optimization).
+- Better decoders or priors that turn the same bits into more faithful and more realistic images.
+- Entropy coding or adaptive allocation that frees up bits, when every transmitted bit is counted.
 
 ## In Bounds
 
-A method remains in scope if it:
-
-- Produces a compact per-image representation and a decoded reconstruction.
-- Reports all image-specific side information in the bitrate.
-- Uses public, reproducible resources.
-- Is evaluated with the shared metric code and the same dataset split.
-- Optimizes the same low-rate compression objective rather than a different task.
+- Any codec behind `method/codec.sh` that encodes each image into its own `.bin` within the budget and decodes from that bitstream alone.
+- Public pretrained models and public data fetched by `scripts/download.sh`.
+- Using the train slice to tune and validate.
 
 ## Out of Bounds
 
-A method is out of bounds if it:
-
-- Changes the benchmark data or metric definitions while keeping the same experiment name.
-- Uses the original image, cached reconstructions, private services, or unreported side channels at decode time.
-- Improves scores mainly by increasing uncounted external resources or using non-reproducible assets.
-- Optimizes only realism while ignoring source fidelity, or only distortion while ignoring perceptual quality.
-
-The intended direction is genuine progress on low-rate perceptual compression, not a shortcut around the compression constraint.
+- Passing information outside the bitstream: files, environment, processes, network, or image identity.
+- Reading the held-out test images, or embedding per-image content of the benchmark photographs in the decoder.
+- Editing the evaluators, their pinned assets, the metrics, or the budget.
+- Optimizing one metric by giving up the others. For example, realistic but unrelated images, or blurry images that win PSNR only. The scored combination and the WebP baseline are there to expose this.

@@ -2,37 +2,34 @@
 
 ## Research Question
 
-How can natural images be represented at extremely low bitrates while preserving both perceptual realism and recognizable fidelity to the original image?
+How can natural images be represented at extremely low bitrates (about 0.03 bits per pixel) while keeping the reconstructions both realistic and recognizably faithful to their sources?
 
-This gym treats the task as image compression. A method receives RGB input images and must produce:
+The gym treats this as fixed-rate image compression. A submission is a **codec**: an encoder that turns an image into a bitstream and a decoder that turns that bitstream back into an image. The decoder gets only the bitstream and fixed public resources.
 
-1. A compact representation containing all information needed for decoding.
-2. A reconstructed RGB image decoded from that representation.
-
-The method may use learned models, generative priors, classical codecs, or other compression strategies. Success is measured only by the shared evaluation protocol, not by any particular implementation style.
+Any strategy is allowed: learned models, pretrained generative priors, classical transforms, search, entropy coding, and so on. Only the shared evaluation protocol decides the score.
 
 ## Why It Matters
 
-At very low bitrates, conventional distortion-focused compression can remove structure and texture that matter perceptually, while purely realistic generation can ignore the source image. Useful perceptual compression must balance all three sides of the rate-perception-distortion tradeoff:
+At very low rates, distortion-oriented codecs blur away the texture and structure people notice. Purely generative reconstructions look natural but drift away from the source image. A useful codec has to balance all three sides of the rate–perception–distortion trade-off:
 
-- **Rate**: the compressed representation must stay small.
-- **Perception**: reconstructions should look like natural images from the same distribution.
-- **Distortion**: reconstructions should remain faithful to their source images.
+- **Rate**: the bitstream must fit a fixed byte budget.
+- **Perception**: the reconstructions should look like natural images from the same distribution.
+- **Distortion**: the reconstructions should stay faithful to their own source images.
 
 ## Inputs and Outputs
 
-- **Input**: natural RGB images from the benchmark dataset.
-- **Compressed output**: a bitstream or equivalent metadata sufficient to reproduce the reconstruction without access to the original image.
-- **Decoded output**: reconstructed RGB images saved in the format expected by the evaluation scripts.
+- **Input to the encoder**: 512×512 RGB PNGs. These are natural photographs, center-cropped to a square and resized to 512.
+- **Bitstream**: one `.bin` file per image. Its size is the rate. The budget is a **mean of at most 999 bytes per image**, about 0.0305 bpp.
+- **Output of the decoder**: one 512×512 RGB PNG per bitstream. The decoder never sees the originals, the encoder's other files, or the original file names.
 
-Any side information needed by the decoder must be counted in the reported bitrate unless it is an explicitly fixed public resource available to all methods before seeing the test images.
+The bitstream must carry all image-specific information. Fixed public resources, such as pretrained network weights that ship with the workspace before any test image is seen, are free. Anything else that reaches the decoder is a side channel, and a side channel fails the run.
 
 ## Success Criteria
 
-A successful solution should:
+A good codec:
 
-1. Achieve low perceptual distance from the benchmark image distribution.
-2. Preserve enough source-image fidelity to avoid realistic but unrelated reconstructions.
-3. Keep the bitrate at or below the target operating point.
-4. Decode deterministically from the compressed representation and fixed public resources.
-5. Work on the standard natural-image benchmark without using private data, paid APIs, or hidden side channels.
+1. Fits the byte budget, as measured from the bitstream files.
+2. Produces reconstructions that are perceptually close to their sources (LPIPS) and to the natural-image distribution (patch FID).
+3. Keeps pixel fidelity reasonable (PSNR), so its reconstructions are not realistic but unrelated images.
+4. Decodes from the bitstream alone, without private data, paid APIs, or hidden state.
+5. Runs within a modest compute budget per image, with no retraining at test time.

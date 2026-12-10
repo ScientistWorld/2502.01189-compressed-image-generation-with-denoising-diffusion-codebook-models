@@ -1,9 +1,8 @@
 #!/bin/bash
-# End-to-end reproduction for the core DDCM compression claim.
-
+# End-to-end reproduction: fetch resources, then score the DDCM codec on the
+# development split and on the held-out test split (GPU required).
 set -euo pipefail
-
 cd /home/user
-
 bash scripts/download.sh
-bash scripts/method.sh kodak24 /home/user/data/downloads/sd21-base 256 1000 1 1
+bash scripts/evaluate_train.sh
+bash scripts/evaluate_test.sh

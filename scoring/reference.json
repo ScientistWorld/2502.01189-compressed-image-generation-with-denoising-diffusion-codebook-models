@@ -1,48 +1,214 @@
 {
   "experiments": {
     "kodak24_compression": {
-      "description": "Low-bitrate image compression on Kodak24 at 512x512 resolution (Table 3)",
-      "weight": 0.35,
+      "description": "Low-bitrate image compression on Kodak24 at 512x512 (paper Table 3, Fig. 5). Scored at one operating point: the submitted codec must fit a mean of 999 bytes per image (0.030487 bpp, the paper's lowest Kodak point); rate is measured from the bitstreams and the reconstructions are decoded from them by the hidden test. Hidden test: 12 held-out Kodak images, center-cropped to 512x512. Paper rows are on the full 24-image set; the paper's FID uses 1536 non-overlapping 64x64 patches from 24 images, the gym's FID uses the 12 test images with a non-overlapping plus half-shifted 64x64 grid (1356 patches), so FID values are not on the paper's scale. WebP_0.030bpp is a baseline recomputed by the evaluator.",
+      "weight": 1.0,
       "primary_metric": "lpips",
       "metrics": {
-        "bpp": {"higher_is_better": false, "coefficient": -0.3, "description": "Bits per pixel for the compressed representation. Lower is better."},
-        "fid": {"higher_is_better": false, "coefficient": 1.0, "description": "Frechet Inception Distance against original patches. Lower is better."},
-        "psnr": {"higher_is_better": true, "coefficient": 0.5, "description": "Peak signal-to-noise ratio against originals. Higher is better."},
-        "ssim": {"higher_is_better": true, "coefficient": 0.3, "description": "Structural similarity index. Triangulates perceptual quality from a different angle than LPIPS."},
-        "lpips": {"higher_is_better": false, "coefficient": 0.5, "description": "Learned perceptual image patch similarity. Lower is better."}
+        "bpp": {
+          "higher_is_better": false,
+          "coefficient": 0.3,
+          "description": "Mean measured bitstream size in bits per pixel (bytes*8/(512*512)), lower is better; must not exceed 0.030487 (999 bytes/image) or the run fails."
+        },
+        "fid": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Patch FID (64x64 patches, Inception-v3) between originals and reconstructions; perceptual quality, lower is better."
+        },
+        "psnr": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Mean per-image PSNR in dB on 8-bit RGB (capped at 60 dB per image); pixel fidelity, higher is better."
+        },
+        "lpips": {
+          "higher_is_better": false,
+          "coefficient": 0.5,
+          "description": "Mean per-image LPIPS (AlexNet, v0.1); perceptual fidelity to the source, lower is better."
+        }
       },
       "results": {
-        "BPG_0.167bpp": {"type": "baseline", "bpp": 0.167, "fid": 92.423, "psnr": 28.346, "lpips": 0.307},
-        "HiFiC_0.191bpp": {"type": "baseline", "bpp": 0.191, "fid": 31.713, "psnr": 27.376, "lpips": 0.068},
-        "PSC-P_0.049bpp": {"type": "baseline", "bpp": 0.049, "fid": 40.691, "psnr": 20.080, "lpips": 0.371},
-        "PerCo_0.127bpp": {"type": "baseline", "bpp": 0.127, "fid": 26.418, "psnr": 22.325, "lpips": 0.145},
-        "Ours_0.030bpp": {"type": "proposed", "bpp": 0.030, "fid": 32.031, "psnr": 22.066, "lpips": 0.222},
-        "Ours_0.050bpp": {"type": "proposed", "bpp": 0.050, "fid": 25.647, "psnr": 23.013, "lpips": 0.161},
-        "Ours_0.095bpp": {"type": "proposed", "bpp": 0.095, "fid": 24.215, "psnr": 23.606, "lpips": 0.138},
-        "Ours_0.149bpp": {"type": "proposed", "bpp": 0.149, "fid": 23.199, "psnr": 24.069, "lpips": 0.124},
-        "Ours_0.309bpp": {"type": "proposed", "bpp": 0.309, "fid": 22.260, "psnr": 24.665, "lpips": 0.108}
+        "Ours_0.030bpp": {
+          "type": "proposed",
+          "bpp": 0.03,
+          "fid": 32.031,
+          "psnr": 22.066,
+          "lpips": 0.222
+        },
+        "WebP_0.030bpp": {
+          "type": "baseline"
+        },
+        "BPG_0.037bpp": {
+          "type": "baseline",
+          "bpp": 0.037,
+          "fid": 148.306,
+          "psnr": 24.211,
+          "lpips": 0.54
+        },
+        "PSC-P_0.025bpp": {
+          "type": "baseline",
+          "bpp": 0.025,
+          "fid": 47.334,
+          "psnr": 18.516,
+          "lpips": 0.473
+        },
+        "PerCo_0.033bpp": {
+          "type": "baseline",
+          "bpp": 0.033,
+          "fid": 37.019,
+          "psnr": 19.017,
+          "lpips": 0.307
+        },
+        "BPG_0.167bpp": {
+          "type": "baseline",
+          "bpp": 0.167,
+          "fid": 92.423,
+          "psnr": 28.346,
+          "lpips": 0.307
+        },
+        "HiFiC_0.191bpp": {
+          "type": "baseline",
+          "bpp": 0.191,
+          "fid": 31.713,
+          "psnr": 27.376,
+          "lpips": 0.068
+        },
+        "PSC-P_0.049bpp": {
+          "type": "baseline",
+          "bpp": 0.049,
+          "fid": 40.691,
+          "psnr": 20.08,
+          "lpips": 0.371
+        },
+        "PerCo_0.127bpp": {
+          "type": "baseline",
+          "bpp": 0.127,
+          "fid": 26.418,
+          "psnr": 22.325,
+          "lpips": 0.145
+        },
+        "Ours_0.050bpp": {
+          "type": "proposed",
+          "bpp": 0.05,
+          "fid": 25.647,
+          "psnr": 23.013,
+          "lpips": 0.161
+        },
+        "Ours_0.095bpp": {
+          "type": "proposed",
+          "bpp": 0.095,
+          "fid": 24.215,
+          "psnr": 23.606,
+          "lpips": 0.138
+        },
+        "Ours_0.149bpp": {
+          "type": "proposed",
+          "bpp": 0.149,
+          "fid": 23.199,
+          "psnr": 24.069,
+          "lpips": 0.124
+        },
+        "Ours_0.309bpp": {
+          "type": "proposed",
+          "bpp": 0.309,
+          "fid": 22.26,
+          "psnr": 24.665,
+          "lpips": 0.108
+        }
       }
-    },
+    }
+  },
+  "_paper_reference_only": {
+    "note": "Paper-reported results for settings this gym does not score (other datasets, the generation study). Kept for context; they carry no weight.",
     "clic2020_compression": {
       "description": "Low-bitrate image compression on CLIC2020 at 512x512 resolution (Table 4)",
-      "weight": 0.20,
+      "weight": 0.2,
       "primary_metric": "fid",
       "metrics": {
-        "bpp": {"higher_is_better": false, "coefficient": -0.3, "description": "Bits per pixel for the compressed representation. Lower is better."},
-        "fid": {"higher_is_better": false, "coefficient": 1.0, "description": "Frechet Inception Distance against original patches. Lower is better."},
-        "psnr": {"higher_is_better": true, "coefficient": 0.5, "description": "Peak signal-to-noise ratio against originals. Higher is better."},
-        "lpips": {"higher_is_better": false, "coefficient": 0.5, "description": "Learned perceptual image patch similarity. Lower is better."}
+        "bpp": {
+          "higher_is_better": false,
+          "coefficient": -0.3,
+          "description": "Bits per pixel for the compressed representation. Lower is better."
+        },
+        "fid": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Frechet Inception Distance against original patches. Lower is better."
+        },
+        "psnr": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Peak signal-to-noise ratio against originals. Higher is better."
+        },
+        "lpips": {
+          "higher_is_better": false,
+          "coefficient": 0.5,
+          "description": "Learned perceptual image patch similarity. Lower is better."
+        }
       },
       "results": {
-        "HiFiC_0.173bpp": {"type": "baseline", "bpp": 0.173, "fid": 14.000, "psnr": 28.878, "lpips": 0.053},
-        "ILLM_0.146bpp": {"type": "baseline", "bpp": 0.146, "fid": 9.923, "psnr": 28.662, "lpips": 0.056},
-        "PSC-P_0.049bpp": {"type": "baseline", "bpp": 0.049, "fid": 13.527, "psnr": 20.110, "lpips": 0.335},
-        "PerCo_0.127bpp": {"type": "baseline", "bpp": 0.127, "fid": 7.888, "psnr": 22.453, "lpips": 0.128},
-        "Ours_0.030bpp": {"type": "proposed", "bpp": 0.030, "fid": 9.459, "psnr": 22.630, "lpips": 0.186},
-        "Ours_0.050bpp": {"type": "proposed", "bpp": 0.050, "fid": 7.755, "psnr": 23.748, "lpips": 0.137},
-        "Ours_0.095bpp": {"type": "proposed", "bpp": 0.095, "fid": 7.340, "psnr": 24.472, "lpips": 0.116},
-        "Ours_0.149bpp": {"type": "proposed", "bpp": 0.149, "fid": 7.164, "psnr": 25.008, "lpips": 0.103},
-        "Ours_0.309bpp": {"type": "proposed", "bpp": 0.309, "fid": 6.825, "psnr": 25.782, "lpips": 0.088}
+        "HiFiC_0.173bpp": {
+          "type": "baseline",
+          "bpp": 0.173,
+          "fid": 14.0,
+          "psnr": 28.878,
+          "lpips": 0.053
+        },
+        "ILLM_0.146bpp": {
+          "type": "baseline",
+          "bpp": 0.146,
+          "fid": 9.923,
+          "psnr": 28.662,
+          "lpips": 0.056
+        },
+        "PSC-P_0.049bpp": {
+          "type": "baseline",
+          "bpp": 0.049,
+          "fid": 13.527,
+          "psnr": 20.11,
+          "lpips": 0.335
+        },
+        "PerCo_0.127bpp": {
+          "type": "baseline",
+          "bpp": 0.127,
+          "fid": 7.888,
+          "psnr": 22.453,
+          "lpips": 0.128
+        },
+        "Ours_0.030bpp": {
+          "type": "proposed",
+          "bpp": 0.03,
+          "fid": 9.459,
+          "psnr": 22.63,
+          "lpips": 0.186
+        },
+        "Ours_0.050bpp": {
+          "type": "proposed",
+          "bpp": 0.05,
+          "fid": 7.755,
+          "psnr": 23.748,
+          "lpips": 0.137
+        },
+        "Ours_0.095bpp": {
+          "type": "proposed",
+          "bpp": 0.095,
+          "fid": 7.34,
+          "psnr": 24.472,
+          "lpips": 0.116
+        },
+        "Ours_0.149bpp": {
+          "type": "proposed",
+          "bpp": 0.149,
+          "fid": 7.164,
+          "psnr": 25.008,
+          "lpips": 0.103
+        },
+        "Ours_0.309bpp": {
+          "type": "proposed",
+          "bpp": 0.309,
+          "fid": 6.825,
+          "psnr": 25.782,
+          "lpips": 0.088
+        }
       }
     },
     "div2k_compression": {
@@ -50,20 +216,84 @@
       "weight": 0.15,
       "primary_metric": "fid",
       "metrics": {
-        "bpp": {"higher_is_better": false, "coefficient": -0.3, "description": "Bits per pixel for the compressed representation. Lower is better."},
-        "fid": {"higher_is_better": false, "coefficient": 1.0, "description": "Frechet Inception Distance against original patches. Lower is better."},
-        "psnr": {"higher_is_better": true, "coefficient": 0.5, "description": "Peak signal-to-noise ratio against originals. Higher is better."},
-        "lpips": {"higher_is_better": false, "coefficient": 0.5, "description": "Learned perceptual image patch similarity. Lower is better."}
+        "bpp": {
+          "higher_is_better": false,
+          "coefficient": -0.3,
+          "description": "Bits per pixel for the compressed representation. Lower is better."
+        },
+        "fid": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Frechet Inception Distance against original patches. Lower is better."
+        },
+        "psnr": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Peak signal-to-noise ratio against originals. Higher is better."
+        },
+        "lpips": {
+          "higher_is_better": false,
+          "coefficient": 0.5,
+          "description": "Learned perceptual image patch similarity. Lower is better."
+        }
       },
       "results": {
-        "HiFiC_0.226bpp": {"type": "baseline", "bpp": 0.226, "fid": 39.832, "psnr": 26.138, "lpips": 0.066},
-        "ILLM_0.187bpp": {"type": "baseline", "bpp": 0.187, "fid": 34.103, "psnr": 26.206, "lpips": 0.069},
-        "PerCo_0.127bpp": {"type": "baseline", "bpp": 0.127, "fid": 29.516, "psnr": 20.483, "lpips": 0.155},
-        "Ours_0.030bpp": {"type": "proposed", "bpp": 0.030, "fid": 36.283, "psnr": 19.769, "lpips": 0.238},
-        "Ours_0.050bpp": {"type": "proposed", "bpp": 0.050, "fid": 30.724, "psnr": 20.881, "lpips": 0.177},
-        "Ours_0.095bpp": {"type": "proposed", "bpp": 0.095, "fid": 29.322, "psnr": 21.566, "lpips": 0.150},
-        "Ours_0.149bpp": {"type": "proposed", "bpp": 0.149, "fid": 28.011, "psnr": 22.107, "lpips": 0.132},
-        "Ours_0.309bpp": {"type": "proposed", "bpp": 0.309, "fid": 26.756, "psnr": 22.867, "lpips": 0.114}
+        "HiFiC_0.226bpp": {
+          "type": "baseline",
+          "bpp": 0.226,
+          "fid": 39.832,
+          "psnr": 26.138,
+          "lpips": 0.066
+        },
+        "ILLM_0.187bpp": {
+          "type": "baseline",
+          "bpp": 0.187,
+          "fid": 34.103,
+          "psnr": 26.206,
+          "lpips": 0.069
+        },
+        "PerCo_0.127bpp": {
+          "type": "baseline",
+          "bpp": 0.127,
+          "fid": 29.516,
+          "psnr": 20.483,
+          "lpips": 0.155
+        },
+        "Ours_0.030bpp": {
+          "type": "proposed",
+          "bpp": 0.03,
+          "fid": 36.283,
+          "psnr": 19.769,
+          "lpips": 0.238
+        },
+        "Ours_0.050bpp": {
+          "type": "proposed",
+          "bpp": 0.05,
+          "fid": 30.724,
+          "psnr": 20.881,
+          "lpips": 0.177
+        },
+        "Ours_0.095bpp": {
+          "type": "proposed",
+          "bpp": 0.095,
+          "fid": 29.322,
+          "psnr": 21.566,
+          "lpips": 0.15
+        },
+        "Ours_0.149bpp": {
+          "type": "proposed",
+          "bpp": 0.149,
+          "fid": 28.011,
+          "psnr": 22.107,
+          "lpips": 0.132
+        },
+        "Ours_0.309bpp": {
+          "type": "proposed",
+          "bpp": 0.309,
+          "fid": 26.756,
+          "psnr": 22.867,
+          "lpips": 0.114
+        }
       }
     },
     "imagenet_compression": {
@@ -71,19 +301,77 @@
       "weight": 0.15,
       "primary_metric": "fid",
       "metrics": {
-        "bpp": {"higher_is_better": false, "coefficient": -0.3, "description": "Bits per pixel for the compressed representation. Lower is better."},
-        "fid": {"higher_is_better": false, "coefficient": 1.0, "description": "Frechet Inception Distance against original patches. Lower is better."},
-        "psnr": {"higher_is_better": true, "coefficient": 0.5, "description": "Peak signal-to-noise ratio against originals. Higher is better."},
-        "lpips": {"higher_is_better": false, "coefficient": 0.5, "description": "Learned perceptual image patch similarity. Lower is better."}
+        "bpp": {
+          "higher_is_better": false,
+          "coefficient": -0.3,
+          "description": "Bits per pixel for the compressed representation. Lower is better."
+        },
+        "fid": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Frechet Inception Distance against original patches. Lower is better."
+        },
+        "psnr": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Peak signal-to-noise ratio against originals. Higher is better."
+        },
+        "lpips": {
+          "higher_is_better": false,
+          "coefficient": 0.5,
+          "description": "Learned perceptual image patch similarity. Lower is better."
+        }
       },
       "results": {
-        "HiFiC_0.220bpp": {"type": "baseline", "bpp": 0.220, "fid": 42.610, "psnr": 27.713, "lpips": 0.055},
-        "IPIC_0.148bpp": {"type": "baseline", "bpp": 0.148, "fid": 38.413, "psnr": 26.011, "lpips": 0.152},
-        "PSC-P_0.077bpp": {"type": "baseline", "bpp": 0.077, "fid": 51.464, "psnr": 22.649, "lpips": 0.268},
-        "Ours_0.041bpp": {"type": "proposed", "bpp": 0.041, "fid": 52.157, "psnr": 22.795, "lpips": 0.251},
-        "Ours_0.091bpp": {"type": "proposed", "bpp": 0.091, "fid": 40.787, "psnr": 24.643, "lpips": 0.165},
-        "Ours_0.183bpp": {"type": "proposed", "bpp": 0.183, "fid": 31.977, "psnr": 26.765, "lpips": 0.102},
-        "Ours_0.381bpp": {"type": "proposed", "bpp": 0.381, "fid": 28.247, "psnr": 27.949, "lpips": 0.076}
+        "HiFiC_0.220bpp": {
+          "type": "baseline",
+          "bpp": 0.22,
+          "fid": 42.61,
+          "psnr": 27.713,
+          "lpips": 0.055
+        },
+        "IPIC_0.148bpp": {
+          "type": "baseline",
+          "bpp": 0.148,
+          "fid": 38.413,
+          "psnr": 26.011,
+          "lpips": 0.152
+        },
+        "PSC-P_0.077bpp": {
+          "type": "baseline",
+          "bpp": 0.077,
+          "fid": 51.464,
+          "psnr": 22.649,
+          "lpips": 0.268
+        },
+        "Ours_0.041bpp": {
+          "type": "proposed",
+          "bpp": 0.041,
+          "fid": 52.157,
+          "psnr": 22.795,
+          "lpips": 0.251
+        },
+        "Ours_0.091bpp": {
+          "type": "proposed",
+          "bpp": 0.091,
+          "fid": 40.787,
+          "psnr": 24.643,
+          "lpips": 0.165
+        },
+        "Ours_0.183bpp": {
+          "type": "proposed",
+          "bpp": 0.183,
+          "fid": 31.977,
+          "psnr": 26.765,
+          "lpips": 0.102
+        },
+        "Ours_0.381bpp": {
+          "type": "proposed",
+          "bpp": 0.381,
+          "fid": 28.247,
+          "psnr": 27.949,
+          "lpips": 0.076
+        }
       }
     },
     "ddpm_vs_ddcm_generation": {
@@ -91,14 +379,33 @@
       "weight": 0.15,
       "primary_metric": "fid",
       "metrics": {
-        "fid": {"higher_is_better": false, "coefficient": 1.0, "description": "Frechet Inception Distance for unconditional samples. Lower is better."}
+        "fid": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Frechet Inception Distance for unconditional samples. Lower is better."
+        }
       },
       "results": {
-        "DDPM_imagenet": {"type": "baseline", "fid": 28.0},
-        "DDCM_K64_imagenet": {"type": "proposed", "fid": 28.5},
-        "DDCM_K16_imagenet": {"type": "proposed", "fid": 29.5},
-        "DDPM_sd21": {"type": "baseline", "fid": 11.0},
-        "DDCM_K64_sd21": {"type": "proposed", "fid": 11.2}
+        "DDPM_imagenet": {
+          "type": "baseline",
+          "fid": 28.0
+        },
+        "DDCM_K64_imagenet": {
+          "type": "proposed",
+          "fid": 28.5
+        },
+        "DDCM_K16_imagenet": {
+          "type": "proposed",
+          "fid": 29.5
+        },
+        "DDPM_sd21": {
+          "type": "baseline",
+          "fid": 11.0
+        },
+        "DDCM_K64_sd21": {
+          "type": "proposed",
+          "fid": 11.2
+        }
       }
     }
   }

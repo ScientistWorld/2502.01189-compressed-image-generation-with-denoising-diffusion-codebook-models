@@ -50,3 +50,14 @@ To achieve higher bitrates, refine each noise vector as a convex combination of 
 - ImageNet 256×256: class-conditional pixel-space DDM, K=64 matches DDPM FID
 - Kodak24 512×512: SD 2.1, DDCM achieves best FID at ~0.03-0.15 BPP
 - Restoration: compressed colorization, super-resolution, blind face restoration
+
+## Implementation in This Workspace
+
+- `method/codec.py` (called by `method/codec.sh`) is the gym's codec at the Kodak 0.030 bpp operating point.
+  - It uses SD 2.1-base in latent space with T=1000 DDPM steps (η=1).
+  - Each step has a seeded Gaussian codebook of K=256 entries. The final step uses a fixed single entry.
+  - At each step it selects the index that maximizes ⟨C_i(k), x₀ − x̂₀|i⟩ (Eq. 7).
+  - The bitstream is 999 indices × 8 bits = 999 bytes per image.
+  - The decoder replays the same seeded codebooks from the indices alone.
+- `method/ddcm_work/` holds the sampler and model-loading code (adapted from the official DDCM implementation).
+- K is derived from the byte budget passed by the evaluator: `bits = min(8·budget // 999, 13)`. The paper's higher-rate points (matching pursuit with M > 1) are not scored here.
