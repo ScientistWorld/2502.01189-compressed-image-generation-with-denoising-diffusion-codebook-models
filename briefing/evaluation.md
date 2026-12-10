@@ -52,8 +52,23 @@ The evaluator first writes the worst value of every metric (`bpp` = budget, `psn
 
 There is no wall-clock limit inside the evaluator. A run has to finish within the job time limit.
 
+**Do not edit workspace files while an evaluation is encoding.** The side-channel check cannot tell your own edits from the codec's, so a file you change in the workspace during the encode stage fails the run. Job logs under `jobs/` and `.git` are exempt.
+
 ## Scoring Interpretation
 
-LPIPS is primary. FID (realism), PSNR (fidelity) and bpp (rate) are scored with it, using the coefficients in `scoring/reference.json`. A genuine improvement lowers LPIPS/FID or raises PSNR at the same or lower rate, on the held-out images, through the bitstream alone.
+The coefficients in `scoring/reference.json` are:
 
-Seed-to-seed noise of a stochastic codec is about 0.001 LPIPS, 0.6 FID and 0.04 dB PSNR. See `scoring/TARGETS.md` for the reference values and the margins that count as a real difference.
+- LPIPS 1.0 (primary)
+- FID 0.5
+- PSNR 0.5
+- bpp 0
+
+bpp is a hard constraint: over budget fails the run. It is not a reward, so using fewer bytes than the budget earns nothing. A genuine improvement lowers LPIPS/FID or raises PSNR within the budget, on the held-out images, through the bitstream alone.
+
+On the 12 test images, seed-to-seed noise of a stochastic codec is about:
+
+- LPIPS SD 0.0015
+- FID SD 1.2
+- PSNR SD 0.055 dB
+
+See `scoring/TARGETS.md` for the reference values and the margins that count as a real difference.

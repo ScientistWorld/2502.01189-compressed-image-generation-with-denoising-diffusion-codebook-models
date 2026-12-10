@@ -1,27 +1,52 @@
+[hidden-test:test] codec ran: encode 429s, decode 395s
 encode: exit 0
     | /usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:128: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
     |   warnings.warn(
     | You are offline and the cache for model files in Transformers v4.22.0 has been updated while your local cache seems to be the one of a previous version. It is very likely that all your calls to any `from_pretrained()` method will fail. Remove the offline mode and enable internet connection to have your cache be updated automatically, then you can go back to offline mode.
     | Loading model from: /home/user/data/downloads/sd21-base
     | Loading Stable Diffusion pipeline from /home/user/data/downloads/sd21-base
-    |   HF_HOME: /home/user/tmp/gym_eval_scratch/enc_6sm1lxqt/encode_scratch/home/hf
-    |   unet: WARNING - safetensors NOT FOUND at /home/user/tmp/gym_eval_scratch/enc_6sm1lxqt/encode_scratch/home/hf/unet/diffusion_pytorch_model.safetensors
-    |   vae: WARNING - safetensors NOT FOUND at /home/user/tmp/gym_eval_scratch/enc_6sm1lxqt/encode_scratch/home/hf/vae/diffusion_pytorch_model.safetensors
-    |   text_encoder: WARNING - safetensors NOT FOUND at /home/user/tmp/gym_eval_scratch/enc_6sm1lxqt/encode_scratch/home/hf/text_encoder/model.safetensors
+    |   HF_HOME: /home/user/tmp/gym_eval_scratch/enc_nn9q8gis/encode_scratch/home/hf
+    |   unet: WARNING - safetensors NOT FOUND at /home/user/tmp/gym_eval_scratch/enc_nn9q8gis/encode_scratch/home/hf/unet/diffusion_pytorch_model.safetensors
+    |   vae: WARNING - safetensors NOT FOUND at /home/user/tmp/gym_eval_scratch/enc_nn9q8gis/encode_scratch/home/hf/vae/diffusion_pytorch_model.safetensors
+    |   text_encoder: WARNING - safetensors NOT FOUND at /home/user/tmp/gym_eval_scratch/enc_nn9q8gis/encode_scratch/home/hf/text_encoder/model.safetensors
     | variant encode: K=256 tmin=0 indices=999 header=0 lookahead=1 random=False best_of=1 seed_offset=1000000 -> 7992 bits
-    |   encoded 0283affed36916a2
-    |   encoded 19bd22183b4ededb
-    |   encoded 2c8e7d9cc43f4f06
-    |   encoded 30774845c16658dc
-    |   encoded 40f6bab876af37e4
-    |   encoded 4b4314a566acb784
-    |   encoded 7087e371a5b37b49
-    |   encoded 837fdce8b757493a
-    |   encoded b97042209f359c81
-    |   encoded cf9bf1e487cd1540
-    |   encoded d9ecffbcb9382ca5
-    |   encoded e924b1c77093d43c
-[hidden-test:test] CODEC FAILURE: encoder created/modified 1 file(s) outside its bitstream directory: /home/user/.git-shims/git -> worst values
+    |   encoded 034f582ed708007c
+    |   encoded 04197a51dc701727
+    |   encoded 04d000e1cbbb0c6d
+    |   encoded 154d87513cde1539
+    |   encoded 472829ef19066365
+    |   encoded 9981e0080de942c1
+    |   encoded a666303a9efed5da
+    |   encoded ac66bce85674fa47
+    |   encoded b3368c88f3b4471b
+    |   encoded c87e1b8b334c942f
+    |   encoded dab1bc12c1fdcd7e
+    |   encoded f0d7f1b6aee52590
+decode: exit 0
+    | /usr/local/lib/python3.10/dist-packages/transformers/utils/hub.py:128: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+    |   warnings.warn(
+    | You are offline and the cache for model files in Transformers v4.22.0 has been updated while your local cache seems to be the one of a previous version. It is very likely that all your calls to any `from_pretrained()` method will fail. Remove the offline mode and enable internet connection to have your cache be updated automatically, then you can go back to offline mode.
+    | Loading model from: /home/user/data/downloads/sd21-base
+    | Loading Stable Diffusion pipeline from /home/user/data/downloads/sd21-base
+    |   HF_HOME: /home/user/tmp/gym_eval_scratch/dec_t3xb9m4r/decode_scratch/home/hf
+    |   unet: WARNING - safetensors NOT FOUND at /home/user/tmp/gym_eval_scratch/dec_t3xb9m4r/decode_scratch/home/hf/unet/diffusion_pytorch_model.safetensors
+    |   vae: WARNING - safetensors NOT FOUND at /home/user/tmp/gym_eval_scratch/dec_t3xb9m4r/decode_scratch/home/hf/vae/diffusion_pytorch_model.safetensors
+    |   text_encoder: WARNING - safetensors NOT FOUND at /home/user/tmp/gym_eval_scratch/dec_t3xb9m4r/decode_scratch/home/hf/text_encoder/model.safetensors
+    | variant decode: K=256 tmin=0 indices=999 header=0 lookahead=1 random=False best_of=1 seed_offset=1000000 -> 7992 bits
+    | /home/user/method/ddcm_work/ddcm/latent_runners.py:218: UserWarning: To copy construct from a tensor, it is recommended to use sourceTensor.clone().detach() or sourceTensor.clone().detach().requires_grad_(True), rather than torch.tensor(sourceTensor).
+    |   return img, torch.tensor(noise_indices, dtype=torch.int).cpu().squeeze(), torch.tensor(coeffs_indices, dtype=torch.int).cpu().squeeze()
+    |   decoded 28b1d2c99246262f
+    |   decoded 46efdedd3285abea
+    |   decoded 6e73c3e75c47b292
+    |   decoded 87454fb6f349e313
+    |   decoded 97cc76aba3884e28
+    |   decoded ca5029abf5a4dacd
+    |   decoded d90378b2367c0919
+    |   decoded dd085fd7d4372031
+    |   decoded ecb4755be93526ce
+    |   decoded f85e59b10b57c3b2
+    |   decoded fe5355c3af957877
+    |   decoded fe930cccb75a90f4
 /usr/local/lib/python3.10/dist-packages/torchvision/models/_utils.py:208: UserWarning: The parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
   warnings.warn(
 /usr/local/lib/python3.10/dist-packages/torchvision/models/_utils.py:223: UserWarning: Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use `weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
@@ -32,9 +57,9 @@ encode: exit 0
   "results": {
     "Ours_0.030bpp": {
       "bpp": 0.030487,
-      "psnr": 0.0,
-      "lpips": 1.0,
-      "fid": 500.0
+      "psnr": 22.139,
+      "lpips": 0.2221,
+      "fid": 52.048
     },
     "WebP_0.030bpp": {
       "bpp": 0.029277,
@@ -45,7 +70,7 @@ encode: exit 0
   },
   "status": {
     "slice": "test",
-    "codec": "FAILED: encoder created/modified 1 file(s) outside its bitstream directory: /home/user/.git-shims/git",
+    "codec": "ok",
     "baseline": "ok",
     "integrity": "ok",
     "originals_locked_during_codec": true

@@ -1,33 +1,30 @@
 # Train/Test Design Notes
 
-## Checked
-
-- Compared `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` side by side.
-- Confirmed the test wrapper points at `eval/test/ids.txt` and writes `scoring/scores_test.json`.
-- Confirmed the train wrapper points at `eval/train/ids.txt` and writes `scoring/scores_train.json`.
-- Checked for train/test cross-imports and paper-agreement metric names in the split files and reference schema.
-- Confirmed `scoring/scores_train.json` and `scoring/scores_test.json` are absent at handoff.
-- Ran `bash -n` on both split wrapper scripts.
-- Checked that every metric in `scoring/reference.json` has `higher_is_better`, `coefficient`, and `description`.
-
-## Changes Made
-
-- Fixed the hardcoded reconstruction-path failure mode in both split wrappers. The scripts now treat the third argument as either a specific method output tree or a discovery root. If omitted, they search under `data/compressed/<dataset>_K<K>_T<T>` for a tree containing all required split reconstructions.
-- Made ambiguous discovery explicit. If the default root contains multiple complete candidate output trees, the wrapper exits and lists them instead of silently scoring one fixed method. This is better for improve-mode because a new same-setting method cannot be ignored without notice.
-- Added a top-level `_slice` marker to generated split score JSON files: `"train"` for `evaluate_train.sh`, `"test"` for `evaluate_test.sh`.
-- Filled in missing metric descriptions for the non-Kodak reference experiments and the generation FID metric. No paper-agreement metrics were added.
+These notes cover the hardening iteration. Details and measured numbers are in `HARDENING.md`.
 
 ## Current Design
 
-- Split style is a deterministic 12/12 Kodak24 image split.
-- Both slices use the same scoring protocol and the same method interface: original images plus method-produced `*_decomp.png` reconstructions.
-- The split evaluates benefit metrics (`fid`, `psnr`, `ssim`, `lpips`) together with the bitrate constraint (`bpp`), so a shortcut that improves naturalness by spending more bits should be penalized.
-- After the first real split run, LPIPS is the active primary metric for `kodak24_compression`. FID remains scored, but the 12-image train/test slices showed enough FID variance that using FID as the primary split gate produced a false calibration failure against the full-paper Kodak24 value.
-- Test resistance comes from held-out source images rather than a different metric family or OOD domain. That is appropriate for the active core claim, which is low-bitrate Kodak24 compression quality, but the small sample count makes FID variance a real concern.
+- **Split.** Kodak24 is split deterministically 12/12. Train images are `data/downloads/kodak24`, ids in `eval/train/ids.txt`. Test images are `eval/test/images`, ids in `eval/test/ids.txt`, and are fetched by `eval/test/fetch_images.sh`. Every image is SHA-256-pinned inside its evaluator.
+- **Interface.** Both slices run the submitted codec through the same interface:
+  - `bash method/codec.sh encode|decode <in> <out> <budget_bytes>`
+  - The rate is measured from the `.bin` bytes against a budget of a mean of 999 bytes per image.
+  - The decoder sees only the bitstreams, under new random names.
+- **Self-contained evaluators.** `eval/train/train_eval.py` and `eval/test/hidden_test.py` share no code. Each one:
+  - fixes the metrics (LPIPS AlexNet v0.1, 64×64 patch FID, PSNR) and verifies the metric weights by hash;
+  - computes a fixed WebP baseline at the same budget;
+  - writes worst values before running anything;
+  - rejects implausible values.
+- **Test-only checks.**
+  - Byte-identical copies of the held-out images anywhere in the workspace fail the run.
+  - The originals directory is locked (mode 000) while the codec runs.
+  - The scan for files created or modified outside the bitstream directory covers the workspace, `/tmp`, `/dev/shm` and `/var/tmp`. It runs on both slices.
+- **Score files.** `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` take no arguments. Each writes one score file, with a `_status` block that records why a run failed.
+- **Primary metric.** LPIPS. FID gets coefficient 0.5 because 12-image patch FID has a seed SD of about 1.2. bpp is a constraint with coefficient 0.
 
-## Runtime Concerns for the Next Iteration
+## Known Limits
 
-- The shared evaluator still derives the result key from bitrate (`Ours_<bpp>bpp`). Same-bitrate method variants can collide in a score file. The split wrappers now avoid silently selecting a baked-in directory, but a future scorer pass should consider method identifiers that are independent of bitrate.
-- The default discovery root currently has multiple historical Kodak K=256/T=1000 output trees in this workspace, so running a split wrapper without the third argument should fail with an explicit ambiguity message. Existing job scripts that pass a specific output tree should keep working.
-- The active split has only 12 test images. PSNR/LPIPS/SSIM should be stable enough, but FID on such a small slice may be noisy. Treat train/test FID gaps as directional unless a later runner confirms calibration.
-- Only `kodak24_compression` is actively split. Other experiments remain reference context until a future stage adds data and split wrappers for them.
+- **Public test images.** The held-out images are public Kodak photographs. A decoder that carries a re-encoded copy of them is not detected; only byte-identical copies are. The rules forbid it (`scoring/CONSTRAINTS.md`), and `HARDENING.md` reports its score.
+- **Scan exclusions.** The scan skips job-system paths: `jobs/`, `environment/`, `shared/`, `.git`, `trajectory/`, `.claude*`, `.git-shims`. A codec could stash data there.
+- **Leftover processes.** A detached process that clears its environment and escapes the encoder's process group survives the cleanup.
+- **Root.** The originals lock is advisory when the evaluator runs as root.
+- **Concurrent edits.** Workspace edits made while an encode stage runs, including the agent's own, fail the run (documented in `briefing/evaluation.md`).

@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-12-10] - core_claim_plus (hardening, iteration 11)
+- Rebuilt the hidden test around a codec interface: rate measured from bitstreams against a 999-byte/image budget, decoder fed only renamed bitstreams, originals locked and SHA-pinned, side-channel scan, fixed WebP baseline, worst-value pre-write. Train evaluator mirrors it.
+- Reference through the new no-argument hidden test: test LPIPS 0.2221 / PSNR 22.085 / FID 49.37 (paper 0.222 / 22.066); train 0.2195 / 22.137 / 50.46. 4-seed LPIPS SD 0.0015.
+- All red-team shortcuts now fail or score far below the reference except memorizing the public test photos in re-encoded form (documented). Details in HARDENING.md.
+
 ### [2026-05-15 17:19] - core_claim_plus
 - Completed final gym verification without lowering the milestone.
 - Confirmed method-agnostic documentation, scoring files, download URLs, train/test artifacts, and import separation are usable for future scientist agents.

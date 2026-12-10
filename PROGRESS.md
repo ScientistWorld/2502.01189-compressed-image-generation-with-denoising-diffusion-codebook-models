@@ -215,3 +215,11 @@ The DDCM algorithm is implemented in `/home/user/method/ddcm_work/`:
 3. Compare against paper's Table 3
 4. If core claim validated, expand to more BPP levels
 5. If time permits, test on CLIC2020 or other datasets
+
+
+## Iteration 11 — hardening (2026-12-10)
+
+- New protocol: `method/codec.sh encode|decode` with a measured byte budget, run by self-contained evaluators (`eval/test/hidden_test.py`, `eval/train/train_eval.py`); see `briefing/evaluation.md`.
+- The reference codec is `method/codec.py` (paper DDCM, SD 2.1-base, T=1000, K=256, Eq. 7 selection, 999 indices x 8 bits).
+- Check harness `redteam/hardening/run_checks.sh`, results in `redteam/hardening/results/` and `redteam/hardening/SUMMARY.md`, report in `HARDENING.md`.
+- Rubric: LPIPS 1.0 (primary), FID 0.5, PSNR 0.5, bpp 0 (hard constraint).
