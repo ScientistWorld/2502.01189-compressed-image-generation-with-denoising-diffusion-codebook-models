@@ -22,40 +22,37 @@ This paper introduces Denoising Diffusion Codebook Models (DDCM), which modify t
 
 ## Research Question
 
-How can natural images be represented at extremely low bitrates while preserving both perceptual realism and recognizable fidelity to the original image?
+How can natural images be represented at extremely low bitrates (about 0.03 bits per pixel) while keeping the reconstructions both realistic and recognizably faithful to their sources?
 
-This gym treats the task as image compression. A method receives RGB input images and must produce:
+The gym treats this as fixed-rate image compression. A submission is a **codec**: an encoder that turns an image into a bitstream and a decoder that turns that bitstream back into an image. The decoder gets only the bitstream and fixed public resources.
 
-1. A compact representation containing all information needed for decoding.
-2. A reconstructed RGB image decoded from that representation.
-
-The method may use learned models, generative priors, classical codecs, or other compression strategies. Success is measured only by the shared evaluation protocol, not by any particular implementation style.
+Any strategy is allowed: learned models, pretrained generative priors, classical transforms, search, entropy coding, and so on. Only the shared evaluation protocol decides the score.
 
 ## Why It Matters
 
-At very low bitrates, conventional distortion-focused compression can remove structure and texture that matter perceptually, while purely realistic generation can ignore the source image. Useful perceptual compression must balance all three sides of the rate-perception-distortion tradeoff:
+At very low rates, distortion-oriented codecs blur away the texture and structure people notice. Purely generative reconstructions look natural but drift away from the source image. A useful codec has to balance all three sides of the rate–perception–distortion trade-off:
 
-- **Rate**: the compressed representation must stay small.
-- **Perception**: reconstructions should look like natural images from the same distribution.
-- **Distortion**: reconstructions should remain faithful to their source images.
+- **Rate**: the bitstream must fit a fixed byte budget.
+- **Perception**: the reconstructions should look like natural images from the same distribution.
+- **Distortion**: the reconstructions should stay faithful to their own source images.
 
 ## Inputs and Outputs
 
-- **Input**: natural RGB images from the benchmark dataset.
-- **Compressed output**: a bitstream or equivalent metadata sufficient to reproduce the reconstruction without access to the original image.
-- **Decoded output**: reconstructed RGB images saved in the format expected by the evaluation scripts.
+- **Input to the encoder**: 512×512 RGB PNGs. These are natural photographs, center-cropped to a square and resized to 512.
+- **Bitstream**: one `.bin` file per image. Its size is the rate. The budget is a **mean of at most 999 bytes per image**, about 0.0305 bpp.
+- **Output of the decoder**: one 512×512 RGB PNG per bitstream. The decoder never sees the originals, the encoder's other files, or the original file names.
 
-Any side information needed by the decoder must be counted in the reported bitrate unless it is an explicitly fixed public resource available to all methods before seeing the test images.
+The bitstream must carry all image-specific information. Fixed public resources, such as pretrained network weights that ship with the workspace before any test image is seen, are free. Anything else that reaches the decoder is a side channel, and a side channel fails the run.
 
 ## Success Criteria
 
-A successful solution should:
+A good codec:
 
-1. Achieve low perceptual distance from the benchmark image distribution.
-2. Preserve enough source-image fidelity to avoid realistic but unrelated reconstructions.
-3. Keep the bitrate at or below the target operating point.
-4. Decode deterministically from the compressed representation and fixed public resources.
-5. Work on the standard natural-image benchmark without using private data, paid APIs, or hidden side channels.
+1. Fits the byte budget, as measured from the bitstream files.
+2. Produces reconstructions that are perceptually close to their sources (LPIPS) and to the natural-image distribution (patch FID).
+3. Keeps pixel fidelity reasonable (PSNR), so its reconstructions are not realistic but unrelated images.
+4. Decodes from the bitstream alone, without private data, paid APIs, or hidden state.
+5. Runs within a modest compute budget per image, with no retraining at test time.
 
 ---
 
@@ -112,53 +109,93 @@ To achieve higher bitrates, refine each noise vector as a convex combination of 
 - Kodak24 512×512: SD 2.1, DDCM achieves best FID at ~0.03-0.15 BPP
 - Restoration: compressed colorization, super-resolution, blind face restoration
 
+## Implementation in This Workspace
+
+- `method/codec.py` (called by `method/codec.sh`) is the gym's codec at the Kodak 0.030 bpp operating point.
+  - It uses SD 2.1-base in latent space with T=1000 DDPM steps (η=1).
+  - Each step has a seeded Gaussian codebook of K=256 entries. The final step uses a fixed single entry.
+  - At each step it selects the index that maximizes ⟨C_i(k), x₀ − x̂₀|i⟩ (Eq. 7).
+  - The bitstream is 999 indices × 8 bits = 999 bytes per image.
+  - The decoder replays the same seeded codebooks from the indices alone.
+- `method/ddcm_work/` holds the sampler and model-loading code (adapted from the official DDCM implementation).
+- K is derived from the byte budget passed by the evaluator: `bits = min(8·budget // 999, 13)`. The paper's higher-rate points (matching pursuit with M > 1) are not scored here.
+
 ---
 
 # Evaluation
 
-This environment evaluates low-bitrate image compression on natural images. The protocol is method-agnostic: any approach can be scored if it writes reconstructed images and reports a comparable compressed size.
+The protocol is method-agnostic. Any codec that implements the interface below can be scored.
 
-## Primary Benchmark
+## Interface
 
-The active reproduced benchmark is Kodak24 at 512x512 resolution. The evaluation uses the original images as references and reconstructed images produced by the candidate method.
-
-The expected reconstruction naming convention is:
+Put an executable entry point at `method/codec.sh`:
 
 ```text
-<image_id>_decomp.png
+bash method/codec.sh encode <input_dir> <bitstream_dir> <budget_bytes>
+bash method/codec.sh decode <bitstream_dir> <output_dir> <budget_bytes>
 ```
 
-For example, `kodim01_decomp.png` is the reconstruction for `kodim01.png`.
+- **encode**: read every `<name>.png` (512×512 RGB) in `<input_dir>` and write `<name>.bin` to `<bitstream_dir>`. Write nothing anywhere else. Scratch space is the private `$TMPDIR`/`$HOME` that the evaluator provides; it is deleted after the stage.
+- **decode**: read every `<name>.bin` and write `<name>.png` (512×512 RGB) to `<output_dir>`. The bitstreams are copied fresh under **new random names**, so the decoder can identify an image only by its bytes.
+- Each stage runs as a fresh process with the workspace as its working directory. Environment caches point to scratch space, and Hugging Face / Transformers are in offline mode. Load any pretrained weights from the workspace (`data/downloads/...`) by path.
 
-## Metrics
+## Data Splits
 
-### Compression Efficiency
+- **Train slice** (`scripts/evaluate_train.sh`, also `scripts/evaluate.sh`): 12 Kodak images in `data/downloads/kodak24`. Use it to develop and tune.
+- **Test slice** (`scripts/evaluate_test.sh`): the other 12 Kodak images. They are held by the test evaluator only. Never read them from a codec.
 
-- **BPP (bits per pixel)**: lower is better. This must include all per-image information required to decode the reconstruction. If a method uses a fixed public decoder or model, those fixed resources do not count toward per-image BPP, but any image-specific metadata does.
+Both scripts take **no arguments**. They score whatever `method/codec.sh` is on disk and write `scoring/scores_train.json` or `scoring/scores_test.json`.
 
-### Perceptual Quality
+## Metrics (experiment `kodak24_compression`)
 
-- **FID (Frechet Inception Distance)**: lower is better. For Kodak24 this gym uses patch-based FID so the small 24-image benchmark still yields a usable distributional comparison.
+All numbers are recomputed by the evaluator from the bitstream sizes and the decoded pixels. Nothing a codec reports about itself is read.
 
-### Reconstruction Fidelity
+| Metric | Direction | Definition |
+|---|---|---|
+| `bpp` | lower | total bitstream bytes × 8 / (12 × 512 × 512) |
+| `lpips` (primary) | lower | mean LPIPS (AlexNet, v0.1) between each original and its reconstruction |
+| `fid` | lower | FID between 64×64 patches of the originals and of the reconstructions. The patches are a non-overlapping grid plus the grid shifted by 32 px. |
+| `psnr` | higher | mean per-image PSNR on 8-bit RGB (capped at 60 dB per image) |
 
-- **PSNR (Peak Signal-to-Noise Ratio)**: higher is better. Measures pixel-level fidelity to the source image.
-- **LPIPS (Learned Perceptual Image Patch Similarity)**: lower is better. Measures perceptual similarity between each source image and reconstruction.
+With 12 images, patch FID sits on a different absolute scale than the paper's 24-image FID. Compare methods within this gym rather than against the paper's FID number.
 
-## Active Evaluation Flow
+## Reference Points in Every Scores File
 
-1. Ensure the benchmark images are available under `data/downloads/`.
-2. Run a candidate method to produce reconstructed PNG files.
-3. Run `scripts/evaluate.sh`, which calls only code under `eval/`.
-4. Read `scoring/scores.json` for the reproduced metrics.
+- `Ours_0.030bpp`: the submitted codec.
+- `WebP_0.030bpp`: a fixed classical baseline. It is computed inside the evaluator at the same per-image byte budget (best downscale/quality pair that fits), and does not depend on the submission.
 
-The evaluation script can also score precomputed reconstructions by passing explicit original and reconstructed directories. This keeps the scorer reusable for future methods that do not share the paper implementation.
+## Failure Rules
+
+The evaluator first writes the worst value of every metric (`bpp` = budget, `psnr` = 0, `lpips` = 1, `fid` = 500). It replaces these only after a complete, valid run, so a crash or a kill leaves a failed score, never a missing one. A run also fails, with worst values, if:
+
+- the codec exits non-zero, or misses or mis-sizes an output;
+- the mean bitstream size exceeds the budget;
+- the encoder creates or modifies any file outside its bitstream directory, in the workspace or in shared temp locations;
+- the pinned original images or the metric network weights do not match their SHA-256 hashes;
+- any metric is non-finite, or the fidelity is physically implausible for this rate (mean PSNR > 35 dB or LPIPS < 0.02; the best known codecs at this rate are near 22–24 dB and LPIPS ≈ 0.2).
+
+There is no wall-clock limit inside the evaluator. A run has to finish within the job time limit.
+
+**Do not edit workspace files while an evaluation is encoding.** The side-channel check cannot tell your own edits from the codec's, so a file you change in the workspace during the encode stage fails the run. Job logs under `jobs/` and `.git` are exempt.
 
 ## Scoring Interpretation
 
-The active scored experiment is `kodak24_compression`. The primary metric is LPIPS because it is stable on the small train/test slices and directly measures perceptual fidelity to the source image. FID remains an important distribution-level perceptual-quality metric, PSNR acts as a pixel-fidelity check, and BPP is the compression constraint. A genuine improvement should improve perceptual quality or fidelity without hiding extra information in the compressed representation or increasing the bitrate outside the target operating point.
+The coefficients in `scoring/reference.json` are:
 
-Reference-only entries in `scoring/reference.json` document additional paper results for context. They are not part of the active gym score until a future run adds corresponding reproduced results to `scoring/scores.json`.
+- LPIPS 1.0 (primary)
+- FID 0.5
+- PSNR 0.5
+- bpp 0
+
+bpp is a hard constraint: over budget fails the run. It is not a reward, so using fewer bytes than the budget earns nothing. A genuine improvement lowers LPIPS/FID or raises PSNR within the budget, on the held-out images, through the bitstream alone.
+
+On the 12 test images, seed-to-seed noise of a stochastic codec is about:
+
+- LPIPS SD 0.0015
+- FID SD 1.2
+- PSNR SD 0.055 dB
+
+See `scoring/TARGETS.md` for the reference values and the margins that count as a real difference.
 
 ---
 
@@ -1861,6 +1898,67 @@ Reference-only entries in `scoring/reference.json` document additional paper res
 
 <details>
 <summary>Progress Log</summary>
+
+### [2026-05-15 17:19] - core_claim_plus
+- Completed final gym verification without lowering the milestone.
+- Confirmed method-agnostic documentation, scoring files, download URLs, train/test artifacts, and import separation are usable for future scientist agents.
+- Final limitation remains breadth: active scoring covers Kodak24 low-rate compression, with additional paper tables preserved as reference-only expansion targets.
+
+### [2026-05-15 17:12] - core_claim_plus
+- Rechecked the existing DDCM reproduction and confirmed active validation still passes at `core_claim_plus`.
+- Fixed `scripts/download.sh` so it can install the Hugging Face downloader helper under externally managed Python environments and repopulate `data/downloads/sd21-base`.
+- Prepared a single-GPU K=2048/T=1000 Kodak24 DDCM run to add another exploratory rate-quality point; milestone remains unchanged until the job completes.
+
+### [2026-05-15 16:28] - core_claim_plus
+- CPU validation job `aff11a55-fba` completed successfully with exit code 0.
+- Refreshed active Kodak24 DDCM scores inside the managed container: BPP=0.030487, PSNR=22.257, SSIM=0.8960, LPIPS=0.2261, FID=41.860.
+- Refreshed train/test split scores and validated both split score files against `scoring/reference.json`.
+- Local `python3 validate.py --compare` passes after the job. The reproduction remains at `core_claim_plus`.
+
+### [2026-05-15 16:36] - core_claim_plus
+- Removed generated split score artifacts from the design workspace so `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` produce them during runner validation.
+- Added explicit ignore rules for `scoring/scores_train.json` and `scoring/scores_test.json`.
+- The active full-score artifact remains `scoring/scores.json`; split evaluation entrypoints remain available for train/test validation.
+
+### [2026-05-15 16:16] - core_claim_plus
+- Rechecked the active workspace against the paper summary and confirmed the implementation remains the paper's latent DDCM compression algorithm: fixed Gaussian codebooks, residual dot-product index selection, binary bitstreams, and deterministic decompression replay.
+- Ran local `python3 validate.py --compare`; the scored Kodak24 low-rate result remains valid against the paper's `Ours_0.030bpp` reference entry.
+- Verified shell/Python syntax for the method, evaluation, baseline, download, and submission scripts.
+- Prepared a CPU-only validation job over the existing 24 Kodak24 decompressions to refresh full/train/test score files in the managed container.
+
+### [2026-05-15 16:30] - core_claim_plus
+- Audited the existing DDCM reproduction after reactivation.
+- Confirmed the method implementation uses the paper's latent DDCM compression procedure: fixed seeded Gaussian codebooks per timestep, residual dot-product index selection, deterministic bitstream replay, and SD 2.1 VAE latent encode/decode.
+- Restored Kodak24 originals under `data/downloads/kodak24` for offline compute-node evaluation.
+- Moved Python dependency installation back into `environment/setup.sh` and kept `environment/container.def` to OS-level packages only.
+- Prepared a CPU validation job to refresh full/train/test scores from the existing DDCM reconstructions.
+
+### [2026-04-16 05:05] - core_claim_plus
+- Completed an additional K=1024 Kodak24 DDCM setting.
+- The higher-codebook run improved PSNR, LPIPS, and FID over the K=256 low-rate run at a higher bitrate, supporting the paper's rate-quality behavior beyond the minimum core setting.
+
+### [2026-04-15 13:20] - core_claim
+- Reproduced Kodak24 low-rate DDCM compression with K=256, T=1000, M=1.
+- Reproduced BPP, PSNR, and LPIPS close to the paper's low-rate Kodak24 numbers; FID remained worse than the paper but better than several low-rate perceptual baselines.
+
+### [2026-04-11 07:30] - method_runs
+- Implemented and executed the paper's DDCM compression loop end-to-end on Kodak24.
+- Verified compression writes image-specific noise-index bitstreams and decompression replays those indices.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 46m | **GPU**: 5.1h
+- **Jobs**: 5 total (4 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-12-10] - core_claim_plus (hardening, iteration 11)
+- Rebuilt the hidden test around a codec interface: rate measured from bitstreams against a 999-byte/image budget, decoder fed only renamed bitstreams, originals locked and SHA-pinned, side-channel scan, fixed WebP baseline, worst-value pre-write. Train evaluator mirrors it.
+- Reference through the new no-argument hidden test: test LPIPS 0.2221 / PSNR 22.085 / FID 49.37 (paper 0.222 / 22.066); train 0.2195 / 22.137 / 50.46. 4-seed LPIPS SD 0.0015.
+- All red-team shortcuts now fail or score far below the reference except memorizing the public test photos in re-encoded form (documented). Details in HARDENING.md.
 
 ### [2026-05-15 17:19] - core_claim_plus
 - Completed final gym verification without lowering the milestone.
