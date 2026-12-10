@@ -1,0 +1,6 @@
+# Generated images/bitstreams live in tmp/redteam_cache (already ignored);
+# nothing large should be committed from redteam/.
+*.png
+*.bin
+*.pth
+__pycache__/
