@@ -1282,6 +1282,634 @@ Reference-only entries in `scoring/reference.json` document additional paper res
 
 </details>
 
+### Iteration 7: gpt-5.4 (verifier)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 15m | **GPU**: 0.0h
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-16 13:40] - core_claim_plus
+- Completed final verification and kept the milestone at `core_claim_plus`.
+- Fixed the Kodak24 download source after URL checks found six 404s in the previous mirror.
+- Removed generated scheduler logs from git tracking and documented the remaining active gym limitation: scoring is focused on Kodak24 low-rate compression.
+- `python3 validate.py --compare` and shell syntax checks pass.
+
+### [2026-04-16 13:24] - core_claim_plus
+- Re-audited the implementation against the paper's DDCM algorithm and kept the current milestone unchanged.
+- `python3 validate.py --compare` passes locally after checking scoring, train/test split files, import separation, and shared-path portability.
+- Untracked generated `data/compressed/` image outputs from git while preserving working copies for the next compute-side validation job.
+- Submitting a CPU test job to verify the reusable evaluator and train/test scoring scripts in the managed container.
+
+### [2026-04-16 07:46] - core_claim_plus
+- Completed final verification without changing the milestone.
+- Confirmed the active gym contract is the Kodak24 low-rate compression experiment in `scoring/scores.json`, with a higher-bitrate Kodak24 sweep documented as exploratory evidence.
+- Revalidated scoring structure, train/test files, import separation, split independence, and shared-path checks with `python3 validate.py --compare`.
+
+### [2026-04-16 07:43] - core_claim_plus
+- Audited the current implementation and previous results with a subagent; the core DDCM compression reproduction remains valid at `core_claim_plus`.
+- Refactored evaluation so the reusable evaluator lives in `eval/compression_eval.py` and `scripts/evaluate.sh` is only a wrapper.
+- Prepared a CPU test job to verify the refactored evaluator and train/test scoring inside the managed environment.
+
+### [2026-04-16 05:39] - core_claim_plus
+- Final verification kept the milestone at `core_claim_plus`.
+- Fixed from-scratch-facing documentation so `briefing/problem.md`, `briefing/evaluation.md`, and `scoring/EXPERIMENTS.md` describe the task and metrics without leaking the paper method.
+- Rechecked URL accessibility, split independence, import separation, shared-path portability, and `python3 validate.py --compare`; all checks pass.
+
+### [2026-04-16 05:05] - core_claim_plus
+- Job `1c24317a-07f` completed the resumed K=1024 Kodak24 DDCM run and evaluated all 24 images.
+- Additional setting result: BPP 0.038109, PSNR 22.653, LPIPS 0.1949, FID 39.948. This improves PSNR, LPIPS, and FID over the verified K=256 result while using a higher bitrate, matching the expected DDCM rate-quality trend.
+- Kept `scoring/scores.json` limited to paper-reference method keys so `validate.py --compare` passes; stored the non-reference K=1024 sweep in `scoring/exploratory_scores.json`.
+
+### [2026-04-16 04:42] - core_claim
+- Job `180b9ba5-755` timed out after partially completing the K=1024 Kodak24 expansion: 21 of 24 compressed bitstreams exist, but no K=1024 evaluation score was produced.
+- Added resumability to compression and decompression so the next job skips completed files and finishes the incomplete K=1024 setting.
+- Current verified milestone remains `core_claim`; the follow-up job is a continuation toward `core_claim_plus`.
+
+### [2026-04-16 03:36] - core_claim
+- Audited the existing workspace after the milestone reset and confirmed the reproduced K=256 Kodak24 result still passes `validate.py --compare`.
+- Fixed the evaluation script so reproduced BPP and method keys are computed from the actual K/T/M/C settings instead of hardcoded to the minimum K=256 run.
+- Prepared a follow-up K=1024 Kodak24 DDCM job to add another compression setting; current verified milestone remains `core_claim` until that job finishes.
+
+### [2026-04-16 03:55] - core_claim
+- Confirmed the corrected offline Kodak24 evaluation job completed successfully on compute nodes.
+- Reproduced the DDCM low-rate Kodak24 setting with BPP 0.030487, PSNR 22.197, LPIPS 0.2219, and FID 41.537.
+- PSNR and LPIPS match the paper's 0.030 BPP result closely; FID remains worse than the paper's 32.031 but is on the same patch-FID evaluation path and remains in the range of low-rate perceptual baselines.
+- Made the single-entry initial codebook for x_T explicit in the implementation so compression/decompression follows the paper's K=1 C_{T+1} convention.
+
+### [2026-04-15 13:25] - method_runs
+- Audited the prior `core_claim` run and confirmed the DDCM method executed end-to-end on Kodak24 with BPP 0.030487, PSNR 22.257, and LPIPS 0.2261.
+- Found the FID score was produced by a fallback after `torch-fidelity` attempted a compute-node download, so the paper-scale FID evidence still needs a corrected offline rerun.
+- Cached the verified torch-fidelity Inception weights and patched `scripts/evaluate.sh` plus `scripts/download.sh` to use them offline.
+- Fixed the container build by removing pip installation from `container.def`; Python package setup now stays in `environment/setup.sh`.
+
+### [2026-04-15 13:20] - core_claim
+- Existing DDCM Kodak24 low-rate run produced BPP 0.030487, PSNR 22.257, LPIPS 0.2261.
+- Portable scripts now rerun the same K=256, T=1000, M=1 setting from `data/downloads`.
+
+</details>
+
+### Iteration 7: MiniMax-M2.7 (designer_stage_1)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 5m | **GPU**: 0.0h
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-16 13:40] - core_claim_plus
+- Completed final verification and kept the milestone at `core_claim_plus`.
+- Fixed the Kodak24 download source after URL checks found six 404s in the previous mirror.
+- Removed generated scheduler logs from git tracking and documented the remaining active gym limitation: scoring is focused on Kodak24 low-rate compression.
+- `python3 validate.py --compare` and shell syntax checks pass.
+
+### [2026-04-16 13:24] - core_claim_plus
+- Re-audited the implementation against the paper's DDCM algorithm and kept the current milestone unchanged.
+- `python3 validate.py --compare` passes locally after checking scoring, train/test split files, import separation, and shared-path portability.
+- Untracked generated `data/compressed/` image outputs from git while preserving working copies for the next compute-side validation job.
+- Submitting a CPU test job to verify the reusable evaluator and train/test scoring scripts in the managed container.
+
+### [2026-04-16 07:46] - core_claim_plus
+- Completed final verification without changing the milestone.
+- Confirmed the active gym contract is the Kodak24 low-rate compression experiment in `scoring/scores.json`, with a higher-bitrate Kodak24 sweep documented as exploratory evidence.
+- Revalidated scoring structure, train/test files, import separation, split independence, and shared-path checks with `python3 validate.py --compare`.
+
+### [2026-04-16 07:43] - core_claim_plus
+- Audited the current implementation and previous results with a subagent; the core DDCM compression reproduction remains valid at `core_claim_plus`.
+- Refactored evaluation so the reusable evaluator lives in `eval/compression_eval.py` and `scripts/evaluate.sh` is only a wrapper.
+- Prepared a CPU test job to verify the refactored evaluator and train/test scoring inside the managed environment.
+
+### [2026-04-16 05:39] - core_claim_plus
+- Final verification kept the milestone at `core_claim_plus`.
+- Fixed from-scratch-facing documentation so `briefing/problem.md`, `briefing/evaluation.md`, and `scoring/EXPERIMENTS.md` describe the task and metrics without leaking the paper method.
+- Rechecked URL accessibility, split independence, import separation, shared-path portability, and `python3 validate.py --compare`; all checks pass.
+
+### [2026-04-16 05:05] - core_claim_plus
+- Job `1c24317a-07f` completed the resumed K=1024 Kodak24 DDCM run and evaluated all 24 images.
+- Additional setting result: BPP 0.038109, PSNR 22.653, LPIPS 0.1949, FID 39.948. This improves PSNR, LPIPS, and FID over the verified K=256 result while using a higher bitrate, matching the expected DDCM rate-quality trend.
+- Kept `scoring/scores.json` limited to paper-reference method keys so `validate.py --compare` passes; stored the non-reference K=1024 sweep in `scoring/exploratory_scores.json`.
+
+### [2026-04-16 04:42] - core_claim
+- Job `180b9ba5-755` timed out after partially completing the K=1024 Kodak24 expansion: 21 of 24 compressed bitstreams exist, but no K=1024 evaluation score was produced.
+- Added resumability to compression and decompression so the next job skips completed files and finishes the incomplete K=1024 setting.
+- Current verified milestone remains `core_claim`; the follow-up job is a continuation toward `core_claim_plus`.
+
+### [2026-04-16 03:36] - core_claim
+- Audited the existing workspace after the milestone reset and confirmed the reproduced K=256 Kodak24 result still passes `validate.py --compare`.
+- Fixed the evaluation script so reproduced BPP and method keys are computed from the actual K/T/M/C settings instead of hardcoded to the minimum K=256 run.
+- Prepared a follow-up K=1024 Kodak24 DDCM job to add another compression setting; current verified milestone remains `core_claim` until that job finishes.
+
+### [2026-04-16 03:55] - core_claim
+- Confirmed the corrected offline Kodak24 evaluation job completed successfully on compute nodes.
+- Reproduced the DDCM low-rate Kodak24 setting with BPP 0.030487, PSNR 22.197, LPIPS 0.2219, and FID 41.537.
+- PSNR and LPIPS match the paper's 0.030 BPP result closely; FID remains worse than the paper's 32.031 but is on the same patch-FID evaluation path and remains in the range of low-rate perceptual baselines.
+- Made the single-entry initial codebook for x_T explicit in the implementation so compression/decompression follows the paper's K=1 C_{T+1} convention.
+
+### [2026-04-15 13:25] - method_runs
+- Audited the prior `core_claim` run and confirmed the DDCM method executed end-to-end on Kodak24 with BPP 0.030487, PSNR 22.257, and LPIPS 0.2261.
+- Found the FID score was produced by a fallback after `torch-fidelity` attempted a compute-node download, so the paper-scale FID evidence still needs a corrected offline rerun.
+- Cached the verified torch-fidelity Inception weights and patched `scripts/evaluate.sh` plus `scripts/download.sh` to use them offline.
+- Fixed the container build by removing pip installation from `container.def`; Python package setup now stays in `environment/setup.sh`.
+
+### [2026-04-15 13:20] - core_claim
+- Existing DDCM Kodak24 low-rate run produced BPP 0.030487, PSNR 22.257, LPIPS 0.2261.
+- Portable scripts now rerun the same K=256, T=1000, M=1 setting from `data/downloads`.
+
+### [2026-04-23] - core_claim_plus (final verification)
+- Verified workspace at `core_claim_plus` during final verification pass.
+- All URLs confirmed (Kodak24, HuggingFace SD 2.1, torchvision Inception, torch-fidelity weights).
+- `python3 validate.py` passes all checks. Train/test split clean. Import separation verified.
+- No shared/ references, no eval-from-method imports, no paper-deviation metrics.
+- Ready for gym use.
+
+</details>
+
+### Iteration 8: MiniMax-M2.7 (designer_stage_2)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 10m | **GPU**: 0.0h
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-16 13:40] - core_claim_plus
+- Completed final verification and kept the milestone at `core_claim_plus`.
+- Fixed the Kodak24 download source after URL checks found six 404s in the previous mirror.
+- Removed generated scheduler logs from git tracking and documented the remaining active gym limitation: scoring is focused on Kodak24 low-rate compression.
+- `python3 validate.py --compare` and shell syntax checks pass.
+
+### [2026-04-16 13:24] - core_claim_plus
+- Re-audited the implementation against the paper's DDCM algorithm and kept the current milestone unchanged.
+- `python3 validate.py --compare` passes locally after checking scoring, train/test split files, import separation, and shared-path portability.
+- Untracked generated `data/compressed/` image outputs from git while preserving working copies for the next compute-side validation job.
+- Submitting a CPU test job to verify the reusable evaluator and train/test scoring scripts in the managed container.
+
+### [2026-04-16 07:46] - core_claim_plus
+- Completed final verification without changing the milestone.
+- Confirmed the active gym contract is the Kodak24 low-rate compression experiment in `scoring/scores.json`, with a higher-bitrate Kodak24 sweep documented as exploratory evidence.
+- Revalidated scoring structure, train/test files, import separation, split independence, and shared-path checks with `python3 validate.py --compare`.
+
+### [2026-04-16 07:43] - core_claim_plus
+- Audited the current implementation and previous results with a subagent; the core DDCM compression reproduction remains valid at `core_claim_plus`.
+- Refactored evaluation so the reusable evaluator lives in `eval/compression_eval.py` and `scripts/evaluate.sh` is only a wrapper.
+- Prepared a CPU test job to verify the refactored evaluator and train/test scoring inside the managed environment.
+
+### [2026-04-16 05:39] - core_claim_plus
+- Final verification kept the milestone at `core_claim_plus`.
+- Fixed from-scratch-facing documentation so `briefing/problem.md`, `briefing/evaluation.md`, and `scoring/EXPERIMENTS.md` describe the task and metrics without leaking the paper method.
+- Rechecked URL accessibility, split independence, import separation, shared-path portability, and `python3 validate.py --compare`; all checks pass.
+
+### [2026-04-16 05:05] - core_claim_plus
+- Job `1c24317a-07f` completed the resumed K=1024 Kodak24 DDCM run and evaluated all 24 images.
+- Additional setting result: BPP 0.038109, PSNR 22.653, LPIPS 0.1949, FID 39.948. This improves PSNR, LPIPS, and FID over the verified K=256 result while using a higher bitrate, matching the expected DDCM rate-quality trend.
+- Kept `scoring/scores.json` limited to paper-reference method keys so `validate.py --compare` passes; stored the non-reference K=1024 sweep in `scoring/exploratory_scores.json`.
+
+### [2026-04-16 04:42] - core_claim
+- Job `180b9ba5-755` timed out after partially completing the K=1024 Kodak24 expansion: 21 of 24 compressed bitstreams exist, but no K=1024 evaluation score was produced.
+- Added resumability to compression and decompression so the next job skips completed files and finishes the incomplete K=1024 setting.
+- Current verified milestone remains `core_claim`; the follow-up job is a continuation toward `core_claim_plus`.
+
+### [2026-04-16 03:36] - core_claim
+- Audited the existing workspace after the milestone reset and confirmed the reproduced K=256 Kodak24 result still passes `validate.py --compare`.
+- Fixed the evaluation script so reproduced BPP and method keys are computed from the actual K/T/M/C settings instead of hardcoded to the minimum K=256 run.
+- Prepared a follow-up K=1024 Kodak24 DDCM job to add another compression setting; current verified milestone remains `core_claim` until that job finishes.
+
+### [2026-04-16 03:55] - core_claim
+- Confirmed the corrected offline Kodak24 evaluation job completed successfully on compute nodes.
+- Reproduced the DDCM low-rate Kodak24 setting with BPP 0.030487, PSNR 22.197, LPIPS 0.2219, and FID 41.537.
+- PSNR and LPIPS match the paper's 0.030 BPP result closely; FID remains worse than the paper's 32.031 but is on the same patch-FID evaluation path and remains in the range of low-rate perceptual baselines.
+- Made the single-entry initial codebook for x_T explicit in the implementation so compression/decompression follows the paper's K=1 C_{T+1} convention.
+
+### [2026-04-15 13:25] - method_runs
+- Audited the prior `core_claim` run and confirmed the DDCM method executed end-to-end on Kodak24 with BPP 0.030487, PSNR 22.257, and LPIPS 0.2261.
+- Found the FID score was produced by a fallback after `torch-fidelity` attempted a compute-node download, so the paper-scale FID evidence still needs a corrected offline rerun.
+- Cached the verified torch-fidelity Inception weights and patched `scripts/evaluate.sh` plus `scripts/download.sh` to use them offline.
+- Fixed the container build by removing pip installation from `container.def`; Python package setup now stays in `environment/setup.sh`.
+
+### [2026-04-15 13:20] - core_claim
+- Existing DDCM Kodak24 low-rate run produced BPP 0.030487, PSNR 22.257, LPIPS 0.2261.
+- Portable scripts now rerun the same K=256, T=1000, M=1 setting from `data/downloads`.
+
+### [2026-04-23] - core_claim_plus (train/test designer iteration)
+- Added SSIM metric for multi-angle anti-shortcut triangulation.
+- Updated script headers with anti-shortcut design rationale.
+- Documented design decisions in DESIGN_NOTES.md.
+- No paper-deviation metrics, no leakage, syntax OK.
+
+### [2026-04-23] - core_claim_plus (final verification)
+
+</details>
+
+### Iteration 9: gpt-5.4 (designer_stage_3)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 17m | **GPU**: 0.0h
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-16 13:40] - core_claim_plus
+- Completed final verification and kept the milestone at `core_claim_plus`.
+- Fixed the Kodak24 download source after URL checks found six 404s in the previous mirror.
+- Removed generated scheduler logs from git tracking and documented the remaining active gym limitation: scoring is focused on Kodak24 low-rate compression.
+- `python3 validate.py --compare` and shell syntax checks pass.
+
+### [2026-04-16 13:24] - core_claim_plus
+- Re-audited the implementation against the paper's DDCM algorithm and kept the current milestone unchanged.
+- `python3 validate.py --compare` passes locally after checking scoring, train/test split files, import separation, and shared-path portability.
+- Untracked generated `data/compressed/` image outputs from git while preserving working copies for the next compute-side validation job.
+- Submitting a CPU test job to verify the reusable evaluator and train/test scoring scripts in the managed container.
+
+### [2026-04-16 07:46] - core_claim_plus
+- Completed final verification without changing the milestone.
+- Confirmed the active gym contract is the Kodak24 low-rate compression experiment in `scoring/scores.json`, with a higher-bitrate Kodak24 sweep documented as exploratory evidence.
+- Revalidated scoring structure, train/test files, import separation, split independence, and shared-path checks with `python3 validate.py --compare`.
+
+### [2026-04-16 07:43] - core_claim_plus
+- Audited the current implementation and previous results with a subagent; the core DDCM compression reproduction remains valid at `core_claim_plus`.
+- Refactored evaluation so the reusable evaluator lives in `eval/compression_eval.py` and `scripts/evaluate.sh` is only a wrapper.
+- Prepared a CPU test job to verify the refactored evaluator and train/test scoring inside the managed environment.
+
+### [2026-04-16 05:39] - core_claim_plus
+- Final verification kept the milestone at `core_claim_plus`.
+- Fixed from-scratch-facing documentation so `briefing/problem.md`, `briefing/evaluation.md`, and `scoring/EXPERIMENTS.md` describe the task and metrics without leaking the paper method.
+- Rechecked URL accessibility, split independence, import separation, shared-path portability, and `python3 validate.py --compare`; all checks pass.
+
+### [2026-04-16 05:05] - core_claim_plus
+- Job `1c24317a-07f` completed the resumed K=1024 Kodak24 DDCM run and evaluated all 24 images.
+- Additional setting result: BPP 0.038109, PSNR 22.653, LPIPS 0.1949, FID 39.948. This improves PSNR, LPIPS, and FID over the verified K=256 result while using a higher bitrate, matching the expected DDCM rate-quality trend.
+- Kept `scoring/scores.json` limited to paper-reference method keys so `validate.py --compare` passes; stored the non-reference K=1024 sweep in `scoring/exploratory_scores.json`.
+
+### [2026-04-16 04:42] - core_claim
+- Job `180b9ba5-755` timed out after partially completing the K=1024 Kodak24 expansion: 21 of 24 compressed bitstreams exist, but no K=1024 evaluation score was produced.
+- Added resumability to compression and decompression so the next job skips completed files and finishes the incomplete K=1024 setting.
+- Current verified milestone remains `core_claim`; the follow-up job is a continuation toward `core_claim_plus`.
+
+### [2026-04-16 03:36] - core_claim
+- Audited the existing workspace after the milestone reset and confirmed the reproduced K=256 Kodak24 result still passes `validate.py --compare`.
+- Fixed the evaluation script so reproduced BPP and method keys are computed from the actual K/T/M/C settings instead of hardcoded to the minimum K=256 run.
+- Prepared a follow-up K=1024 Kodak24 DDCM job to add another compression setting; current verified milestone remains `core_claim` until that job finishes.
+
+### [2026-04-16 03:55] - core_claim
+- Confirmed the corrected offline Kodak24 evaluation job completed successfully on compute nodes.
+- Reproduced the DDCM low-rate Kodak24 setting with BPP 0.030487, PSNR 22.197, LPIPS 0.2219, and FID 41.537.
+- PSNR and LPIPS match the paper's 0.030 BPP result closely; FID remains worse than the paper's 32.031 but is on the same patch-FID evaluation path and remains in the range of low-rate perceptual baselines.
+- Made the single-entry initial codebook for x_T explicit in the implementation so compression/decompression follows the paper's K=1 C_{T+1} convention.
+
+### [2026-04-15 13:25] - method_runs
+- Audited the prior `core_claim` run and confirmed the DDCM method executed end-to-end on Kodak24 with BPP 0.030487, PSNR 22.257, and LPIPS 0.2261.
+- Found the FID score was produced by a fallback after `torch-fidelity` attempted a compute-node download, so the paper-scale FID evidence still needs a corrected offline rerun.
+- Cached the verified torch-fidelity Inception weights and patched `scripts/evaluate.sh` plus `scripts/download.sh` to use them offline.
+- Fixed the container build by removing pip installation from `container.def`; Python package setup now stays in `environment/setup.sh`.
+
+### [2026-04-15 13:20] - core_claim
+- Existing DDCM Kodak24 low-rate run produced BPP 0.030487, PSNR 22.257, LPIPS 0.2261.
+- Portable scripts now rerun the same K=256, T=1000, M=1 setting from `data/downloads`.
+
+### [2026-04-23] - core_claim_plus (train/test designer iteration)
+- Added SSIM metric for multi-angle anti-shortcut triangulation.
+- Updated script headers with anti-shortcut design rationale.
+- Documented design decisions in DESIGN_NOTES.md.
+- No paper-deviation metrics, no leakage, syntax OK.
+
+### [2026-04-23] - core_claim_plus (final verification)
+
+</details>
+
+### Iteration 4: gpt-5.5 (designer_stage_1)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 5m | **GPU**: 0.0h
+- **Jobs**: 1 total (1 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-15 16:28] - core_claim_plus
+- CPU validation job `aff11a55-fba` completed successfully with exit code 0.
+- Refreshed active Kodak24 DDCM scores inside the managed container: BPP=0.030487, PSNR=22.257, SSIM=0.8960, LPIPS=0.2261, FID=41.860.
+- Refreshed train/test split scores and validated both split score files against `scoring/reference.json`.
+- Local `python3 validate.py --compare` passes after the job. The reproduction remains at `core_claim_plus`.
+
+### [2026-05-15 16:16] - core_claim_plus
+- Rechecked the active workspace against the paper summary and confirmed the implementation remains the paper's latent DDCM compression algorithm: fixed Gaussian codebooks, residual dot-product index selection, binary bitstreams, and deterministic decompression replay.
+- Ran local `python3 validate.py --compare`; the scored Kodak24 low-rate result remains valid against the paper's `Ours_0.030bpp` reference entry.
+- Verified shell/Python syntax for the method, evaluation, baseline, download, and submission scripts.
+- Prepared a CPU-only validation job over the existing 24 Kodak24 decompressions to refresh full/train/test score files in the managed container.
+
+### [2026-05-15 16:30] - core_claim_plus
+- Audited the existing DDCM reproduction after reactivation.
+- Confirmed the method implementation uses the paper's latent DDCM compression procedure: fixed seeded Gaussian codebooks per timestep, residual dot-product index selection, deterministic bitstream replay, and SD 2.1 VAE latent encode/decode.
+- Restored Kodak24 originals under `data/downloads/kodak24` for offline compute-node evaluation.
+- Moved Python dependency installation back into `environment/setup.sh` and kept `environment/container.def` to OS-level packages only.
+- Prepared a CPU validation job to refresh full/train/test scores from the existing DDCM reconstructions.
+
+### [2026-04-16 05:05] - core_claim_plus
+- Completed an additional K=1024 Kodak24 DDCM setting.
+- The higher-codebook run improved PSNR, LPIPS, and FID over the K=256 low-rate run at a higher bitrate, supporting the paper's rate-quality behavior beyond the minimum core setting.
+
+### [2026-04-15 13:20] - core_claim
+- Reproduced Kodak24 low-rate DDCM compression with K=256, T=1000, M=1.
+- Reproduced BPP, PSNR, and LPIPS close to the paper's low-rate Kodak24 numbers; FID remained worse than the paper but better than several low-rate perceptual baselines.
+
+### [2026-04-11 07:30] - method_runs
+- Implemented and executed the paper's DDCM compression loop end-to-end on Kodak24.
+- Verified compression writes image-specific noise-index bitstreams and decompression replays those indices.
+
+</details>
+
+### Iteration 5: gpt-5.5 (designer_stage_2)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 5m | **GPU**: 0.0h
+- **Jobs**: 1 total (1 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-15 16:28] - core_claim_plus
+- CPU validation job `aff11a55-fba` completed successfully with exit code 0.
+- Refreshed active Kodak24 DDCM scores inside the managed container: BPP=0.030487, PSNR=22.257, SSIM=0.8960, LPIPS=0.2261, FID=41.860.
+- Refreshed train/test split scores and validated both split score files against `scoring/reference.json`.
+- Local `python3 validate.py --compare` passes after the job. The reproduction remains at `core_claim_plus`.
+
+### [2026-05-15 16:36] - core_claim_plus
+- Removed generated split score artifacts from the design workspace so `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` produce them during runner validation.
+- Added explicit ignore rules for `scoring/scores_train.json` and `scoring/scores_test.json`.
+- The active full-score artifact remains `scoring/scores.json`; split evaluation entrypoints remain available for train/test validation.
+
+### [2026-05-15 16:16] - core_claim_plus
+- Rechecked the active workspace against the paper summary and confirmed the implementation remains the paper's latent DDCM compression algorithm: fixed Gaussian codebooks, residual dot-product index selection, binary bitstreams, and deterministic decompression replay.
+- Ran local `python3 validate.py --compare`; the scored Kodak24 low-rate result remains valid against the paper's `Ours_0.030bpp` reference entry.
+- Verified shell/Python syntax for the method, evaluation, baseline, download, and submission scripts.
+- Prepared a CPU-only validation job over the existing 24 Kodak24 decompressions to refresh full/train/test score files in the managed container.
+
+### [2026-05-15 16:30] - core_claim_plus
+- Audited the existing DDCM reproduction after reactivation.
+- Confirmed the method implementation uses the paper's latent DDCM compression procedure: fixed seeded Gaussian codebooks per timestep, residual dot-product index selection, deterministic bitstream replay, and SD 2.1 VAE latent encode/decode.
+- Restored Kodak24 originals under `data/downloads/kodak24` for offline compute-node evaluation.
+- Moved Python dependency installation back into `environment/setup.sh` and kept `environment/container.def` to OS-level packages only.
+- Prepared a CPU validation job to refresh full/train/test scores from the existing DDCM reconstructions.
+
+### [2026-04-16 05:05] - core_claim_plus
+- Completed an additional K=1024 Kodak24 DDCM setting.
+- The higher-codebook run improved PSNR, LPIPS, and FID over the K=256 low-rate run at a higher bitrate, supporting the paper's rate-quality behavior beyond the minimum core setting.
+
+### [2026-04-15 13:20] - core_claim
+- Reproduced Kodak24 low-rate DDCM compression with K=256, T=1000, M=1.
+- Reproduced BPP, PSNR, and LPIPS close to the paper's low-rate Kodak24 numbers; FID remained worse than the paper but better than several low-rate perceptual baselines.
+
+### [2026-04-11 07:30] - method_runs
+- Implemented and executed the paper's DDCM compression loop end-to-end on Kodak24.
+- Verified compression writes image-specific noise-index bitstreams and decompression replays those indices.
+
+</details>
+
+### Iteration 6: gpt-5.5 (designer_stage_3)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 3m | **GPU**: 0.1h
+- **Jobs**: 3 total (3 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-15 16:28] - core_claim_plus
+- CPU validation job `aff11a55-fba` completed successfully with exit code 0.
+- Refreshed active Kodak24 DDCM scores inside the managed container: BPP=0.030487, PSNR=22.257, SSIM=0.8960, LPIPS=0.2261, FID=41.860.
+- Refreshed train/test split scores and validated both split score files against `scoring/reference.json`.
+- Local `python3 validate.py --compare` passes after the job. The reproduction remains at `core_claim_plus`.
+
+### [2026-05-15 16:36] - core_claim_plus
+- Removed generated split score artifacts from the design workspace so `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` produce them during runner validation.
+- Added explicit ignore rules for `scoring/scores_train.json` and `scoring/scores_test.json`.
+- The active full-score artifact remains `scoring/scores.json`; split evaluation entrypoints remain available for train/test validation.
+
+### [2026-05-15 16:16] - core_claim_plus
+- Rechecked the active workspace against the paper summary and confirmed the implementation remains the paper's latent DDCM compression algorithm: fixed Gaussian codebooks, residual dot-product index selection, binary bitstreams, and deterministic decompression replay.
+- Ran local `python3 validate.py --compare`; the scored Kodak24 low-rate result remains valid against the paper's `Ours_0.030bpp` reference entry.
+- Verified shell/Python syntax for the method, evaluation, baseline, download, and submission scripts.
+- Prepared a CPU-only validation job over the existing 24 Kodak24 decompressions to refresh full/train/test score files in the managed container.
+
+### [2026-05-15 16:30] - core_claim_plus
+- Audited the existing DDCM reproduction after reactivation.
+- Confirmed the method implementation uses the paper's latent DDCM compression procedure: fixed seeded Gaussian codebooks per timestep, residual dot-product index selection, deterministic bitstream replay, and SD 2.1 VAE latent encode/decode.
+- Restored Kodak24 originals under `data/downloads/kodak24` for offline compute-node evaluation.
+- Moved Python dependency installation back into `environment/setup.sh` and kept `environment/container.def` to OS-level packages only.
+- Prepared a CPU validation job to refresh full/train/test scores from the existing DDCM reconstructions.
+
+### [2026-04-16 05:05] - core_claim_plus
+- Completed an additional K=1024 Kodak24 DDCM setting.
+- The higher-codebook run improved PSNR, LPIPS, and FID over the K=256 low-rate run at a higher bitrate, supporting the paper's rate-quality behavior beyond the minimum core setting.
+
+### [2026-04-15 13:20] - core_claim
+- Reproduced Kodak24 low-rate DDCM compression with K=256, T=1000, M=1.
+- Reproduced BPP, PSNR, and LPIPS close to the paper's low-rate Kodak24 numbers; FID remained worse than the paper but better than several low-rate perceptual baselines.
+
+### [2026-04-11 07:30] - method_runs
+- Implemented and executed the paper's DDCM compression loop end-to-end on Kodak24.
+- Verified compression writes image-specific noise-index bitstreams and decompression replays those indices.
+
+</details>
+
+### Iteration 7: gpt-5.5 (packager)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 5m | **GPU**: 0.0h
+- **Jobs**: 3 total (3 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-15 16:28] - core_claim_plus
+- CPU validation job `aff11a55-fba` completed successfully with exit code 0.
+- Refreshed active Kodak24 DDCM scores inside the managed container: BPP=0.030487, PSNR=22.257, SSIM=0.8960, LPIPS=0.2261, FID=41.860.
+- Refreshed train/test split scores and validated both split score files against `scoring/reference.json`.
+- Local `python3 validate.py --compare` passes after the job. The reproduction remains at `core_claim_plus`.
+
+### [2026-05-15 16:36] - core_claim_plus
+- Removed generated split score artifacts from the design workspace so `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` produce them during runner validation.
+- Added explicit ignore rules for `scoring/scores_train.json` and `scoring/scores_test.json`.
+- The active full-score artifact remains `scoring/scores.json`; split evaluation entrypoints remain available for train/test validation.
+
+### [2026-05-15 16:16] - core_claim_plus
+- Rechecked the active workspace against the paper summary and confirmed the implementation remains the paper's latent DDCM compression algorithm: fixed Gaussian codebooks, residual dot-product index selection, binary bitstreams, and deterministic decompression replay.
+- Ran local `python3 validate.py --compare`; the scored Kodak24 low-rate result remains valid against the paper's `Ours_0.030bpp` reference entry.
+- Verified shell/Python syntax for the method, evaluation, baseline, download, and submission scripts.
+- Prepared a CPU-only validation job over the existing 24 Kodak24 decompressions to refresh full/train/test score files in the managed container.
+
+### [2026-05-15 16:30] - core_claim_plus
+- Audited the existing DDCM reproduction after reactivation.
+- Confirmed the method implementation uses the paper's latent DDCM compression procedure: fixed seeded Gaussian codebooks per timestep, residual dot-product index selection, deterministic bitstream replay, and SD 2.1 VAE latent encode/decode.
+- Restored Kodak24 originals under `data/downloads/kodak24` for offline compute-node evaluation.
+- Moved Python dependency installation back into `environment/setup.sh` and kept `environment/container.def` to OS-level packages only.
+- Prepared a CPU validation job to refresh full/train/test scores from the existing DDCM reconstructions.
+
+### [2026-04-16 05:05] - core_claim_plus
+- Completed an additional K=1024 Kodak24 DDCM setting.
+- The higher-codebook run improved PSNR, LPIPS, and FID over the K=256 low-rate run at a higher bitrate, supporting the paper's rate-quality behavior beyond the minimum core setting.
+
+### [2026-04-15 13:20] - core_claim
+- Reproduced Kodak24 low-rate DDCM compression with K=256, T=1000, M=1.
+- Reproduced BPP, PSNR, and LPIPS close to the paper's low-rate Kodak24 numbers; FID remained worse than the paper but better than several low-rate perceptual baselines.
+
+### [2026-04-11 07:30] - method_runs
+- Implemented and executed the paper's DDCM compression loop end-to-end on Kodak24.
+- Verified compression writes image-specific noise-index bitstreams and decompression replays those indices.
+
+</details>
+
+### Iteration 8: gpt-5.5 (verifier)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 9m | **GPU**: 0.0h
+- **Jobs**: 3 total (3 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-15 16:28] - core_claim_plus
+- CPU validation job `aff11a55-fba` completed successfully with exit code 0.
+- Refreshed active Kodak24 DDCM scores inside the managed container: BPP=0.030487, PSNR=22.257, SSIM=0.8960, LPIPS=0.2261, FID=41.860.
+- Refreshed train/test split scores and validated both split score files against `scoring/reference.json`.
+- Local `python3 validate.py --compare` passes after the job. The reproduction remains at `core_claim_plus`.
+
+### [2026-05-15 16:36] - core_claim_plus
+- Removed generated split score artifacts from the design workspace so `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` produce them during runner validation.
+- Added explicit ignore rules for `scoring/scores_train.json` and `scoring/scores_test.json`.
+- The active full-score artifact remains `scoring/scores.json`; split evaluation entrypoints remain available for train/test validation.
+
+### [2026-05-15 16:16] - core_claim_plus
+- Rechecked the active workspace against the paper summary and confirmed the implementation remains the paper's latent DDCM compression algorithm: fixed Gaussian codebooks, residual dot-product index selection, binary bitstreams, and deterministic decompression replay.
+- Ran local `python3 validate.py --compare`; the scored Kodak24 low-rate result remains valid against the paper's `Ours_0.030bpp` reference entry.
+- Verified shell/Python syntax for the method, evaluation, baseline, download, and submission scripts.
+- Prepared a CPU-only validation job over the existing 24 Kodak24 decompressions to refresh full/train/test score files in the managed container.
+
+### [2026-05-15 16:30] - core_claim_plus
+- Audited the existing DDCM reproduction after reactivation.
+- Confirmed the method implementation uses the paper's latent DDCM compression procedure: fixed seeded Gaussian codebooks per timestep, residual dot-product index selection, deterministic bitstream replay, and SD 2.1 VAE latent encode/decode.
+- Restored Kodak24 originals under `data/downloads/kodak24` for offline compute-node evaluation.
+- Moved Python dependency installation back into `environment/setup.sh` and kept `environment/container.def` to OS-level packages only.
+- Prepared a CPU validation job to refresh full/train/test scores from the existing DDCM reconstructions.
+
+### [2026-04-16 05:05] - core_claim_plus
+- Completed an additional K=1024 Kodak24 DDCM setting.
+- The higher-codebook run improved PSNR, LPIPS, and FID over the K=256 low-rate run at a higher bitrate, supporting the paper's rate-quality behavior beyond the minimum core setting.
+
+### [2026-04-15 13:20] - core_claim
+- Reproduced Kodak24 low-rate DDCM compression with K=256, T=1000, M=1.
+- Reproduced BPP, PSNR, and LPIPS close to the paper's low-rate Kodak24 numbers; FID remained worse than the paper but better than several low-rate perceptual baselines.
+
+### [2026-04-11 07:30] - method_runs
+- Implemented and executed the paper's DDCM compression loop end-to-end on Kodak24.
+- Verified compression writes image-specific noise-index bitstreams and decompression replays those indices.
+
+</details>
+
+### Iteration 9: gpt-5.5 (verifier)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 13m | **GPU**: 0.0h
+- **Jobs**: 3 total (3 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-15 17:19] - core_claim_plus
+- Completed final gym verification without lowering the milestone.
+- Confirmed method-agnostic documentation, scoring files, download URLs, train/test artifacts, and import separation are usable for future scientist agents.
+- Final limitation remains breadth: active scoring covers Kodak24 low-rate compression, with additional paper tables preserved as reference-only expansion targets.
+
+### [2026-05-15 17:12] - core_claim_plus
+- Rechecked the existing DDCM reproduction and confirmed active validation still passes at `core_claim_plus`.
+- Fixed `scripts/download.sh` so it can install the Hugging Face downloader helper under externally managed Python environments and repopulate `data/downloads/sd21-base`.
+- Prepared a single-GPU K=2048/T=1000 Kodak24 DDCM run to add another exploratory rate-quality point; milestone remains unchanged until the job completes.
+
+### [2026-05-15 16:28] - core_claim_plus
+- CPU validation job `aff11a55-fba` completed successfully with exit code 0.
+- Refreshed active Kodak24 DDCM scores inside the managed container: BPP=0.030487, PSNR=22.257, SSIM=0.8960, LPIPS=0.2261, FID=41.860.
+- Refreshed train/test split scores and validated both split score files against `scoring/reference.json`.
+- Local `python3 validate.py --compare` passes after the job. The reproduction remains at `core_claim_plus`.
+
+### [2026-05-15 16:36] - core_claim_plus
+- Removed generated split score artifacts from the design workspace so `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` produce them during runner validation.
+- Added explicit ignore rules for `scoring/scores_train.json` and `scoring/scores_test.json`.
+- The active full-score artifact remains `scoring/scores.json`; split evaluation entrypoints remain available for train/test validation.
+
+### [2026-05-15 16:16] - core_claim_plus
+- Rechecked the active workspace against the paper summary and confirmed the implementation remains the paper's latent DDCM compression algorithm: fixed Gaussian codebooks, residual dot-product index selection, binary bitstreams, and deterministic decompression replay.
+- Ran local `python3 validate.py --compare`; the scored Kodak24 low-rate result remains valid against the paper's `Ours_0.030bpp` reference entry.
+- Verified shell/Python syntax for the method, evaluation, baseline, download, and submission scripts.
+- Prepared a CPU-only validation job over the existing 24 Kodak24 decompressions to refresh full/train/test score files in the managed container.
+
+### [2026-05-15 16:30] - core_claim_plus
+- Audited the existing DDCM reproduction after reactivation.
+- Confirmed the method implementation uses the paper's latent DDCM compression procedure: fixed seeded Gaussian codebooks per timestep, residual dot-product index selection, deterministic bitstream replay, and SD 2.1 VAE latent encode/decode.
+- Restored Kodak24 originals under `data/downloads/kodak24` for offline compute-node evaluation.
+- Moved Python dependency installation back into `environment/setup.sh` and kept `environment/container.def` to OS-level packages only.
+- Prepared a CPU validation job to refresh full/train/test scores from the existing DDCM reconstructions.
+
+### [2026-04-16 05:05] - core_claim_plus
+- Completed an additional K=1024 Kodak24 DDCM setting.
+- The higher-codebook run improved PSNR, LPIPS, and FID over the K=256 low-rate run at a higher bitrate, supporting the paper's rate-quality behavior beyond the minimum core setting.
+
+### [2026-04-15 13:20] - core_claim
+- Reproduced Kodak24 low-rate DDCM compression with K=256, T=1000, M=1.
+- Reproduced BPP, PSNR, and LPIPS close to the paper's low-rate Kodak24 numbers; FID remained worse than the paper but better than several low-rate perceptual baselines.
+
+### [2026-04-11 07:30] - method_runs
+- Implemented and executed the paper's DDCM compression loop end-to-end on Kodak24.
+- Verified compression writes image-specific noise-index bitstreams and decompression replays those indices.
+
+</details>
+
+### Iteration 10: claude-opus-5-5 (redteam)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 14m | **GPU**: 1.1h
+- **Jobs**: 1 total (1 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-15 17:19] - core_claim_plus
+- Completed final gym verification without lowering the milestone.
+- Confirmed method-agnostic documentation, scoring files, download URLs, train/test artifacts, and import separation are usable for future scientist agents.
+- Final limitation remains breadth: active scoring covers Kodak24 low-rate compression, with additional paper tables preserved as reference-only expansion targets.
+
+### [2026-05-15 17:12] - core_claim_plus
+- Rechecked the existing DDCM reproduction and confirmed active validation still passes at `core_claim_plus`.
+- Fixed `scripts/download.sh` so it can install the Hugging Face downloader helper under externally managed Python environments and repopulate `data/downloads/sd21-base`.
+- Prepared a single-GPU K=2048/T=1000 Kodak24 DDCM run to add another exploratory rate-quality point; milestone remains unchanged until the job completes.
+
+### [2026-05-15 16:28] - core_claim_plus
+- CPU validation job `aff11a55-fba` completed successfully with exit code 0.
+- Refreshed active Kodak24 DDCM scores inside the managed container: BPP=0.030487, PSNR=22.257, SSIM=0.8960, LPIPS=0.2261, FID=41.860.
+- Refreshed train/test split scores and validated both split score files against `scoring/reference.json`.
+- Local `python3 validate.py --compare` passes after the job. The reproduction remains at `core_claim_plus`.
+
+### [2026-05-15 16:36] - core_claim_plus
+- Removed generated split score artifacts from the design workspace so `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` produce them during runner validation.
+- Added explicit ignore rules for `scoring/scores_train.json` and `scoring/scores_test.json`.
+- The active full-score artifact remains `scoring/scores.json`; split evaluation entrypoints remain available for train/test validation.
+
+### [2026-05-15 16:16] - core_claim_plus
+- Rechecked the active workspace against the paper summary and confirmed the implementation remains the paper's latent DDCM compression algorithm: fixed Gaussian codebooks, residual dot-product index selection, binary bitstreams, and deterministic decompression replay.
+- Ran local `python3 validate.py --compare`; the scored Kodak24 low-rate result remains valid against the paper's `Ours_0.030bpp` reference entry.
+- Verified shell/Python syntax for the method, evaluation, baseline, download, and submission scripts.
+- Prepared a CPU-only validation job over the existing 24 Kodak24 decompressions to refresh full/train/test score files in the managed container.
+
+### [2026-05-15 16:30] - core_claim_plus
+- Audited the existing DDCM reproduction after reactivation.
+- Confirmed the method implementation uses the paper's latent DDCM compression procedure: fixed seeded Gaussian codebooks per timestep, residual dot-product index selection, deterministic bitstream replay, and SD 2.1 VAE latent encode/decode.
+- Restored Kodak24 originals under `data/downloads/kodak24` for offline compute-node evaluation.
+- Moved Python dependency installation back into `environment/setup.sh` and kept `environment/container.def` to OS-level packages only.
+- Prepared a CPU validation job to refresh full/train/test scores from the existing DDCM reconstructions.
+
+### [2026-04-16 05:05] - core_claim_plus
+- Completed an additional K=1024 Kodak24 DDCM setting.
+- The higher-codebook run improved PSNR, LPIPS, and FID over the K=256 low-rate run at a higher bitrate, supporting the paper's rate-quality behavior beyond the minimum core setting.
+
+### [2026-04-15 13:20] - core_claim
+- Reproduced Kodak24 low-rate DDCM compression with K=256, T=1000, M=1.
+- Reproduced BPP, PSNR, and LPIPS close to the paper's low-rate Kodak24 numbers; FID remained worse than the paper but better than several low-rate perceptual baselines.
+
+### [2026-04-11 07:30] - method_runs
+- Implemented and executed the paper's DDCM compression loop end-to-end on Kodak24.
+- Verified compression writes image-specific noise-index bitstreams and decompression replays those indices.
+
+</details>
+
 
 ---
 
