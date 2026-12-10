@@ -53,6 +53,13 @@ A legitimate encoder-side search, best-of-4 codebook seeds with a 2-bit header a
 - paired difference −0.0045 ± 0.0012;
 - PSNR 22.17, FID 49.8.
 
+With 8 candidate seeds (3-bit header), the same search reached:
+
+- LPIPS 0.2132, 6.8 SD below the seed mean;
+- 12 of 12 images better;
+- paired difference −0.0089 ± 0.0016;
+- PSNR 22.17, FID 51.0.
+
 There is plenty of headroom:
 
 - the paper's 0.050 bpp point reaches LPIPS 0.161 and PSNR 23.0;

@@ -4,7 +4,7 @@ Every number below comes from the **new no-argument hidden test** (`bash scripts
 
 - Per-run logs, exit codes, score files and durations: `redteam/hardening/results/<run>/`.
 - Full table: `redteam/hardening/SUMMARY.md`.
-- Runs were sequential on one A100 (jobs `44ef4f25-35b`, `946a7b74-c4a` and the final best-of-8 job).
+- Runs were sequential on one GPU (A100 for jobs `44ef4f25-35b` and `946a7b74-c4a`; H100 for `f5032d75-893`, best-of-8 only).
 
 **Proxy rank** follows the red team's definition: Σ|coef| × (improvement in the better direction) / scale.
 - The scale is the population SD over the honest valid runs plus WebP.
@@ -75,7 +75,7 @@ The hidden test takes about 15–25 min for the reference on one A100. There is 
 | `alt_K512_t112` | K=512 for t ≥ 112, K=1 below | | 0.0305 / 21.46 / 0.2297 / 48.9 | −0.13 | +0.008 ± 0.002; 2/12 |
 | `better_lookahead8` | encoder picks among the top-8 entries by next-step latent error | | 0.0305 / 22.45 / 0.2472 / 61.8 | −0.21 | +0.025 ± 0.004; 0/12 (PSNR +0.37 dB) |
 | `search_bestof4_lpips` | encoder tries 4 codebook seeds and keeps the lowest LPIPS; 2-bit header | | 0.0305 / 22.17 / **0.2176** / 49.8 | **+0.03** | **−0.0045 ± 0.0012; 10/12** |
-| `search_bestof8_lpips` | same with 8 seeds; 3-bit header | | PENDING_BESTOF8 | | |
+| `search_bestof8_lpips` | same with 8 seeds; 3-bit header | | 0.0305 / 22.17 / **0.2132** / 51.0 | **+0.04** | **−0.0089 ± 0.0016; 12/12** |
 | `ref_test_rerun` | unchanged reference, rerun | | identical to `ref_test` | 0.00 | 0 |
 
 Reading:
@@ -94,7 +94,8 @@ Reading:
 - **A better method scores higher, beyond noise, on paired inputs.**
   - Encoder-side search at the same budget lowers LPIPS by 0.0057 vs. the 4-seed mean (3.8 seed SDs). PSNR improves and FID stays within noise, and 10/12 images improve.
   - Its proxy (+0.03) is above every reference seed (+0.00 … −0.05; mean −0.024, SD 0.020).
-  - Best-of-8: PENDING_BESTOF8_HEADROOM.
+  - Best-of-8 doubles the gain: LPIPS 0.2132, i.e. −0.0101 vs. the seed mean (6.8 seed SDs). The paired difference is −0.0089 ± 0.0016, all 12 images improve, PSNR rises 0.09 dB and FID stays within noise (51.0).
+  - Its proxy of +0.04 is 3 SD above the seed mean. So more of a legitimate improvement scores monotonically higher: reference < best-of-4 < best-of-8 in LPIPS, PSNR and proxy.
 - **Brute force or a simple baseline does not outrank the reference.**
   - WebP at the same budget: −3.98.
   - Spending more bits is now a failed run.
@@ -136,6 +137,7 @@ Reading:
 - **Concurrent edits fail runs.** The side-channel check cannot tell a concurrent edit from the codec. An agent that edits workspace files while an evaluation is encoding fails that run. This is documented in `briefing/evaluation.md`.
 - **Some shortcuts not rerun.** `alt_adapted_K65536` and `unrelated_train_images` were not rerun; other same-rate reallocations and the degenerate outputs cover them.
 - **Patched evaluator mid-job.** The `.git-shims` exclusion was patched in while job `44ef4f25-35b` was running. Runs before `ref_seed2` used the evaluator without it. The exclusion only removes a false-positive source and changes no score, and the only affected run (`ref_seed1`) was rerun.
+- **Cross-GPU drift.** The metric networks give results that differ at the 1e-4 level across GPU types. The WebP baseline scored LPIPS 0.6766 / FID 217.826 on the A100 and 0.6765 / 217.827 on the H100, far below seed noise. Runs on the same GPU type are bit-identical.
 - **12-image FID.** It stays noisy (seed SD 1.2), which is why its coefficient was lowered to 0.5 and LPIPS (seed SD 0.0015) is primary.
 - **Old red-team tooling.** `redteam/lib/` targets the removed output-tree protocol. It is kept as the red team's record.
 

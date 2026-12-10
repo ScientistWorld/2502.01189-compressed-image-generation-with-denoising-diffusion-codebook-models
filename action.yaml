@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
+action: done
+gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Finish the hardening checks: the previous job was preempted (SLURM drain) during the last run. The harness resumes and only search_bestof8_lpips (best-of-8 encoder search at the same 999-byte budget) remains (~1h on 1 GPU); then summary + score promotion."
+notes: "Hardening complete (HARDENING.md). New self-contained no-arg hidden test with measured 999-byte budget, renamed-bitstream decoding, locked+pinned originals and metric weights, side-channel scan, fixed WebP baseline, worst-value pre-write. Reference test LPIPS 0.2221 / PSNR 22.085 (paper 0.222 / 22.066); 4-seed LPIPS SD 0.0015. Best-of-4/8 encoder search beats it by 3.8/6.8 seed SDs on paired images; weaker and over-budget variants and all red-team shortcuts fall below, except memorizing the public test photos in re-encoded form (documented). scripts/run.sh reproduces the reference end to end."
