@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Hardening check job: runs the new no-arg hidden test on the DDCM reference (test+train, 3 seeds, rerun), better variants (lookahead, K allocation, best-of-4), weaker variants (K16, random indices), an over-budget codec, and 13 shortcut/tampering attempts, sequentially and resumably (redteam/hardening/run_checks.sh). Estimated ~3h on 1 GPU."
+notes: "Hardening check job, attempt 2. Attempt 1 failed on my own harness: the backup copy of a test image tripped the new held-out-copy scan, and the 64 MB container /tmp could not hold the metric weights. Fixed: scratch moved to the workspace; weights verified in place; separate encode/decode roots; /tmp scanned; backup kept gzipped. Same 23 runs; ~3.7h on 1 H100; resumable."
